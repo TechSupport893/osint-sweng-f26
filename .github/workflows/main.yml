@@ -1,21 +1,33 @@
-name: Deploy All Branches
+name: Test Secrets
 
 on:
-  push:
-    branches:
-      - '**'
+  workflow_dispatch:
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to EC2
-        uses: appleboy/ssh-action@v1.2.2
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            cd ~/osint-sweng-f26
-            ./scripts/deploy.sh
+      - name: Check secrets
+        env:
+          HOST: ${{ secrets.EC2_HOST }}
+          USER: ${{ secrets.EC2_USER }}
+          KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          if [ -n "$HOST" ]; then
+            echo "EC2_HOST is available"
+          else
+            echo "EC2_HOST is EMPTY"
+          fi
+
+          if [ -n "$USER" ]; then
+            echo "EC2_USER is available"
+          else
+            echo "EC2_USER is EMPTY"
+          fi
+
+          if [ -n "$KEY" ]; then
+            echo "EC2_SSH_KEY is available"
+          else
+            echo "EC2_SSH_KEY is EMPTY"
+          fi
