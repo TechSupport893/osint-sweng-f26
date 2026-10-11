@@ -10,7 +10,9 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  overflow-x: hidden;
 }
+
 /*
 :root {
   --text: #6b6375;
