@@ -38,6 +38,16 @@ function App() {
         </div>
       </section>
 
+      <button
+        onClick={() =>
+          isLoggedIn
+            ? logout()
+            : login({ email: 'test@test.com' })
+        }
+      >
+        Toggle login (test only)
+      </button>
+
       <Pressable
         disabled={false}
         onPress={() => alert('Pressed!')}
