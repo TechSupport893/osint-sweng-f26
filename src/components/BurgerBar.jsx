@@ -16,7 +16,7 @@ export default function BurgerBar() {
         onClick={() => setOpen(!open)}
         aria-label="Menu"
         aria-expanded={open}
-        className="text-2xl p-2 rounded hover:bg-gray-200"
+        className="text-2xl p-2 rounded hover:bg-gray-200 -translate-x-10"
       >
         ☰
       </button>
