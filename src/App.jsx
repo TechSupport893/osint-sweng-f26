@@ -8,9 +8,11 @@ function App() {
   const [domain, setDomain] = useState("");
   return (
     <>
-      <NavBar></NavBar>
+      <div className="fixed top-0 z-50">
+        <NavBar />
+      </div>
 
-      <div className="body flex h-screen flex-col gap-10">
+      <div className="body flex h-screen flex-col gap-10 pt-[max(10vh,3rem)]">
         <div
           id="title-container"
           className=" h-40 flex items-center justify-center"
