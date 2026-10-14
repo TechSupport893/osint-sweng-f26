@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavBar } from "./components/NavBar.jsx";
 import { Title } from "./components/Title.jsx";
 import { Footer } from "./components/Footer.jsx";
+import heroBg from "./assets/hero.jpg";
 import "./App.css";
 
 function App() {
@@ -17,7 +18,7 @@ function App() {
           id="title-container"
           className=" h-40 flex items-center justify-center"
           style={{
-            backgroundImage: `url('/src/assets/hero.jpg')`,
+            backgroundImage: `url(${heroBg})`,
             backgroundPosition: "center",
             backgroundSize: "cover",
             backgroundRepeat: "no-repeat",
