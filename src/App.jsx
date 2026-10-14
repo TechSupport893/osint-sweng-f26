@@ -4,12 +4,23 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 
+import BurgerBar from "./components/BurgerBar";
+import { useAuth } from "./context/AuthContext";
+
+
 function App() {
   const [count, setCount] = useState(0)
+  const { isLoggedIn, login, logout } = useAuth();
 
   return (
     <>
-      <section id="center">
+        <header className="flex justify-end p-4">
+          <BurgerBar />
+        </header>
+        <button onClick={() => (isLoggedIn ? logout() : login({ email: "test@test.com" }))}>
+          Toggle login (test only)
+        </button>
+        <section id="center">
         <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
           <img src={reactLogo} className="framework" alt="React logo" />
