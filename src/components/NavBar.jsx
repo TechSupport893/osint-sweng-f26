@@ -2,18 +2,32 @@ import e3itLogo from '../assets/e3it.svg'
 import BurgerBar from "./BurgerBar";
 
 export function NavBar() {
-  return(
-    <div className="sticky top-0 z-50 w-100% h-32 bg-white border-cyan-500 border-b-[5px]">
-        <img src={e3itLogo} className="base h-20 mt-6 mx-6" alt="E3IT logo" />
-        <div className="flex justify-end items-center h-32 -translate-y-[100px]">
-            <a href="./home" rel="noopener noreferrer" className="hover:text-cyan-500 text-3xl -translate-x-60 text-right">
-                Home
-            </a>
-            <a href="./history" rel="noopener noreferrer" className="hover:text-cyan-500 text-3xl -translate-x-40 text-right">
-                History
-            </a>
-            <BurgerBar></BurgerBar>
-        </div>
+    //4 = 1rem
+  return (
+    <div
+      id="navbar"
+      className=" flex sticky top-0 z-50 w-screen h-[max(10vh,3rem)] bg-white border-cyan-500 border-b-[5px] justify-between items-center px-10"
+    >
+      <img src={e3itLogo} className="h-1/2" alt="E3IT logo" />
+      <div className="flex justify-end items-center gap-10">
+        <a
+          href="."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-cyan-500 text-base font-bold"
+        >
+          Home
+        </a>
+        <a
+          href="."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-cyan-500 text-base font-bold"
+        >
+          History
+        </a>
+        <BurgerBar></BurgerBar>
+      </div>
     </div>
-  )
+  );
 }

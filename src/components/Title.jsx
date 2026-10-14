@@ -1,3 +1,3 @@
 export function Title({ children }) {
-  return <h1 className="title-style">{children}</h1>;
+  return <p id="title" className="font-space font-bold text-6xl text-text-1" >{children}</p>;
 }
