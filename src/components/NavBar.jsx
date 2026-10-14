@@ -1,4 +1,5 @@
 import e3itLogo from '../assets/e3it.svg'
+import BurgerBar from "./components/BurgerBar";
 
 export function NavBar() {
   return(
