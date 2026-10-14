@@ -12,7 +12,9 @@ export function NavBar() {
             <a href="." target="_blank" rel="noopener noreferrer" className="hover:text-cyan-500 text-3xl align-right -translate-y-15 [@media(max-width:768px)]:-translate-y-8 -translate-x-40 [@media(max-width:768px)]:-translate-x-20 text-right">
                 History
             </a>
-           <BurgerBar></BurgerBar>
+            <div className="flex items-center">
+                <BurgerBar></BurgerBar>
+            </div>
         </div>
     </div>
   )
