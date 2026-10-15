@@ -22,7 +22,7 @@ export default function BurgerBar() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-48 bg-white text-gray-900 shadow-lg rounded p-3 border border-gray-200 flex flex-col gap-2 text-left">
+        <div className="absolute right-0 mt-2 w-48 bg-background-1 text-gray-900 shadow-lg rounded p-3 border border-gray-200 flex flex-col gap-2 text-left">
           {isLoggedIn ? (
             <>
               <a href="./settings" className="hover:underline">
