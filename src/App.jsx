@@ -1,9 +1,12 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useState } from "react";
 import { NavBar } from "./components/NavBar.jsx";
 import { Title } from "./components/Title.jsx";
 import { Footer } from "./components/Footer.jsx";
 import heroBg from "./assets/hero.jpg";
+import { fetchAllDnsRecords } from "./services/dnsService.js";
+import { fetchRdapData } from "./services/rdapService.js";
+import { fetchSubdomains } from "./services/subdomainService.js";
+import { fetchCertificates } from "./services/certificateService.js";
 
 function App() {
   const [input, setInput] = useState("");
@@ -11,11 +14,14 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const [aRecords, setARecords] = useState([]);
-  const [quadRecords, setQuadRecords] = useState([]);
-  const [MXRecords, setMXRecords] = useState([]);
-  const [NSRecords, setNSRecords] = useState([]);
+  //state for storing DNS, RDAP, subdomain, and certificate results
+  const [dnsResults, setDnsResults] = useState({});
+  const [rdapResults, setRdapResults] = useState(null);
+  const [subdomainResults, setSubdomainResults] = useState([]);
+  const [certificateResults, setCertificateResults] = useState([]);
+
   const handleKeyDown = (event) => {
+    //handle Key Press event for the input field
     if (
       event.key === "Enter" && //if user presses Enter key
       !input.includes(" ") && //and the domain does not contain spaces
@@ -26,97 +32,44 @@ function App() {
     }
   };
 
-  const fetchARecords = async (domain) => {
-    try {
-      const aResponse = await axios.get("https://dns.google/resolve", {
-        params: {
-          name: domain,
-          type: "A",
-        },
-        timeout: 5000,
-      });
-      if (aResponse.status !== 200) {
-        throw new Error(`DNS lookup failed with code: ${aResponse.status}`);
-      }
-      setARecords(aResponse.data.Answer ?? []);
-    } catch (err) {
-      console.error(err);
-      setError(err.message || "Failed to retrieve DNS A records.");
-    }
-  };
-
-  const fetchQuadRecords = async (domain) => {
-    try {
-      const quadResponse = await axios.get("https://dns.google/resolve", {
-        params: {
-          name: domain.trim(),
-          type: "AAAA",
-        },
-        timeout: 5000,
-      });
-      if (quadResponse.status !== 200) {
-        throw new Error(`DNS lookup failed with code: ${quadResponse.status}`);
-      }
-      setQuadRecords(quadResponse.data.Answer ?? []);
-    } catch (err) {
-      console.error(err);
-      setError(err.message || "Failed to retrieve DNS AAAA records.");
-    }
-  };
-
-  const fetchMXRecords = async (domain) => {
-    try {
-      const mxResponse = await axios.get("https://dns.google/resolve", {
-        params: {
-          name: domain.trim(),
-          type: "MX",
-        },
-        timeout: 5000,
-      });
-      if (mxResponse.status !== 200) {
-        throw new Error(`DNS lookup failed with code: ${mxResponse.status}`);
-      }
-      setMXRecords(mxResponse.data.Answer ?? []);
-    } catch (err) {
-      console.error(err);
-      setError(err.message || "Failed to retrieve DNS MX records.");
-    }
-  };
-
-  const fetchNSRecords = async (domain) => {
-    try {
-      const nsResponse = await axios.get("https://dns.google/resolve", {
-        params: {
-          name: domain.trim(),
-          type: "NS",
-        },
-        timeout: 5000,
-      });
-      if (nsResponse.status !== 200) {
-        throw new Error(`DNS lookup failed with code: ${nsResponse.status}`);
-      }
-      setNSRecords(nsResponse.data.Answer ?? []);
-    } catch (err) {
-      console.error(err);
-      setError(err.message || "Failed to retrieve DNS NS records.");
-    }
-  };
-
   const handleSearch = async (event) => {
-    setDomain(input);
+    //handle the search form submission
+    event.preventDefault();
+
+    //reset state before performing a new search
+    setDomain(input.trim());
     setInput("");
     setLoading(true);
     setError("");
-    setARecords([]);
-    setQuadRecords([]);
-    setMXRecords([]);
-    event.preventDefault();
+    setDnsResults({});
+    setRdapResults({});
+    setSubdomainResults([]);
+    setCertificateResults([]);
+    console.clear();
 
-    await fetchARecords(input);
-    await fetchQuadRecords(input);
-    await fetchMXRecords(input);
-    await fetchNSRecords(input);
-    setLoading(false);
+    try {
+      const totalResults = await Promise.all([ //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
+        fetchAllDnsRecords(input.trim()),
+        fetchRdapData(input.trim()),
+        fetchSubdomains(input.trim()),
+        fetchCertificates(input.trim()),
+      ]);
+      //store the results in the respective state variables
+      setDnsResults(totalResults[0]);
+      setRdapResults(totalResults[1]);
+      setSubdomainResults(totalResults[2]);
+      setCertificateResults(totalResults[3]);
+
+      //log the results to the console for debugging purposes
+      console.log(`DNS results:`, totalResults[0]);
+      console.log(`RDAP results:`, totalResults[1]);
+      console.log(`Passive Subdomain Enumeration results:`, totalResults[2]);
+      console.log(`Certificates results:`, totalResults[3]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -163,37 +116,6 @@ function App() {
           </button>
         </form>
         {error && <p>{error}</p>}
-        {domain && (
-          <div id="results" className=" flex flex-col gap-4 justify-center">
-            <p>{`${aRecords.length} IPV4 Address${aRecords.length !== 1 ? "es" : ""} Linked to "${domain}"`}</p>
-            <ul>
-              {aRecords.map((record, index) => {
-                return <li key={index}>{`${index + 1}: ${record.data}`}</li>;
-              })}
-            </ul>
-            <br />
-            <p>{`${quadRecords.length} IPV6 Address${quadRecords.length !== 1 ? "es" : ""} Linked to "${domain}"`}</p>
-            <ul>
-              {quadRecords.map((record, index) => {
-                return <li key={index}>{`${index + 1}: ${record.data}`}</li>;
-              })}
-            </ul>
-            <br />
-            <p>{`${MXRecords.length} MX Record${MXRecords.length !== 1 ? "s" : ""} Linked to "${domain}"`}</p>
-            <ul>
-              {MXRecords.map((record, index) => {
-                return <li key={index}>{`${index + 1}: ${record.data}`}</li>;
-              })}
-            </ul>
-            <br />
-            <p>{`${NSRecords.length} NS Record${NSRecords.length !== 1 ? "s" : ""} Linked to "${domain}"`}</p>
-            <ul>
-              {NSRecords.map((record, index) => {
-                return <li key={index}>{`${index + 1}: ${record.data}`}</li>;
-              })}
-            </ul>
-          </div>
-        )}
       </div>
 
       <Footer />
