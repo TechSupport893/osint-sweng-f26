@@ -1,8 +1,10 @@
 
 import { useState } from "react";
+import { Alert } from "./Alert.jsx";
 
 export function CreateAccountForm() {
   const [domain, setDomain] = useState("");
+  const [showAlert, setShowAlert] = useState(false);
   const [password, setPassword] = useState("");
 
   // Check password requirements
@@ -66,6 +68,14 @@ export function CreateAccountForm() {
     >
   Create Account
 </button>
+{showAlert && (
+        <Alert
+          type="error"
+          name="Login"
+          description={`Username or password is incorrect. Please try again.`}
+        />
+      )}
     </div>
+    
   );
 }
