@@ -22,6 +22,20 @@ export function CreateAccountForm() {
 
   return (
     <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start">
+      <text>First Name</text>
+      <input // input field for First name
+        type="text"
+        placeholder="First Name"
+        className="border rounded-2xl px-2 h-[4vh] w-full"
+      />
+
+      <text>Last Name</text>
+      <input // input field for Last name
+        type="text"
+        placeholder="Last Name"
+        className="border rounded-2xl px-2 h-[4vh] w-full"
+      />
+      
       <text>Email</text>
       <input // input field for email
         type="text"
