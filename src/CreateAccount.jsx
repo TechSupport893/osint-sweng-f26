@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+//import { useNavigate, Link } from "react-router-dom";
 import { NavBar } from "./components/NavBar.jsx";
 import { Footer } from "./components/Footer.jsx";
 import { CreateAccountForm } from "./components/CreateAccountForm.jsx";
@@ -8,7 +8,7 @@ import heroBg from "./assets/hero.jpg";
 
 function CreateAccount() {
   const [domain, setDomain] = useState("");
-  const navigate = useNavigate();
+  //const navigate = useNavigate();
   return (
     <>
       <div className="fixed top-0 z-50">
