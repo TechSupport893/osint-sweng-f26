@@ -1,0 +1,101 @@
+
+import { useState } from "react";
+import Alert from "./Alert.jsx";
+
+export function CreateAccountForm() {
+  const [domain, setDomain] = useState("");
+  const [showAlert, setShowAlert] = useState(false);
+  const [password, setPassword] = useState("");
+
+  //Check password requirements
+  const passwordCriteria = [
+    { label: "At least 8 characters", valid: password.length >= 8 },
+    { label: "At least one uppercase letter", valid: /[A-Z]/.test(password) },
+    { label: "At least one lowercase letter", valid: /[a-z]/.test(password) },
+    { label: "At least one number", valid: /[0-9]/.test(password) },
+    { label: "At least one special character", valid: /[^A-Za-z0-9\s]/.test(password) },
+  ];
+
+  const passwordValid = passwordCriteria.every(
+    (criterion) => criterion.valid
+  );
+
+  return ( //form for account creation
+    <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start">
+      <text>First Name</text>
+      <input //input field for First name
+        type="text"
+        placeholder="First Name"
+        className="border rounded-2xl px-2 h-[4vh] w-full"
+      />
+
+      <text>Last Name</text>
+      <input //input field for Last name
+        type="text"
+        placeholder="Last Name"
+        className="border rounded-2xl px-2 h-[4vh] w-full"
+      />
+      
+      <text>Email</text>
+      <input //input field for email
+        type="text"
+        placeholder="email@example.com"
+        className="border rounded-2xl px-2 h-[4vh] w-full"
+      />
+
+      <text>Password</text>
+      <input //input field for password
+        type="password"
+        placeholder="Enter your password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        className="border rounded-2xl px-2 h-[4vh] w-full"
+      />
+
+      {/* Password requirements */}
+      <div> 
+        <text>Password Requirements:</text>
+        <ul>
+          {passwordCriteria.map((criterion) => (
+            <li
+              key={criterion.label}
+              className={criterion.valid ? "text-green-600" : ""}
+            >
+              {criterion.valid ? "✓" : "○"} {criterion.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/*Disable button until all password requirements are met*/}
+      <button
+          type="button"
+         disabled={!passwordValid}
+         
+         onClick={async () => {
+                //const success = await createAccount();
+
+    //     if (success) {
+    //         navigate("/verify-email");
+    // }
+  }}
+    className={`border rounded-2xl px-4 py-2 ${
+      passwordValid
+      ? "bg-[#0099cb] text-white"
+      : "bg-gray-400 disabled:cursor-not-allowed"
+    }`}
+    >
+  Create Account
+</button>
+{/*Alert requirement */}
+{showAlert && (
+        <Alert
+          type="error"
+          name="Login"
+          description={`Username or password is incorrect. Please try again.`}
+        />
+      )}
+    </div>
+    
+  );
+}
