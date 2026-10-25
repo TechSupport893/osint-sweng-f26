@@ -32,15 +32,12 @@ function CreateAccount() {
         <CreateAccountForm></CreateAccountForm>
 
         <p className="text-center">
-            Already have an account?{" "}
-            
-            {/* <Link to="/login" className="text-blue-600 underline"> // link to login page
-                login
-            </Link> */}
+            Already have an account?{" "} 
         </p>
 
-        <p className="text-center">
-            Login{" "}
+        <p className="text-center"> 
+            {/* Anchor link to login page */}
+            Login{" "} 
             
             {/* <Link to="/login" className="text-blue-600 underline"> // link to login page
                 login

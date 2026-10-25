@@ -7,7 +7,7 @@ export function CreateAccountForm() {
   const [showAlert, setShowAlert] = useState(false);
   const [password, setPassword] = useState("");
 
-  // Check password requirements
+  //Check password requirements
   const passwordCriteria = [
     { label: "At least 8 characters", valid: password.length >= 8 },
     { label: "At least one uppercase letter", valid: /[A-Z]/.test(password) },
@@ -20,7 +20,7 @@ export function CreateAccountForm() {
     (criterion) => criterion.valid
   );
 
-  return (
+  return ( //form for account creation
     <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start">
       <text>First Name</text>
       <input //input field for First name
@@ -30,21 +30,21 @@ export function CreateAccountForm() {
       />
 
       <text>Last Name</text>
-      <input // input field for Last name
+      <input //input field for Last name
         type="text"
         placeholder="Last Name"
         className="border rounded-2xl px-2 h-[4vh] w-full"
       />
       
       <text>Email</text>
-      <input // input field for email
+      <input //input field for email
         type="text"
         placeholder="email@example.com"
         className="border rounded-2xl px-2 h-[4vh] w-full"
       />
 
       <text>Password</text>
-      <input // input field for password
+      <input //input field for password
         type="password"
         placeholder="Enter your password"
         value={password}
@@ -52,8 +52,8 @@ export function CreateAccountForm() {
         className="border rounded-2xl px-2 h-[4vh] w-full"
       />
 
-      {/* Display password requirements */}
-      <div>
+      {/* Password requirements */}
+      <div> 
         <text>Password Requirements:</text>
         <ul>
           {passwordCriteria.map((criterion) => (
@@ -67,7 +67,7 @@ export function CreateAccountForm() {
         </ul>
       </div>
 
-      {/* Disabled until all password requirements are met */}
+      {/*Disable button until all password requirements are met*/}
       <button
           type="button"
          disabled={!passwordValid}
@@ -87,6 +87,7 @@ export function CreateAccountForm() {
     >
   Create Account
 </button>
+{/*Alert requirement */}
 {showAlert && (
         <Alert
           type="error"
