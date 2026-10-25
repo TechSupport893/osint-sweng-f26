@@ -33,6 +33,15 @@ function CreateAccount() {
 
         <p className="text-center">
             Already have an account?{" "}
+            
+            {/* <Link to="/login" className="text-blue-600 underline"> // link to login page
+                login
+            </Link> */}
+        </p>
+
+        <p className="text-center">
+            Login{" "}
+            
             {/* <Link to="/login" className="text-blue-600 underline"> // link to login page
                 login
             </Link> */}

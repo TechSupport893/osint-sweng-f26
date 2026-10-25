@@ -21,7 +21,7 @@ export function CreateAccountForm() {
   );
 
   return (
-    <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start">
+    <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start">
       <text>First Name</text>
       <input //input field for First name
         type="text"
@@ -71,14 +71,19 @@ export function CreateAccountForm() {
       <button
           type="button"
          disabled={!passwordValid}
+         
          onClick={async () => {
-                const success = await createAccount();
+                //const success = await createAccount();
 
-        if (success) {
-            navigate("/verify-email");
-    }
+    //     if (success) {
+    //         navigate("/verify-email");
+    // }
   }}
-    className="border rounded-2xl px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+    className={`border rounded-2xl px-4 py-2 ${
+      passwordValid
+      ? "bg-[#0099cb] text-white"
+      : "bg-gray-400 disabled:cursor-not-allowed"
+    }`}
     >
   Create Account
 </button>
