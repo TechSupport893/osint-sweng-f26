@@ -10,7 +10,7 @@ export const fetchSubdomains = async (domain) => {
         params: {
           domain: domain,
         },
-        timeout: 5000,
+        timeout: 10000,
       },
     );
     return response.data.subdomains || []; //return retrieved subdomains or an empty array if none are found

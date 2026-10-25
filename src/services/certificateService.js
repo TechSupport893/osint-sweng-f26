@@ -4,12 +4,8 @@ import axios from "axios";
 export const fetchCertificates = async (domain) => {
   try {
     //construct GET request URL for certificate lookup
-    const response = await axios.get(`https://crt.sh/`, {
-        params: {
-            q: domain,
-            output: "json"
-        },
-      timeout: 5000,
+    const response = await axios.get(`https://api.ctlogs.dev/v1/subdomains/${domain}`, {
+       timeout: 10000 
     });
     return response.data || []; //return retrieved certificates or an empty array if none are found
   } catch (error) {

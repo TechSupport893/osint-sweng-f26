@@ -5,7 +5,7 @@ export const fetchRdapData = async (domain) => {
   try {
     //construct GET request URL for RDAP lookup
     const response = await axios.get(`https://rdap.org/domain/${domain}`, {
-      timeout: 5000,
+      timeout: 10000,
     });
     return response.data || {}; //return retrieved RDAP data or an empty object if none is found
   } catch (err) {
