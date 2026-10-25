@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Alert } from "./Alert.jsx";
+import Alert from "./Alert.jsx";
 
 export function CreateAccountForm() {
   const [domain, setDomain] = useState("");
@@ -23,7 +23,7 @@ export function CreateAccountForm() {
   return (
     <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start">
       <text>First Name</text>
-      <input // input field for First name
+      <input //input field for First name
         type="text"
         placeholder="First Name"
         className="border rounded-2xl px-2 h-[4vh] w-full"
