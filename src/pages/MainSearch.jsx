@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { NavBar } from "../components/NavBar.jsx";
 import { Title } from "../components/Title.jsx";
 import { fetchAllDnsRecords } from "../services/dnsService.js";
 import { fetchRdapData } from "../services/rdapService.js";
@@ -47,7 +46,8 @@ function MainSearch() {
     console.clear();
 
     try {
-      const totalResults = await Promise.all([ //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
+      const totalResults = await Promise.all([
+        //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
         fetchAllDnsRecords(input.trim()),
         fetchRdapData(input.trim()),
         fetchSubdomains(input.trim()),
@@ -73,13 +73,8 @@ function MainSearch() {
 
   return (
     <>
-      <div className="fixed top-0 z-50">
-        <NavBar />
-      </div>
-
       <div className="body">
-        
-          <Title>Domain Recon OSINT Tool</Title>
+        <Title>Domain Recon OSINT Tool</Title>
 
         <form
           onSubmit={(e) => handleSearch(e)}
@@ -95,13 +90,20 @@ function MainSearch() {
             value={input}
             onKeyDown={handleKeyDown}
           ></input>
-          <Pressable onClick={(e) => handleSearch(e)}>
+          <Pressable
+            onClick={(e) => handleSearch(e)}
+            disabled={
+              loading ||
+              input === "" ||
+              input.includes(" ") ||
+              !input.includes(".")
+            }
+          >
             {loading ? "Searching..." : "Search"}
-          </Pressable >
+          </Pressable>
         </form>
         {error && <p>{error}</p>}
       </div>
-
     </>
   );
 }

@@ -38,7 +38,7 @@ export default function BurgerBar() {
               <button
                 onClick={() => {
                   setOpen(false);
-                  navigate("/");
+                  navigate("/account-settings");
                 }}
                 className="text-left hover:underline"
               >

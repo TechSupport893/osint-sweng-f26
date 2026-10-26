@@ -1,6 +1,6 @@
 export default function History() {
   return (
-    <div>
+    <div class="body">
       <p>
         History Page (NOT YET IMPLEMENTED)
       </p>

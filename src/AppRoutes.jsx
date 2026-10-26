@@ -1,4 +1,6 @@
 import { Routes, Route } from "react-router";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import AccountSettings from "./pages/AccountSettings.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 
 import MainSearch from "./pages/MainSearch.jsx";
@@ -14,6 +16,8 @@ export default function AppRoutes() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<CreateAccount />} />
         <Route path="/history" element={<History />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/account-settings" element={<AccountSettings />} />
       </Route>
     </Routes>
   );

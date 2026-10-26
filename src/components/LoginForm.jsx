@@ -35,13 +35,13 @@ export function LoginForm() {
       navigate("/");
       return;
     }
+    //END OF DEMO CODE
     setAlertType("error");
     setAlertMessage("Username or password is incorrect. Please try again.");
     setShowAlert(true);
   }; //sets the appropriate alert type depending on if the email is formatted properly
   return (
     <div
-      id="search"
       className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start" /*container for login form*/
     >
       <label htmlFor="email" className="text-secondary font-bold">
