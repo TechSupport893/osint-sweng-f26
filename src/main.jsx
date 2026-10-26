@@ -1,11 +1,14 @@
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter } from "react-router";
+import { AuthProvider } from "./context/AuthContext.jsx";
 import './index.css'
 import AppRoutes from './AppRoutes.jsx'
 const root = document.getElementById('root')
 
 createRoot(root).render(
   <BrowserRouter>
-    <AppRoutes />
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
   </BrowserRouter>,
 );
