@@ -1,13 +1,11 @@
 import { createRoot } from 'react-dom/client'
-import { AuthProvider } from './context/AuthContext.jsx'
+import { BrowserRouter, Routes, Route } from "react-router";
 import './index.css'
-import App from './App.jsx'
-import { StrictMode } from "react";
+import AppRoutes from './AppRoutes.jsx'
+const root = document.getElementById('root')
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <AuthProvider>
-      <CreateAccount />
-    </AuthProvider>
-  </StrictMode>,
-)
+createRoot(root).render(
+  <BrowserRouter>
+    <AppRoutes />
+  </BrowserRouter>,
+);

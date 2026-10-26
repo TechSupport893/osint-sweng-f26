@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import Alert from "./Alert.jsx";
+import { Pressable } from "./Pressable.jsx";
 
 export function CreateAccountForm() {
   const [domain, setDomain] = useState("");
@@ -22,29 +23,34 @@ export function CreateAccountForm() {
 
   return ( //form for account creation
     <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start">
-      <text>First Name</text>
+      <label htmlFor="first-name">First Name</label>
       <input //input field for First name
+        id="first-name"
+
         type="text"
         placeholder="First Name"
         className="border rounded-2xl px-2 h-[4vh] w-full"
       />
 
-      <text>Last Name</text>
+      <label htmlFor="last-name">Last Name</label>
       <input //input field for Last name
+        id="last-name"
         type="text"
         placeholder="Last Name"
         className="border rounded-2xl px-2 h-[4vh] w-full"
       />
       
-      <text>Email</text>
+      <label htmlFor="email">Email</label>
       <input //input field for email
+        id="email"
         type="text"
         placeholder="email@example.com"
         className="border rounded-2xl px-2 h-[4vh] w-full"
       />
 
-      <text>Password</text>
+      <label htmlFor="password">Password</label>
       <input //input field for password
+        id="password"
         type="password"
         placeholder="Enter your password"
         value={password}
@@ -54,7 +60,7 @@ export function CreateAccountForm() {
 
       {/* Password requirements */}
       <div> 
-        <text>Password Requirements:</text>
+        <p>Password Requirements:</p>
         <ul>
           {passwordCriteria.map((criterion) => (
             <li

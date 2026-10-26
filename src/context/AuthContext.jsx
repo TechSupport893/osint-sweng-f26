@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from "react";
 
 //Shared login state for use of the whole program. Any component 
 // inside <AuthProvider> can read it by calling useAuth()
-const AuthContext = createContext(null);
+const AuthContext = createContext({ user: null, isLoggedIn: false, login: () => {}, logout: () => {} });
 
 /**
  * Wraps the app and keeps track of who is logged in. 
@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
 
   //Everything in value is what components receive from useAuth()
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn: user !== null, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoggedIn: !!user, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

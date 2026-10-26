@@ -40,3 +40,17 @@
 #title {
   font-family: var(--font-space-grotesk);
 }
+
+a.active {
+  color: var(--color-background-2);
+}
+
+.body {
+  display: flex;
+  height: auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding-top: max(10vh, 3rem);
+  padding-bottom: max(10vh, 3rem);
+}
