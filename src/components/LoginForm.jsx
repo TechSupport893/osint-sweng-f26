@@ -72,9 +72,9 @@ export function LoginForm() {
       ></input>
 
       <div
-        className="flex flex-row items-center gap-4" /*a flex row containing two flex columns, one for forgot password/create account and one for submit/remember me*/
+        className="flex flex-row items-center gap-4 " /*a flex row containing two flex columns, one for forgot password/create account and one for submit/remember me*/
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 items-start">
           <Link //anchor link to forgot password page
             to="/forgot-password"
             className="hover:text-background-2 text-secondary"

@@ -23,49 +23,49 @@ export function CreateAccountForm() {
 
   return ( //form for account creation
     <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start">
-      <label htmlFor="first-name">First Name</label>
+      <label className="text-secondary font-bold" htmlFor="first-name">First Name</label>
       <input //input field for First name
         id="first-name"
 
         type="text"
         placeholder="First Name"
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
-      <label htmlFor="last-name">Last Name</label>
+      <label className="text-secondary font-bold" htmlFor="last-name">Last Name</label>
       <input //input field for Last name
         id="last-name"
         type="text"
         placeholder="Last Name"
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
       
-      <label htmlFor="email">Email</label>
+      <label className="text-secondary font-bold" htmlFor="email">Email</label>
       <input //input field for email
         id="email"
         type="text"
         placeholder="email@example.com"
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
-      <label htmlFor="password">Password</label>
+      <label className="text-secondary font-bold" htmlFor="password">Password</label>
       <input //input field for password
         id="password"
         type="password"
         placeholder="Enter your password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
       {/* Password requirements */}
       <div> 
-        <p>Password Requirements:</p>
-        <ul>
+        <p className="text-left font-bold">Password Requirements:</p>
+        <ul className=" flex flex-col justify-center">
           {passwordCriteria.map((criterion) => (
             <li
               key={criterion.label}
-              className={criterion.valid ? "text-green-600" : ""}
+              className={` text-left ${criterion.valid ? "text-green-600" : ""}`}
             >
               {criterion.valid ? "✓" : "○"} {criterion.label}
             </li>
