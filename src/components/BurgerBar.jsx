@@ -1,17 +1,26 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useNavigate } from "react-router";
 
+/**
+ * Menu button that opens a dropdown of links
+ */
 export default function BurgerBar() {
   const [open, setOpen] = useState(false);
   const { isLoggedIn, logout } = useAuth();
+  const navigate = useNavigate();
 
+
+  //Log the user out and close the menu
   const handleLogout = () => {
     logout();
     setOpen(false);
+    navigate("/login");
   };
 
   return (
     <div className="relative ">
+      {/*Button that opens the burger bar menu */}
       <button
         onClick={() => setOpen(!open)}
         aria-label="Menu"
@@ -21,13 +30,20 @@ export default function BurgerBar() {
         ☰
       </button>
 
+      {/*Dropdown that only renders while open is true */}
       {open && (
-        <div className="absolute right-0 mt-2 w-48 bg-white text-gray-900 shadow-lg rounded p-3 border border-gray-200 flex flex-col gap-2 text-left">
+        <div className="absolute right-0 mt-2 w-48 bg-background-1 text-gray-900 shadow-lg rounded p-3 border border-gray-200 flex flex-col gap-2 text-left">
           {isLoggedIn ? (
             <>
-              <a href="./settings" className="hover:underline">
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  navigate("/account-settings");
+                }}
+                className="text-left hover:underline"
+              >
                 Account settings
-              </a>
+              </button>
               <button
                 onClick={handleLogout}
                 className="text-left hover:underline"
@@ -36,9 +52,15 @@ export default function BurgerBar() {
               </button>
             </>
           ) : (
-            <a href="./login" className="hover:underline">
+            <button
+              onClick={() => {
+                setOpen(false);
+                navigate("/login");
+              }}
+              className="text-left hover:underline"
+            >
               Login
-            </a>
+            </button>
           )}
         </div>
       )}

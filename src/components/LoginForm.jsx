@@ -1,0 +1,125 @@
+import { useState } from "react";
+import Alert from "./Alert.jsx";
+import { useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext.jsx";
+import { Link } from "react-router";
+
+export function LoginForm() {
+  const [credentials, setCredentials] = useState({
+    email: "",
+    password: "",
+  });
+  const [showAlert, setShowAlert] = useState(false); //whether or not the alert will show
+  const [alertType, setAlertType] = useState("error"); //the type (color) of the alert
+  const [alertMessage, setAlertMessage] = useState(""); //the message that goes along with the alert
+  const [rememberMe, setRememberMe] = useState(false); //whether or not the remember me box is checked
+  const navigate = useNavigate();
+  const { isLoggedIn, login } = useAuth();
+
+  const handleSubmit = () => {
+    const emailInput = document.querySelector('input[type="email"]');
+
+    if (!emailInput.checkValidity()) {
+      setAlertType("warning");
+      setAlertMessage("Please enter a valid email address.");
+      setShowAlert(true);
+      return;
+    }
+    //DEMO CODE: demonstrate login flow for sprint review
+    if (
+      credentials.email === "email@example.com" &&
+      credentials.password === "password"
+    ) {
+      console.log("user logged in")
+      login({ email: credentials.email });
+      navigate("/");
+      return;
+    }
+    //END OF DEMO CODE
+    setAlertType("error");
+    setAlertMessage("Username or password is incorrect. Please try again.");
+    setShowAlert(true);
+  }; //sets the appropriate alert type depending on if the email is formatted properly
+  return (
+    <div
+      className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start" /*container for login form*/
+    >
+      <label htmlFor="email" className="text-secondary font-bold">
+        Email
+      </label>
+      <input //input field for email
+        id="email"
+        type="email"
+        placeholder="Enter your email"
+        className="border border-background-2 rounded-lg px-2 h-[6vh] w-full"
+        value={credentials.email}
+        onChange={(e) =>
+          setCredentials({ ...credentials, email: e.target.value })
+        }
+      ></input>
+      <label htmlFor="password" className="text-secondary font-bold">
+        Password
+      </label>
+      <input //input field for password
+        id="password"
+        type="password"
+        placeholder="Enter your password"
+        className="border border-background-2 rounded-lg px-2 h-[6vh] w-full"
+        value={credentials.password}
+        onChange={(e) =>
+          setCredentials({ ...credentials, password: e.target.value })
+        }
+      ></input>
+
+      <div
+        className="flex flex-row items-center gap-4" /*a flex row containing two flex columns, one for forgot password/create account and one for submit/remember me*/
+      >
+        <div className="flex flex-col gap-4">
+          <Link //anchor link to forgot password page
+            to="/forgot-password"
+            className="hover:text-background-2 text-secondary"
+          >
+            Forgot Password?
+          </Link>
+          <Link //anchor link to create account page
+            to="/register"
+            className="hover:text-background-2 text-secondary"
+          >
+            Create Account
+          </Link>
+        </div>
+        <div className="flex flex-col gap-4">
+          <button //button to submit login form
+            disabled={credentials.email === "" || credentials.password === ""}
+            onClick={handleSubmit}
+            className={`ml-16 bg-background-2 rounded-lg w-30 h-10 text-background-1 text-lg font-semibold ${credentials.email === "" || credentials.password === "" ? "cursor-not-allowed" : "cursor-pointer"}`}
+          >
+            Enter
+          </button>
+
+          <div className="flex flex-row gap-4 ml-10">
+            <label htmlFor="remember-me" className="text-secondary font-bold">
+              Remember me?
+            </label>
+            <button //button to toggle remember me option
+              id="remember-me"
+              onClick={() => setRememberMe(!rememberMe)}
+              className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                rememberMe
+                  ? "bg-background-2 border-gray-700"
+                  : "bg-transparent hover:bg-gray-200 border-gray-400"
+              }`}
+            ></button>
+          </div>
+        </div>
+      </div>
+      {showAlert && (
+        <Alert //this displays the alert on the screen, if there should be one
+          type={alertType}
+          name={alertType === "warning" ? "Invalid Email" : "Login Failed"}
+          description={alertMessage}
+        />
+      )}
+    </div>
+  );
+}

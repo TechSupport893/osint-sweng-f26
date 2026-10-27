@@ -1,13 +1,14 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AuthProvider } from './context/AuthContext.jsx'
+import { BrowserRouter } from "react-router";
+import { AuthProvider } from "./context/AuthContext.jsx";
 import './index.css'
-import App from './App.jsx'
+import AppRoutes from './AppRoutes.jsx'
+const root = document.getElementById('root')
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
+createRoot(root).render(
+  <BrowserRouter basename={import.meta.env.BASE_URL}>
     <AuthProvider>
-      <App />
+      <AppRoutes />
     </AuthProvider>
-  </StrictMode>,
-)
+  </BrowserRouter>,
+);
