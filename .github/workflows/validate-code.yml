@@ -7,26 +7,21 @@ on:
   workflow_dispatch: # Allows you to manually click "Run workflow" in the GitHub UI
 
 jobs:
-  build-and-test:
-    # Specifies the runner environment (virtual machine)
+  validate:
+    name: Validate Code Changes
     runs-on: ubuntu-latest
-
     steps:
-      # Step 1: Clone the repository code onto the runner
       - name: Checkout repository code
         uses: actions/checkout@v4
 
-      # Step 2: Set up the language runtime environment
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: 'npm' # Speeds up subsequent runs by caching dependencies
+          cache: 'npm'
 
-      # Step 3: Install dependencies
       - name: Install dependencies
         run: npm ci
 
-      # Step 4: Run your linter and tests
       - name: Run linter and tests
         run: npx vitest run
