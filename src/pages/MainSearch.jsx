@@ -4,13 +4,9 @@ import { fetchAllDnsRecords } from "../services/dnsService.js";
 import { fetchRdapData } from "../services/rdapService.js";
 import { fetchSubdomains } from "../services/subdomainService.js";
 import { fetchCertificates } from "../services/certificateService.js";
-import { Pressable } from "../components/Pressable.jsx";
+import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
 
 function MainSearch() {
-  const [input, setInput] = useState("");
-  const [domain, setDomain] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   //state for storing DNS, RDAP, subdomain, and certificate results
   const [dnsResults, setDnsResults] = useState({});
@@ -18,27 +14,12 @@ function MainSearch() {
   const [subdomainResults, setSubdomainResults] = useState([]);
   const [certificateResults, setCertificateResults] = useState([]);
 
-  const handleKeyDown = (event) => {
-    //handle Key Press event for the input field
-    if (
-      event.key === "Enter" && //if user presses Enter key
-      !input.includes(" ") && //and the domain does not contain spaces
-      input.includes(".") && //and the domain contains a dot
-      input !== "" //and the domain is not empty
-    ) {
-      document.getElementById("searchBtn").click();
-    }
-  };
 
-  const handleSearch = async (event) => {
+  const handleSearch = async (domain) => {
     //handle the search form submission
-    event.preventDefault();
+
 
     //reset state before performing a new search
-    setDomain(input.trim());
-    setInput("");
-    setLoading(true);
-    setError("");
     setDnsResults({});
     setRdapResults({});
     setSubdomainResults([]);
@@ -48,10 +29,10 @@ function MainSearch() {
     try {
       const totalResults = await Promise.all([
         //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
-        fetchAllDnsRecords(input.trim()),
-        fetchRdapData(input.trim()),
-        fetchSubdomains(input.trim()),
-        fetchCertificates(input.trim()),
+        fetchAllDnsRecords(domain),
+        fetchRdapData(domain),
+        fetchSubdomains(domain),
+        fetchCertificates(domain),
       ]);
       //store the results in the respective state variables
       setDnsResults(totalResults[0]);
@@ -65,9 +46,7 @@ function MainSearch() {
       console.log(`Passive Subdomain Enumeration results:`, totalResults[2]);
       console.log(`Certificates results:`, totalResults[3]);
     } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      console.error(err.message);
     }
   };
 
@@ -76,33 +55,7 @@ function MainSearch() {
       <div className="body">
         <Title>Domain Recon OSINT Tool</Title>
 
-        <form
-          onSubmit={(e) => handleSearch(e)}
-          id="searchForm"
-          className="flex justify-center p-4 gap-4"
-        >
-          <input
-            disabled={loading}
-            type="text"
-            placeholder="Search domain..."
-            className="border rounded-2xl px-2  h-[8vh] w-[50vw]"
-            onChange={(e) => setInput(e.target.value)}
-            value={input}
-            onKeyDown={handleKeyDown}
-          ></input>
-          <Pressable
-            onClick={(e) => handleSearch(e)}
-            disabled={
-              loading ||
-              input === "" ||
-              input.includes(" ") ||
-              !input.includes(".")
-            }
-          >
-            {loading ? "Searching..." : "Search"}
-          </Pressable>
-        </form>
-        {error && <p>{error}</p>}
+        <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
       </div>
     </>
   );

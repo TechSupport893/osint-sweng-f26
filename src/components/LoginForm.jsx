@@ -14,7 +14,7 @@ export function LoginForm() {
   const [alertMessage, setAlertMessage] = useState(""); //the message that goes along with the alert
   const [rememberMe, setRememberMe] = useState(false); //whether or not the remember me box is checked
   const navigate = useNavigate();
-  const { isLoggedIn, login } = useAuth();
+  const { login } = useAuth();
 
   const handleSubmit = () => {
     const emailInput = document.querySelector('input[type="email"]');

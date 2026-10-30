@@ -1,9 +1,7 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
-import { Pressable } from "./Pressable.jsx";
 
 export function CreateAccountForm() {
-  const [domain, setDomain] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const [password, setPassword] = useState("");
 
@@ -24,43 +22,64 @@ export function CreateAccountForm() {
   return (
     //form for account creation
     <div
+      data-testid="create-account-form"
       id="search"
       className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start"
     >
-      <label className="text-secondary font-bold" htmlFor="first-name">
+      <label
+        data-testid="first-name-label"
+        className="text-secondary font-bold"
+        htmlFor="first-name"
+      >
         First Name
       </label>
       <input //input field for First name
+        data-testid="first-name"
         id="first-name"
         type="text"
         placeholder="First Name"
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
-      <label className="text-secondary font-bold" htmlFor="last-name">
+      <label
+        data-testid="last-name-label"
+        className="text-secondary font-bold"
+        htmlFor="last-name"
+      >
         Last Name
       </label>
       <input //input field for Last name
+        data-testid="last-name"
         id="last-name"
         type="text"
         placeholder="Last Name"
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
-      <label className="text-secondary font-bold" htmlFor="email">
+      <label
+        data-testid="email-label"
+        className="text-secondary font-bold"
+        htmlFor="email"
+      >
         Email
       </label>
       <input //input field for email
+        data-testid="email"
         id="email"
         type="text"
         placeholder="email@example.com"
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
-      <label className="text-secondary font-bold" htmlFor="password">
+      <label
+        data-testid="password-label"
+        className="text-secondary font-bold"
+        htmlFor="password"
+      >
         Password
       </label>
       <input //input field for password
+        data-testid="password"
         id="password"
         type="password"
         placeholder="Enter your password"
@@ -90,15 +109,15 @@ export function CreateAccountForm() {
         disabled={!passwordValid}
         onClick={async () => {
           setShowAlert(false);
-          try {
-            const success = await createAccount();
+          // try {
+          //   const success = await createAccount();
 
-            if (!success) {
-              setShowAlert(true);
-            }
-          } catch (error) {
-            setShowAlert(true);
-          }
+          //   if (!success) {
+          //     setShowAlert(true);
+          //   }
+          // } catch (error) {
+          //   setShowAlert(true);
+          // }
         }}
         className={`border rounded-2xl px-4 py-2 ${
           passwordValid
