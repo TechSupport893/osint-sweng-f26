@@ -27,12 +27,12 @@ export function LoginForm() {
     }
     //DEMO CODE: demonstrate login flow for sprint review
     if (
-      credentials.email === "email@example.com" &&
+      credentials.email === "test@test.com" &&
       credentials.password === "password"
     ) {
       console.log("user logged in")
       login({ email: credentials.email });
-      navigate("/");
+      navigate("/verify-email");
       return;
     }
     //END OF DEMO CODE
