@@ -1,5 +1,5 @@
 <?php
-require_once 'connect.php';
+require_once '../private/connect.php';
 
 try {
     $pdo = connect();
