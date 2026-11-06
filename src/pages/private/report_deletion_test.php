@@ -1,18 +1,19 @@
 <?php
-require_once "connect.php";
-require_once "delete_report.php";
+    require_once "connect.php";
+    require_once "delete_report.php";
 
-$message = "";
+    $message = "";
+    $conn = connect();
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $reportId = $_POST["report_id"];
+    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        $reportId = $_POST["report_id"];
 
-    if (deleteReport($conn, $reportId)) {
-        $message = "SQL query executed successfully!";
-    } else {
-        $message = "Error deleting report.";
+        if (deleteReport($conn, $reportId)) {
+            $message = "SQL query executed successfully!";
+        } else {
+            $message = "Error deleting report.";
+        }
     }
-}
 ?>
 
 <!DOCTYPE html>
