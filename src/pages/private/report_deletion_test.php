@@ -3,7 +3,6 @@
     require_once "delete_report.php";
 
     $message = "";
-    $conn = connect();
 
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $reportId = $_POST["report_id"];
