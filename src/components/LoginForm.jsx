@@ -25,17 +25,6 @@ export function LoginForm() {
       setShowAlert(true);
       return;
     }
-    //DEMO CODE: demonstrate login flow for sprint review
-    if (
-      credentials.email === "test@test.com" &&
-      credentials.password === "password"
-    ) {
-      console.log("user logged in")
-      login({ email: credentials.email });
-      navigate("/verify-email");
-      return;
-    }
-    //END OF DEMO CODE
     setAlertType("error");
     setAlertMessage("Username or password is incorrect. Please try again.");
     setShowAlert(true);
