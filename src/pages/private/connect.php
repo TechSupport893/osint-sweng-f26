@@ -1,6 +1,6 @@
 <?php
     function connect(): PDO {
-        $host = '127.0.0.1';
+        $host = '172.17.0.1';
         $db   = 'kognosint_db';
         $user = 'kognosint';
         $pass = 'Kognosint2026';
