@@ -5,7 +5,7 @@ import { Pressable } from "./Pressable.jsx";
 export function CreateAccountForm() {
   const [domain, setDomain] = useState("");
   const [showAlert, setShowAlert] = useState(false);
-  const [pw, setPassword] = useState("");
+  const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -67,6 +67,7 @@ export function CreateAccountForm() {
         placeholder="First Name"
         value={firstName}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setFirstName(event.target.value)}
       />
 
       <label className="text-secondary font-bold" htmlFor="last-name">
@@ -78,6 +79,7 @@ export function CreateAccountForm() {
         placeholder="Last Name"
         value={lastName}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setLastName(event.target.value)}
       />
 
       <label className="text-secondary font-bold" htmlFor="email">
@@ -89,6 +91,7 @@ export function CreateAccountForm() {
         placeholder="email@example.com"
         value={email}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setEmail(event.target.value)}
       />
 
       <label className="text-secondary font-bold" htmlFor="password">
