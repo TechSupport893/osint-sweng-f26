@@ -36,7 +36,7 @@
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
         // SQL statement for insertion
-        $sql = "INSERT INTO users
+        $sql = "INSERT INTO user
             (first_name, last_name, email, password, is_verified)
             VALUES (:firstName, :lastName, :email, :passwordHash, 0)";
 
