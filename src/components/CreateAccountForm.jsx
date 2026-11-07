@@ -5,7 +5,7 @@ import { Pressable } from "./Pressable.jsx";
 export function CreateAccountForm() {
   const [domain, setDomain] = useState("");
   const [showAlert, setShowAlert] = useState(false);
-  const [password, setPassword] = useState("");
+  const [pw, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -23,6 +23,34 @@ export function CreateAccountForm() {
   ];
 
   const passwordValid = passwordCriteria.every((criterion) => criterion.valid);
+
+  async function createAccount() {
+    const response = await fetch(
+      "/../pages/private/create_account.php",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          password,
+        }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error(result.message);
+      return false;
+    }
+
+    console.log(result.message);
+    return result.success;
+  }
 
   return (
     //form for account creation
@@ -70,7 +98,7 @@ export function CreateAccountForm() {
         id="password"
         type="password"
         placeholder="Enter your password"
-        value={password}
+        value={pw}
         onChange={(event) => setPassword(event.target.value)}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
