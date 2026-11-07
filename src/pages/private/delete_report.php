@@ -3,18 +3,16 @@
     function deleteReport($conn, $reportId) {
         $sql = "DELETE FROM report WHERE report_id = ?";
 
-        $stmt = $conn->prepare($sql);
+        try {
+            $stmt = $conn->prepare($sql);
 
-        if (!$stmt) {
+            $stmt->execute([$reportId]);
+
+            return $stmt->rowCount() > 0;
+        } 
+        catch (PDOException $e) {
+            error_log("Error deleting report: " . $e->getMessage());
             return false;
         }
-
-        $stmt->bind_param("i", $reportId);
-
-        $success = $stmt->execute();
-
-        $stmt->close();
-
-        return $success;
     }
 ?>
