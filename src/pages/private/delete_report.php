@@ -1,12 +1,14 @@
 <?php 
     require_once ('connect.php');
     function deleteReport($conn, $reportId) {
-        $sql = "DELETE FROM report WHERE report_id = ?";
+        $sql = "DELETE FROM report WHERE report_id = :report_id";
 
         try {
             $stmt = $conn->prepare($sql);
 
-            $stmt->execute([$reportId]);
+            $stmt->bindParam("report_id", $reportId, PDO::PARAM_INT);
+
+            $stmt->execute();
 
             return $stmt->rowCount() > 0;
         } 
