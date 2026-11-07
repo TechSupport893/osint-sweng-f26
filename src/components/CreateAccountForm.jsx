@@ -26,7 +26,7 @@ export function CreateAccountForm() {
 
   async function createAccount() {
     const response = await fetch(
-      "/../pages/private/create_account.php",
+      "/sprint-3-roshan/src/pages/private/create_account.php",
       {
         method: "POST",
         headers: {
@@ -101,7 +101,7 @@ export function CreateAccountForm() {
         id="password"
         type="password"
         placeholder="Enter your password"
-        value={pw}
+        value={password}
         onChange={(event) => setPassword(event.target.value)}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />

@@ -42,6 +42,8 @@
 
         $stmt = $pdo->prepare($sql);
 
+        // USE BIND PARAMS
+
         $stmt->execute([
             ":firstName" => $firstName,
             ":lastName" => $lastName,
