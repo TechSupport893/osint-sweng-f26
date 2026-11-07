@@ -6,6 +6,9 @@ export function CreateAccountForm() {
   const [domain, setDomain] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
 
   //Check password requirements
   const passwordCriteria = [
@@ -34,6 +37,7 @@ export function CreateAccountForm() {
         id="first-name"
         type="text"
         placeholder="First Name"
+        value={firstName}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
@@ -44,6 +48,7 @@ export function CreateAccountForm() {
         id="last-name"
         type="text"
         placeholder="Last Name"
+        value={lastName}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
@@ -54,6 +59,7 @@ export function CreateAccountForm() {
         id="email"
         type="text"
         placeholder="email@example.com"
+        value={email}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
