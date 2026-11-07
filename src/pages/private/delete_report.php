@@ -1,6 +1,5 @@
 <?php 
-    include('connect.php');
-    $conn = connect();
+    require_once ('connect.php');
     function deleteReport($conn, $reportId) {
         $sql = "DELETE FROM report WHERE report_id = ?";
 

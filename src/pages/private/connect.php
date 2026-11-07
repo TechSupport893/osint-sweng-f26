@@ -9,9 +9,9 @@
         $dsn = "mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4";
 
         try {
-            $dbh = new PDO($dsn, $user, $pass);
-            $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            return $dbh;
+            $conn = new PDO($dsn, $user, $pass);
+            $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            return $conn;
         } catch (PDOException $e) {
             die("Connection failed: " . $e->getMessage());
         }
