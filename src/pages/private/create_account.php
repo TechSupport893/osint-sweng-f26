@@ -5,7 +5,7 @@
 
     try {
         // Take the input of the CreateAccountForm.jsx form
-        $data = json_encode(file_get_contents("php://input"), true);
+        $data = json_decode(file_get_contents("php://input"), true);
 
         $firstName = trim($data["firstName"] ?? "");
         $lastName = trim($data["lastName"] ?? "");
