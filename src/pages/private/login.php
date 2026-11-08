@@ -1,0 +1,102 @@
+<?php
+    header("Content-Type: application/json");
+
+    require_once __DIR__ . "/connect.php";
+
+    try {
+        // Read the JSON sent by React.
+        $data = json_decode(file_get_contents("php://input"), true);
+
+        if (!is_array($data)) {
+            http_response_code(400);
+            echo json_encode([
+                "success" => false,
+                "message" => "Invalid request."
+            ]);
+            exit;
+        }
+
+        $email = trim($data["email"] ?? "");
+        $password = $data["password"] ?? "";
+
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+        // Validate required fields.
+        if ($email === "" || $password === "") {
+            http_response_code(400);
+            echo json_encode([
+                "success" => false,
+                "message" => "Email and password are required."
+            ]);
+            exit;
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            http_response_code(400);
+            echo json_encode([
+                "success" => false,
+                "message" => "Please enter a valid email address."
+            ]);
+            exit;
+        }
+
+        // Connect to the database.
+        $conn = connect();
+
+        // add Bind Params to prevent sql injection
+
+        // Find the account associated with this email.
+        $sql = "SELECT user_id, first_name, last_name, email, password, is_verified
+                FROM `user`
+                WHERE email = ?
+                LIMIT 1";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([$email]);
+
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Check whether the account exists and the password matches.
+        if (!$user || !password_verify($passwordHash, $user["password"])) {
+            http_response_code(401);
+            echo json_encode([
+                "success" => false,
+                "message" => "Email or password is incorrect."
+            ]);
+            exit;
+        }
+
+        // Start the session and prevent session fixation.
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        session_regenerate_id(true);
+
+        // Store the user's ID in the session.
+        $_SESSION["user_id"] = $user["user_id"];
+        $_SESSION["last_active"] = time();
+
+        // Return account information without the password hash.
+        echo json_encode([
+            "success" => true,
+            "message" => "Login successful.",
+            "user" => [
+                "user_id" => $user["user_id"],
+                "first_name" => $user["first_name"],
+                "last_name" => $user["last_name"],
+                "email" => $user["email"],
+                "is_verified" => (bool) $user["is_verified"]
+            ]
+        ]);
+
+    } catch (PDOException $e) {
+        error_log("Login database error: " . $e->getMessage());
+
+        http_response_code(500);
+        echo json_encode([
+            "success" => false,
+            "message" => "A server error occurred. Please try again."
+        ]);
+    }
+?>
