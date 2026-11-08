@@ -5,13 +5,7 @@ import { Document, Page, Text, View, StyleSheet, PDFViewer } from '@react-pdf/re
 const styles = StyleSheet.create({
   page: {
     flexDirection: 'row',
-    backgroundColor: '#eeeeee',
-  },
-
-  section: {
-    margin: 10,
-    padding: 10,
-    flexGrow: 1,
+    paddingVertical: 40,
   },
 
   table: {
@@ -21,11 +15,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     padding: 8,
+    paddingHorizontal: 40,
   },
 
   text: {
     fontSize: 11,
     padding: 8,
+    paddingHorizontal: 40,
   },
   
   row: {
@@ -42,28 +38,31 @@ const styles = StyleSheet.create({
 
   cell: {
     //flex: 1,
-    padding: 8,
+    //padding: 8,
     fontSize: 11,
+    paddingLeft: 40,
   },
 
   headerText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
     fontSize: 15,
+    paddingHorizontal: 40,
   },
 });
 
 const TableRow = ({ item, value }) => { //Easy way to create table rows
   return (
     <View style={styles.row}>
-      <Text style={[styles.cell, { width: '25%' }]}>
+      <Text style={[styles.cell, { width: '30%', fontWeight: 'bold' }]}>
         {item}
       </Text>
 
-      <Text style={[styles.cell, { width: '75%' }]}>
+      <Text style={[styles.cell, { width: '70%' }]}>
         {value}
       </Text>
     </View>
+    
   );
 };
 
