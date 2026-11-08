@@ -4,6 +4,7 @@
     require_once('connect.php');
 
     try {
+        $conn = connect();
         // Take the input of the CreateAccountForm.jsx form
         $data = json_decode(file_get_contents("php://input"), true);
 
