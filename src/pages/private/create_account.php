@@ -10,7 +10,7 @@
         $firstName = trim($data["firstName"] ?? "");
         $lastName = trim($data["lastName"] ?? "");
         $email = trim($data["email"] ?? "");
-        $password = $data["pw"] ?? "";
+        $password = $data["password"] ?? "";
 
         // Check if fields are valid again
         if (!$firstName || !$lastName || !$email || !$password) {
@@ -40,7 +40,7 @@
             (first_name, last_name, email, password, is_verified)
             VALUES (:firstName, :lastName, :email, :passwordHash, 0)";
 
-        $stmt = $pdo->prepare($sql);
+        $stmt = $conn->prepare($sql);
 
         // USE BIND PARAMS
 
