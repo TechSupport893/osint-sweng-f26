@@ -16,8 +16,15 @@ export function LoginForm() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const handleSubmit = () => {
-    const emailInput = document.querySelector('input[type="email"]');
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
+
+  // Creates the base URL using the current host and branch.
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
+
+  const handleSubmit = async () => {
+    const emailInput = document.querySelector("#email");
 
     if (!emailInput.checkValidity()) {
       setAlertType("warning");
@@ -25,10 +32,44 @@ export function LoginForm() {
       setShowAlert(true);
       return;
     }
-    setAlertType("error");
-    setAlertMessage("Username or password is incorrect. Please try again.");
-    setShowAlert(true);
-  }; //sets the appropriate alert type depending on if the email is formatted properly
+
+    try {
+      const response = await fetch(
+        `${BASE_URL}/src/pages/private/login.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(credentials),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        setAlertType("error");
+        setAlertMessage(result.message || "Login failed.");
+        setShowAlert(true);
+        return;
+      }
+
+      // Update authentication context.
+      login(result.user);
+
+      // Navigate to the home page.
+      navigate("/");
+    } catch (error) {
+      console.error("Login error:", error);
+
+      setAlertType("error");
+      setAlertMessage("Unable to connect to the server. Please try again.");
+      setShowAlert(true);
+    }
+  };
+
   return (
     <div
       className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start" /*container for login form*/

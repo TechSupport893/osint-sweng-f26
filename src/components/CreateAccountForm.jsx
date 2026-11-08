@@ -4,6 +4,9 @@ import Alert from "./Alert.jsx";
 export function CreateAccountForm() {
   const [showAlert, setShowAlert] = useState(false);
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
 
   //Check password requirements
   const passwordCriteria = [
@@ -18,6 +21,34 @@ export function CreateAccountForm() {
   ];
 
   const passwordValid = passwordCriteria.every((criterion) => criterion.valid);
+
+  async function createAccount() {
+    const response = await fetch(
+      "/sprint-3-roshan/src/pages/private/create_account.php",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          password,
+        }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error(result.message);
+      return false;
+    }
+
+    console.log(result.message);
+    return result.success;
+  }
 
   return (
     //form for account creation
@@ -38,7 +69,9 @@ export function CreateAccountForm() {
         id="first-name"
         type="text"
         placeholder="First Name"
+        value={firstName}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setFirstName(event.target.value)}
       />
 
       <label
@@ -53,7 +86,9 @@ export function CreateAccountForm() {
         id="last-name"
         type="text"
         placeholder="Last Name"
+        value={lastName}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setLastName(event.target.value)}
       />
 
       <label
@@ -68,7 +103,9 @@ export function CreateAccountForm() {
         id="email"
         type="text"
         placeholder="email@example.com"
+        value={email}
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setEmail(event.target.value)}
       />
 
       <label
