@@ -7,17 +7,14 @@ import { fetchCertificates } from "../services/certificateService.js";
 import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
 
 function MainSearch() {
-
   //state for storing DNS, RDAP, subdomain, and certificate results
   const [dnsResults, setDnsResults] = useState({});
   const [rdapResults, setRdapResults] = useState(null);
   const [subdomainResults, setSubdomainResults] = useState([]);
   const [certificateResults, setCertificateResults] = useState([]);
 
-
   const handleSearch = async (domain) => {
     //handle the search form submission
-
 
     //reset state before performing a new search
     setDnsResults({});
@@ -52,10 +49,17 @@ function MainSearch() {
 
   return (
     <>
-      <div className="body">
-        <Title>Domain Recon OSINT Tool</Title>
-
-        <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
+      <div className="body items-center">
+        <Title>Kognosint</Title>
+        
+        <div className="w-[50%]">
+          <p className="text-left">
+          {
+            "> A tool that takes a domain and produces an attack-surface report built entirely from public data"
+          }
+        </p>
+          <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
+        </div>
       </div>
     </>
   );

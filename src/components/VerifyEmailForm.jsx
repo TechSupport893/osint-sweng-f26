@@ -1,11 +1,11 @@
 import { useState, useRef } from "react";
 
-export function VerifyEmailForm() {
+
+export function VerifyEmailForm({handleSubmit}) {
   const [code, setCode] = useState(Array(6).fill(""));
+  const [isLoading, setIsLoading] = useState(false);
   const inputsRef = useRef([]);
-  const handleSubmit = (code) => {
-    console.log("Verification code submitted:", code.join(""));
-  };
+  
   const handleChange = (value, index) => {
     if (isNaN(Number(value))) return; // Accept only numbers
 
@@ -15,10 +15,6 @@ export function VerifyEmailForm() {
 
     if (value && index < 5) {
       inputsRef.current[index + 1].focus();
-    }
-
-    if (newCode.every((num) => num !== "")) {
-      handleSubmit(newCode);
     }
   };
 
@@ -47,19 +43,18 @@ export function VerifyEmailForm() {
     // Focus the appropriate input after paste
     const focusIndex = Math.min(pastedChars.length, 5);
     inputsRef.current[focusIndex].focus();
-
-    if (newCode.every((num) => num !== "")) {
-      handleSubmit(newCode);
-    }
   };
 
   return (
     <div className="flex flex-col p-4 gap-4 border-background-2 rounded-2xl border-2 justify-center  w-65 md:w-80 self-center">
       <p>Please enter the verification code sent to your email.</p>
       <form
-        onSubmit={(e) => {
+        onSubmit={async(e) => {
+          const codeToSubmit = inputsRef.current.map(input => input.value);
           e.preventDefault();
-          handleSubmit(code);
+          setIsLoading(true);
+          await handleSubmit(codeToSubmit.join(""));
+          setIsLoading(false);
         }}
         className="flex flex-col gap-4 justify-center"
       >
@@ -82,8 +77,8 @@ export function VerifyEmailForm() {
         </div>
         <button
           type="submit"
-          className={` ${!code.every((num) => num !== "") ? "border-background-2" : " border-background-1 disabled:cursor-not-allowed"} border w-[50%] rounded-lg py-2 self-center`}
-          disabled={!code.every((num) => num !== "")}
+          className={` ${code.every((num) => num !== "") ? "bg-background-2 cursor-pointer" : " bg-gray-400 cursor-not-allowed"} border w-[50%] rounded-lg py-2 self-center`}
+          disabled={isLoading || !code.every((num) => num !== "")}
         >
           Verify Email
         </button>
