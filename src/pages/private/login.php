@@ -1,7 +1,7 @@
 <?php
     header("Content-Type: application/json");
 
-    require_once "connect.php";
+    require_once __DIR__ . "/connect.php";
 
     try {
         // Read the JSON sent by React.
@@ -44,7 +44,7 @@
         // add Bind Params to prevent sql injection
 
         // Find the account associated with this email.
-        $sql = "SELECT user_id, first_name, last_name, email, password, is_verified
+        $sql = "SELECT user_id, first_name, last_name, email, `password`, is_verified
                 FROM `user`
                 WHERE email = ?
                 LIMIT 1";
@@ -88,13 +88,17 @@
             ]
         ]);
 
-    } catch (PDOException $e) {
-        error_log("Login database error: " . $e->getMessage());
+    } catch (Throwable $e) {
 
-        http_response_code(500);
-        echo json_encode([
-            "success" => false,
-            "message" => "A server error occurred. Please try again."
-        ]);
-    }
+    // Log the actual error for debugging.
+    error_log("Login error: " . $e->getMessage());
+
+    // Return a generic server error.
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "A server error occurred. Please try again."
+    ]);
+}
 ?>
