@@ -19,8 +19,6 @@
         $email = trim($data["email"] ?? "");
         $password = $data["password"] ?? "";
 
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-
         // Validate required fields.
         if ($email === "" || $password === "") {
             http_response_code(400);
@@ -57,7 +55,7 @@
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         // Check whether the account exists and the password matches.
-        if (!$user || !password_verify($passwordHash, $user["password"])) {
+        if (!$user || !password_verify($password, $user["password"])) {
             http_response_code(401);
             echo json_encode([
                 "success" => false,
