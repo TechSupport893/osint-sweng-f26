@@ -1,13 +1,14 @@
 <?php
     require_once 'connect.php';
     
-    // Create Base Url
+    $host = $_SERVER["HTTP_HOST"];
+
     $scriptPath = parse_url($_SERVER["SCRIPT_NAME"], PHP_URL_PATH);
     $pathParts = explode("/", trim($scriptPath, "/"));
     $branch = $pathParts[0] ?? "";
 
-    define("BASE_URL", $branch !== "" ? "/" . $branch : "");
-
+    // concatenates http:// to host ip to branch name
+    define("BASE_URL", ("http://" . $host . ($branch !== "" ? "/" . $branch : "")));
 
     // Start the PHP session
     if (session_status() === PHP_SESSION_NONE) {
