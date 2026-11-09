@@ -7,6 +7,14 @@ export function CreateAccountForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = (false);
+
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
+
+  // Creates the base URL using the current host and branch.
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   //Check password requirements
   const passwordCriteria = [
@@ -23,8 +31,9 @@ export function CreateAccountForm() {
   const passwordValid = passwordCriteria.every((criterion) => criterion.valid);
 
   async function createAccount() {
+
     const response = await fetch(
-      "/sprint-3-roshan/src/pages/private/create_account.php",
+      `${BASE_URL}/src/pages/private/create_account.php`,
       {
         method: "POST",
         headers: {
@@ -146,18 +155,21 @@ export function CreateAccountForm() {
         disabled={!passwordValid}
         onClick={async () => {
           setShowAlert(false);
-          // try {
-          //   const success = await createAccount();
+          try {
+            setIsLoading(true);
+            const success = await createAccount();
 
-          //   if (!success) {
-          //     setShowAlert(true);
-          //   }
-          // } catch (error) {
-          //   setShowAlert(true);
-          // }
+            if (!success) {
+              setShowAlert(true);
+            }
+          } catch (error) {
+            setShowAlert(true);
+          } finally {
+            setIsLoading(false);
+          }
         }}
         className={`border rounded-2xl px-4 py-2 ${
-          passwordValid
+          passwordValid || isLoading
             ? "bg-[#0099cb] text-white"
             : "bg-gray-400 disabled:cursor-not-allowed"
         }`}
