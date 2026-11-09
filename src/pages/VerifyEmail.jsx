@@ -1,24 +1,61 @@
 import { Title } from "../components/Title.jsx";
 import { VerifyEmailForm } from "../components/VerifyEmailForm.jsx";
 import { Pressable } from "../components/Pressable.jsx";
-import axios from "axios";
-import api from "../services/api";
 import { useState } from "react";
 import Alert from "../components/Alert.jsx";
+import { useNavigate } from 'react-router'
 
 export default function VerifyEmail() {
-  const [result, setResult] = useState(null);
+  const [showAlert, setShowAlert] = useState(false); //whether or not the alert will show
+  const [alertType, setAlertType] = useState("error"); //the type (color) of the alert
+  const [alertMessage, setAlertMessage] = useState(""); //the message that goes along with the alert
+  const navigate = useNavigate();
+
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
+
+  // Creates the base URL using the current host and branch.
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
+
   const handleSubmit = async (code) => {
     console.log("Submitting code:", code);
     try {
-      const response = await api.post("/verify.php", {
-        code: code,
-        email: "user@example.com", // Replace with the actual email value
+      const response = await fetch(`${BASE_URL}/src/pages/private/verify.php`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        credentials: "same-origin",
+        body: {
+          code: code,
+        },
       });
-      console.log("Verification response:", response.data);
-      setResult(response.data["success"]);
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        setAlertType("error");
+        setShowAlert(true);
+        setAlertMessage("Verification Failed. Please Try again.");
+        return;
+      } else if (response.ok && result.success) {
+        setAlertType("success");
+        setShowAlert(true);
+        setAlertMessage(
+          "Verification successful. You will be redirected shortly.",
+        );
+        setTimeout(() => {
+          navigate("/login");
+        }, 5000);
+      }
     } catch (error) {
-      console.error("Verification error:", error);
+      console.error("Verification error: ", error);
+
+      setAlertType("error");
+      setShowAlert(true);
+      setAlertMessage("Unable to connect to the server. Please try again.");
     }
   };
 
@@ -31,19 +68,11 @@ export default function VerifyEmail() {
           <Pressable onPress={() => {}}>Resend Code</Pressable>
         </div>
         <div>
-          {result === false && (
+          {showAlert === true && (
             <Alert
-              type="error"
-              name="Invalid Code"
-              description="Verification failed, please try again."
-            />
-          )}
-          
-          {result === true && (
-            <Alert
-              type="success"
-              name="Success"
-              description="Verification successful. You will be redirected shortly."
+              type={alertType}
+              name={alertType !== "success" ? "Error" : "Success"}
+              description={alertMessage}
             />
           )}
         </div>

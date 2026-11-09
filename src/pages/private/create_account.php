@@ -1,7 +1,8 @@
 <?php
     header("Content-type:application/json");
 
-    require_once('connect.php');
+    require_once __DIR__ . 'connect.php';
+    require __DIR__ . 'generate_code.php';
 
     try {
         $conn = connect();
@@ -56,6 +57,21 @@
             "success" => true,
             "message" => "Account created successfully."
         ]);
+
+        // Start the session and prevent session fixation.
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        //Generate Verification Code
+        $testCode = generateCode($user["user_id"]);
+
+        session_regenerate_id(true);
+        $_SESSION["user_id"] = $user["user_id"];
+        $_SESSION["last_active"] = time();
+        $_SESSION["test_code_debug"] = $testCode;
+
+        
 
     }
     catch(PDOException $e){
