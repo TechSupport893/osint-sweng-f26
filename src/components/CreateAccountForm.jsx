@@ -7,7 +7,6 @@ export function CreateAccountForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = (false);
 
   const host = window.location.host;
   const pathParts = window.location.pathname.split("/").filter(Boolean);
@@ -155,8 +154,8 @@ export function CreateAccountForm() {
         disabled={!passwordValid}
         onClick={async () => {
           setShowAlert(false);
+          console.log("Account creation initiated.")
           try {
-            setIsLoading(true);
             const success = await createAccount();
 
             if (!success) {
@@ -165,12 +164,11 @@ export function CreateAccountForm() {
           } catch (error) {
             setShowAlert(true);
           } finally {
-            setIsLoading(false);
           }
         }}
         className={`border rounded-2xl px-4 py-2 ${
-          passwordValid || isLoading
-            ? "bg-[#0099cb] text-white"
+          passwordValid
+            ? "bg-[#0099cb] text-white cursor-pointer"
             : "bg-gray-400 disabled:cursor-not-allowed"
         }`}
       >
