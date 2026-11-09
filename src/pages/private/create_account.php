@@ -1,7 +1,7 @@
 <?php
     header("Content-type:application/json");
 
-    require_once __DIR__ . 'connect.php';
+    require_once __DIR__ . './connect.php';
     require __DIR__ . 'generate_code.php';
 
     try {
