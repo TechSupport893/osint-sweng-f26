@@ -53,18 +53,22 @@
             ":passwordHash" => $passwordHash
         ]);
 
+        // Start the session and prevent session fixation.
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        
+        //Generate Verification Code
+        $testCode = generateCode($user["user_id"]);
+
         echo json_encode([
             "success" => true,
             "message" => "Account created successfully."
         ]);
 
-        // Start the session and prevent session fixation.
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
 
-        //Generate Verification Code
-        $testCode = generateCode($user["user_id"]);
+
+        
 
         session_regenerate_id(true);
         $_SESSION["user_id"] = $user["user_id"];
