@@ -2,7 +2,7 @@
     header("Content-type:application/json");
 
     require_once('connect.php');
-    require __DIR__ . 'generate_code.php';
+    require('generate_code.php');
 
     try {
         $conn = connect();
