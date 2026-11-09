@@ -1,6 +1,8 @@
-import { Document, Page, Text, View, StyleSheet, PDFViewer } from '@react-pdf/renderer';
+import { Document, Page, Text, View, StyleSheet, PDFViewer, Font } from '@react-pdf/renderer';
 
-
+Font.registerHyphenationCallback((word) => {
+  return Array.from(word);
+});
 // Styles for each component of the PDF, such as rows and cells
 const styles = StyleSheet.create({
   page: {
@@ -32,15 +34,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  header: {
-    backgroundColor: '#0099cb',
-  },
-
   cell: {
     //flex: 1,
     //padding: 8,
     fontSize: 11,
-    paddingLeft: 40,
+  },
+
+  header: {
+    backgroundColor: '#0099cb',
   },
 
   headerText: {
@@ -54,11 +55,11 @@ const styles = StyleSheet.create({
 const TableRow = ({ item, value }) => { //Easy way to create table rows
   return (
     <View style={styles.row}>
-      <Text style={[styles.cell, { width: '30%', fontWeight: 'bold' }]}>
+      <Text style={[styles.cell, { paddingLeft: 40, width: '30%', fontWeight: 'bold' }]}>
         {item}
       </Text>
 
-      <Text style={[styles.cell, { width: '70%' }]}>
+      <Text style={[styles.cell, { paddingRight: 40, width: '70%' }]}>
         {value}
       </Text>
     </View>
@@ -173,7 +174,8 @@ function MyDocument() {
           <TableRow item="Policy" value="--"/>
           <TableRow item="Percentage" value="--"/>
           <TableRow item="RUA Report Email" value="--"/>
-          <TableRow item="Forensic Reporting Options" value="--"/>
+          <TableRow item="Forensic Reporting
+          Options" value="--"/>
           <TableRow item="Subdomain Policy" value="--"/>
           <TableRow item="ASPF Tag" value="--"/>
           <TableRow item="ADKIM Tag" value="--"/>
