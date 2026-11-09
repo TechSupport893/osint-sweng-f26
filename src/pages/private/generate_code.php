@@ -31,7 +31,7 @@ try {
         echo json_encode([
             "success" => false,
             "error" => "No user associated with user ID."
-        ])
+        ]);
         exit;
     }
 

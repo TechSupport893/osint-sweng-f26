@@ -1,6 +1,6 @@
 <?php
 
-require_once("connect.php");
+require_once('connect.php');
 
 header('Content-Type: application/json');
 
@@ -36,7 +36,7 @@ try {
     $code = $data['code'] ?? '';
 
     //Retrieve user ID from session
-    $userId = $_SESSION["user_id";]
+    $userId = $_SESSION["user_id"];
 
     $conn = connect();
     //Gather verification code from database
@@ -54,18 +54,23 @@ try {
     if($code != $codeToCompare ) {
         http_response_code(400);
         echo json_encode([
-            "success": false,
-            "message": "Invalid code entered. Please try again."
-        ])
+            "success" => false,
+            "message"=> "Invalid code entered. Please try again."
+        ]);
     } else {
         http_response_code(200);
         echo json_encode([
-            "success": true,
-            "message": "Account successfully validated."
-        ])
+            "success"=> true,
+            "message"=> "Account successfully validated."
+        ]);
     }
     
-
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode([
+        "success" => false,
+        "message"=> "An error occurred: " . $e->getMessage()
+    ]);
 }
 
 ?>
