@@ -1,23 +1,20 @@
 <?php
     header("Content-type:application/json");
 
-    //Allow cross-origin requests
+    // Allow requests from web server
     header("Access-Control-Allow-Origin: http://54.87.32.12:80");
-    //Allow POST and OPTIONS requests
     header("Access-Control-Allow-Methods: POST, OPTIONS");
-
-    //Allow JSON content headers
     header("Access-Control-Allow-Headers: Content-Type");
 
-    //Accept preflight OPTIONS request
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
-    http_response_code(200);
-    exit;
-}
 
     require_once('connect.php');
     require('generate_code.php');
 
+    //Accept preflight OPTIONS request
+    if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+        http_response_code(200);
+        exit;
+    }
     try {
         $conn = connect();
         // Take the input of the CreateAccountForm.jsx form
@@ -66,6 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
             ":email" => $email,
             ":passwordHash" => $passwordHash
         ]);
+
         //Gather user ID from database
         $sql = "SELECT user_id 
                 FROM `user` 
@@ -83,7 +81,7 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
         session_regenerate_id(true);
         
         //Generate Verification Code
-        generateCode($user["user_id"]);
+        //generateCode($user["user_id"]);
 
         
         
