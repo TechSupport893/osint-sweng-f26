@@ -48,15 +48,40 @@ try {
     $stmt->execute([$userId]);
 
     $codeToCompare = $stmt->fetch(PDO::FETCH_ASSOC);
+    if(time() > $_SESSION["verification_expiration_time"]) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "message" => "Verification code has expired."
+        ]);
+        exit;
+    }
 
     //Compare codes
     if($code != $codeToCompare ) {
+        // Log the invalid verification attempt in the session log
+        $_SESSION["session_log"][] = json_encode([
+            "timestamp" => time(),
+            "action" => "invalid_verification_attempt"
+        ]);
         http_response_code(400);
         echo json_encode([
             "success" => false,
             "message"=> "Invalid code entered. Please try again."
         ]);
     } else {
+        // Update user as verified in the database
+        $sql = "UPDATE `user` 
+                SET is_verified = 1 
+                WHERE user_id = :userId";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute(['userId' => $userId]);
+        // Log the successful verification action in the session log
+        $_SESSION["session_log"][] = json_encode([
+            "timestamp" => time(),
+            "action" => "account_verified"
+        ]);
+
         http_response_code(200);
         echo json_encode([
             "success"=> true,

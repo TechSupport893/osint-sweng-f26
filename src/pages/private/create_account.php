@@ -80,6 +80,14 @@
         $verificationCode = generateCode($userId);
         $_SESSION["verification_expiration_time"] = time() + 300;
         $_SESSION["verification_code"] = $verificationCode;
+        // Initialize session log array if not already set
+        $_SESSION["session_log"] = array();
+        // Log the account creation action in the session log
+        $_SESSION["session_log"][] = json_encode([
+            "timestamp" => time(),
+            "action" => "account_created"
+        ]);
+
 
 
         
@@ -87,7 +95,6 @@
         echo json_encode([
             "success" => true,
             "message" => "Account created successfully.",
-            "verification_code" => $verificationCode
         ]);
         
 

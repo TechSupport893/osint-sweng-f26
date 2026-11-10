@@ -49,7 +49,7 @@ export default function VerifyEmail() {
           "Verification successful. You will be redirected shortly.",
         );
         setTimeout(() => {
-          navigate("/login");
+          navigate("/");
         }, 5000);
       }
     } catch (error) {
