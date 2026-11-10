@@ -33,7 +33,7 @@ try {
     //Retrieve the verification code from the axios POST request
     $data = json_decode(file_get_contents("php://input"), true);
     error_log("Received verification data: " . print_r($data, true));
-    $code = $data['verificationCode'] ?? '';
+    $code = $data['code'] ?? '';
 
     
     $conn = connect();

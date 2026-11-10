@@ -28,14 +28,10 @@ export default function VerifyEmail() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Accept: "application/json",
         },
-        credentials: "same-origin",
-        body: {
-          code: JSON.stringify({
-            verificationCode: code,
-          }),
-        },
+        body: JSON.stringify({
+          code,
+        }),
       });
 
       const result = await response.json();
