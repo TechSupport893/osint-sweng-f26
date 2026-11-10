@@ -81,7 +81,7 @@
         session_regenerate_id(true);
         
         //Generate Verification Code
-        //generateCode($user["user_id"]);
+        generateCode($user["user_id"]);
 
         
         

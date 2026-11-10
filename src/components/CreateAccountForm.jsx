@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
+import { useNavigate } from "react-router";
 
 export function CreateAccountForm() {
   const [showAlert, setShowAlert] = useState(false);
@@ -7,6 +8,7 @@ export function CreateAccountForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const navigate = useNavigate();
 
   const host = window.location.host;
   const pathParts = window.location.pathname.split("/").filter(Boolean);
@@ -157,6 +159,9 @@ export function CreateAccountForm() {
           console.log("Account creation initiated.")
           try {
             const success = await createAccount();
+            if (success) {
+              navigate("/verify-email");
+            }
 
             if (!success) {
               setShowAlert(true);
