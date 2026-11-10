@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
 import { Title } from "../components/Title";
 import { Pressable } from "../components/Pressable";
-import { PDFViewer, PDFDownloadLink } from '@react-pdf/renderer';
 import { useLocation } from "react-router";
-import ReportDocument from "../components/ReportDocument.jsx";
+import PDFViewer from "../components/PDFViewer.jsx";
 import Alert from "../components/Alert.jsx";
 // import { MyDocument } from "../components/PDFViewer.jsx";
 
@@ -51,7 +50,7 @@ export default function Results() {
     // memoized so the preview doesn't re-render when exporting/error change
     const report = useMemo(() => (state ? buildReport(state) : null), [state]);
     const doc = useMemo(
-        () => (report ? <ReportDocument {...report} /> : null),
+        () => (report ? <PDFViewer /> : null),
         [report],
     );
 
@@ -99,11 +98,7 @@ export default function Results() {
 
             {error && <Alert type="error" name="Error" description={error} />}
 
-            <div className="h-[60vh] mx-8 border-2 border-teal-600 bg-white">
-                <PDFViewer width="100%" height="100%" showToolbar={false} style={{ border: "none" }}>
-                {doc}
-                </PDFViewer>
-            </div>
+            <PDFViewer/>
         </div>
     );
 }
