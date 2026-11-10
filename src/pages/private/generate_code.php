@@ -36,9 +36,6 @@ try {
 
     //Generate random passcode
     $passcode = random_int(100000, 999999);
-    echo json_encode([
-        "passcode" => $passcode
-    ]);
     //Update database
     $sql = "UPDATE `user`
             SET verification_code = :verification_code
