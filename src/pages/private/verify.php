@@ -51,7 +51,7 @@ try {
     }
 
     //Compare codes
-    if((int)$code !== (int)$codeToCompare ) {
+    if((int)$code != (int)$codeToCompare ) {
         // Log the invalid verification attempt in the session log
         $_SESSION["session_log"][] = json_encode([
             "timestamp" => time(),
