@@ -41,7 +41,7 @@ try {
     $sql = "UPDATE `user`
             SET verification_code = ?
             WHERE user_id = ?";
-    $stmt = prepare($sql);
+    $stmt = $conn->prepare($sql);
 
     $stmt->execute([$passcode, $userId]);
 
