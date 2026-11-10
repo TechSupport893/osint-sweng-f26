@@ -85,7 +85,8 @@
         
         echo json_encode([
             "success" => true,
-            "message" => "Account created successfully."
+            "message" => "Account created successfully.",
+            "verification_code" => $verificationCode
         ]);
         http_response_code(200);
 

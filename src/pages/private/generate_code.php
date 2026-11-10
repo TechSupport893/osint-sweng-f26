@@ -52,12 +52,6 @@ try {
 
     //Important for verification code expiration
 
-    echo json_encode([
-        "success" => true,
-        "message" => "Verification Code Generation Successful.",
-        "code" => $passcode
-    ]);
-
     return $passcode;
 
 } catch (Throwable $e) {
