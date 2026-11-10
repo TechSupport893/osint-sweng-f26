@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import AccountSettings from "./pages/AccountSettings.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
-
+import VerifyEmail from "./pages/VerifyEmail.jsx";
 import MainSearch from "./pages/MainSearch.jsx";
 import History from "./pages/History.jsx";
 import Login from "./pages/Login.jsx";
@@ -20,6 +20,7 @@ export default function AppRoutes() {
         <Route path="/history" element={<History />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/account-settings" element={<AccountSettings />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
       </Route>
     </Routes>
   );
