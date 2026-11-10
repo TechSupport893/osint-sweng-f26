@@ -2,13 +2,11 @@
 
 require_once('connect.php');
 
-header('Content-Type: application/json');
+header("Content-type:application/json");
 
-
-// Allow POST and OPTIONS requests
+// Allow requests from web server
+header("Access-Control-Allow-Origin: http://54.87.32.12:80");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
-
-// Allow JSON content headers
 header("Access-Control-Allow-Headers: Content-Type");
 
 
@@ -20,7 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
 
 
 //Accept only POST or OPTIONS requests
-if ($_SERVER["REQUEST_METHOD"] !== "POST" && $_SERVER["REQUEST_METHOD"] !== "OPTIONS") {
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
 
     echo json_encode([
