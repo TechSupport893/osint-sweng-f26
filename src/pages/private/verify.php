@@ -32,6 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 try {
     //Retrieve the verification code from the axios POST request
     $data = json_decode(file_get_contents("php://input"), true);
+    error_log("Received verification data: " . print_r($data, true));
     $code = $data['verificationCode'] ?? '';
 
     
@@ -65,6 +66,7 @@ try {
             "server-value"=> $codeToCompare
         ]);
     } else {
+        $userId = $_SESSION["user_id"]; 
         // Update user as verified in the database
         $sql = "UPDATE `user` 
                 SET is_verified = 1 

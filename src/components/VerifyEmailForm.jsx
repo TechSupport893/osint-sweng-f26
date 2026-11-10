@@ -1,11 +1,10 @@
 import { useState, useRef } from "react";
 
-
-export function VerifyEmailForm({handleSubmit}) {
+export function VerifyEmailForm({ handleSubmit }) {
   const [code, setCode] = useState(Array(6).fill(""));
   const [isLoading, setIsLoading] = useState(false);
   const inputsRef = useRef([]);
-  
+
   const handleChange = (value, index) => {
     if (isNaN(Number(value))) return; // Accept only numbers
 
@@ -49,12 +48,15 @@ export function VerifyEmailForm({handleSubmit}) {
     <div className="flex flex-col p-4 gap-4 border-background-2 rounded-2xl border-2 justify-center  w-65 md:w-80 self-center">
       <p>Please enter the verification code sent to your email.</p>
       <form
-        onSubmit={async(e) => {
-          const codeToSubmit = inputsRef.current.map(input => input.value);
+        onSubmit={async (e) => {
           e.preventDefault();
+          const codeToSubmit = code.join("");
           setIsLoading(true);
-          await handleSubmit(code);
-          setIsLoading(false);
+          try {
+            await handleSubmit(codeToSubmit);
+          } finally {
+            setIsLoading(false);
+          }
         }}
         className="flex flex-col gap-4 justify-center"
       >

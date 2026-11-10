@@ -19,8 +19,7 @@ export default function VerifyEmail() {
   const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   const handleSubmit = async (code) => {
-    console.log(`Submitting code: ${code}.`);
-
+    console.log("Verification code being submitted:", code);
     
     try {
       const response = await fetch(
@@ -34,7 +33,7 @@ export default function VerifyEmail() {
         credentials: "same-origin",
         body: {
           code: JSON.stringify({
-            verificationCode: code
+            verificationCode: code.join("")
           }),
         },
       });
