@@ -18,8 +18,12 @@ export default function VerifyEmail() {
   // Creates the base URL using the current host and branch.
   const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
-  const handleSubmit = async (verificationCode) => {
-    console.log("Submitting code:", verificationCode);
+  const handleSubmit = async (code) => {
+    console.log("Submitting code:", code);
+
+    const verificationCode = {
+      verificationCode: code
+    }
     try {
       const response = await fetch(
         `/sprint-3-leo/src/pages/private/verify.php`, 
