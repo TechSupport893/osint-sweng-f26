@@ -19,11 +19,9 @@ export default function VerifyEmail() {
   const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   const handleSubmit = async (code) => {
-    console.log("Submitting code:", code);
+    console.log(`Submitting code: ${code}.`);
 
-    const verificationCode = {
-      verificationCode: code
-    }
+    
     try {
       const response = await fetch(
         `/sprint-3-leo/src/pages/private/verify.php`, 
@@ -35,7 +33,9 @@ export default function VerifyEmail() {
         },
         credentials: "same-origin",
         body: {
-          code: JSON.stringify(verificationCode),
+          code: JSON.stringify({
+            verificationCode: code
+          }),
         },
       });
 

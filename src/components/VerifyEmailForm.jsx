@@ -53,7 +53,7 @@ export function VerifyEmailForm({handleSubmit}) {
           const codeToSubmit = inputsRef.current.map(input => input.value);
           e.preventDefault();
           setIsLoading(true);
-          await handleSubmit(codeToSubmit.join(""));
+          await handleSubmit(code);
           setIsLoading(false);
         }}
         className="flex flex-col gap-4 justify-center"
