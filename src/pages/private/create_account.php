@@ -76,6 +76,7 @@
         
         //Generate Verification Code
         $userId = $conn->lastInsertId();
+        $_SESSION["user_id"] = $userId;
         $verificationCode = generateCode($userId);
         $_SESSION["verification_expiration_time"] = time() + 300;
         $_SESSION["verification_code"] = $verificationCode;
