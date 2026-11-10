@@ -32,7 +32,7 @@ export function CreateAccountForm() {
   async function createAccount() {
 
     const response = await fetch(
-      `http://localhost:8000/create_account.php`,
+      `/sprint-3-leo/src/pages/private/create_account.php`,
       {
         method: "POST",
         headers: {
