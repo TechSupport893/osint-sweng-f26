@@ -65,13 +65,7 @@
         ]);
 
         //Gather user ID from database
-        $sql = "SELECT user_id 
-                FROM `user` 
-                WHERE email = ? 
-                LIMIT 1";
-        $stmt = $conn->prepare($sql);
-        $stmt->execute([$email]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        
 
         // Start the session and prevent session fixation.
         if (session_status() === PHP_SESSION_NONE) {
@@ -81,7 +75,8 @@
         session_regenerate_id(true);
         
         //Generate Verification Code
-        generateCode($user["user_id"]);
+        $userId = $conn->lastInsertId();
+        generateCode($userId);
 
         
         

@@ -3,7 +3,6 @@
 require_once('connect.php');
 function generateCode($userId) {
 
-
 try {
     //Connect to database
     $conn = connect();
@@ -20,7 +19,7 @@ try {
     $stmt = $conn->prepare($sql);
 
     //bind param to userID and execute
-    $stmt = execute([$userId]);
+    $stmt->execute([$userId]);
     
     //fetch next row in key-pair format
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -36,7 +35,7 @@ try {
     }
 
     //Generate random passcode
-    $passcode = random_int(000000, 999999);
+    $passcode = random_int(100000, 999999);
 
     //Update database
     $sql = "UPDATE `user`
@@ -44,7 +43,7 @@ try {
             WHERE user_id = ?";
     $stmt = prepare($sql);
 
-    $stmt = execute([$passcode, $userId]);
+    $stmt->execute([$passcode, $userId]);
 
     //Important for verification code expiration
     $_SESSION["verification_expiration_time"] = time() + 300;
