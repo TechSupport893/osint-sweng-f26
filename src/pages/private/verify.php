@@ -33,7 +33,8 @@ try {
     //Retrieve the verification code from the axios POST request
     $data = json_decode(file_get_contents("php://input"), true);
     error_log("Received verification data: " . print_r($data, true));
-    $code = $data['code'] ?? '';
+    
+    $code = $data['code'];
 
     
     $conn = connect();
@@ -43,6 +44,7 @@ try {
     if(time() > $_SESSION["verification_expiration_time"]) {
         http_response_code(400);
         echo json_encode([
+            "data" => $data,
             "success" => false,
             "message" => "Verification code has expired."
         ]);
