@@ -9,6 +9,7 @@ header("Access-Control-Allow-Origin: http://54.87.32.12:80");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
+session_start();
 
 //Accept preflight OPTIONS request
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
