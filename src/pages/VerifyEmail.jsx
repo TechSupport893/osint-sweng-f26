@@ -21,7 +21,9 @@ export default function VerifyEmail() {
   const handleSubmit = async (code) => {
     console.log("Submitting code:", code);
     try {
-      const response = await fetch(`${BASE_URL}/src/pages/private/verify.php`, {
+      const response = await fetch(
+        `/sprint-3-leo/src/pages/private/verify.php`, 
+        {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

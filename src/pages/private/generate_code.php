@@ -48,6 +48,7 @@ try {
 
     //Important for verification code expiration
     $_SESSION["verification_expiration_time"] = time() + 300;
+    $_SESSION["verification_code"] = $passcode;
 
     http_response_code(200);
     echo json_encode([

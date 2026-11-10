@@ -1,6 +1,20 @@
 <?php
     header("Content-type:application/json");
 
+    //Allow cross-origin requests
+    header("Access-Control-Allow-Origin: http://54.87.32.12:80");
+    //Allow POST and OPTIONS requests
+    header("Access-Control-Allow-Methods: POST, OPTIONS");
+
+    //Allow JSON content headers
+    header("Access-Control-Allow-Headers: Content-Type");
+
+    //Accept preflight OPTIONS request
+if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+    http_response_code(200);
+    exit;
+}
+
     require_once('connect.php');
     require('generate_code.php');
 
@@ -52,30 +66,31 @@
             ":email" => $email,
             ":passwordHash" => $passwordHash
         ]);
+        //Gather user ID from database
+        $sql = "SELECT user_id 
+                FROM `user` 
+                WHERE email = ? 
+                LIMIT 1";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         // Start the session and prevent session fixation.
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+
+        session_regenerate_id(true);
         
         //Generate Verification Code
-        $testCode = generateCode($user["user_id"]);
+        generateCode($user["user_id"]);
 
+        
+        
         echo json_encode([
             "success" => true,
             "message" => "Account created successfully."
         ]);
-
-
-
-        
-
-        session_regenerate_id(true);
-        $_SESSION["user_id"] = $user["user_id"];
-        $_SESSION["last_active"] = time();
-        $_SESSION["test_code_debug"] = $testCode;
-
-        
 
     }
     catch(PDOException $e){

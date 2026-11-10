@@ -12,15 +12,15 @@ header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
 
-//handle preflight OPTIONS request
+//Accept preflight OPTIONS request
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     http_response_code(200);
     exit;
 }
 
 
-//Accept only POST requests
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+//Accept only POST or OPTIONS requests
+if ($_SERVER["REQUEST_METHOD"] !== "POST" && $_SERVER["REQUEST_METHOD"] !== "OPTIONS") {
     http_response_code(405);
 
     echo json_encode([
