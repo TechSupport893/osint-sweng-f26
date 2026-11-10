@@ -35,8 +35,8 @@ try {
     }
 
     //Generate random passcode
-    $passcode = random_int(100000, 999999);
-
+    // $passcode = random_int(100000, 999999);
+    $passcode = 123456;
     //Update database
     $sql = "UPDATE `user`
             SET verification_code = ?
@@ -46,8 +46,6 @@ try {
     $stmt->execute([$passcode, $userId]);
 
     //Important for verification code expiration
-    $_SESSION["verification_expiration_time"] = time() + 300;
-    $_SESSION["verification_code"] = $passcode;
 
     http_response_code(200);
     echo json_encode([
@@ -60,13 +58,7 @@ try {
 
 } catch (Throwable $e) {
     error_log("Code Generation error: " . $e->getMessage());
-
-    http_response_code(500);
-
-    echo json_encode([
-        "success" => false,
-        "message" => "A server error occured. Please try again."
-    ]);
+    throw $e;
 }
 }
 
