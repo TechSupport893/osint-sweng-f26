@@ -58,7 +58,7 @@ try {
     }
 
     //Compare codes
-    if($code != $codeToCompare ) {
+    if((int)$code !== $codeToCompare ) {
         // Log the invalid verification attempt in the session log
         $_SESSION["session_log"][] = json_encode([
             "timestamp" => time(),
@@ -67,7 +67,9 @@ try {
         http_response_code(400);
         echo json_encode([
             "success" => false,
-            "message"=> "Invalid code entered. Please try again."
+            "message"=> "Invalid code entered. Please try again.",
+            "client-datatype"=> gettype($code),
+            "server-datatype"=> gettype($codeToCompare),
         ]);
     } else {
         // Update user as verified in the database
