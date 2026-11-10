@@ -38,16 +38,9 @@ try {
     $userId = $_SESSION["user_id"];
 
     $conn = connect();
-    //Gather verification code from database
-    $sql = "SELECT verification_code
-            FROM `user`
-            WHERE user_id = ?
-            LIMIT 1";
+    
 
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$userId]);
-
-    $codeToCompare = $stmt->fetch(PDO::FETCH_ASSOC);
+    $codeToCompare = $_SESSION["verification_code"]; 
     if(time() > $_SESSION["verification_expiration_time"]) {
         http_response_code(400);
         echo json_encode([
@@ -58,7 +51,7 @@ try {
     }
 
     //Compare codes
-    if((int)$code !== $codeToCompare['verification_code'] ) {
+    if((int)$code !== (int)$codeToCompare ) {
         // Log the invalid verification attempt in the session log
         $_SESSION["session_log"][] = json_encode([
             "timestamp" => time(),
