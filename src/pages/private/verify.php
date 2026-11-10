@@ -32,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 try {
     //Retrieve the verification code from the axios POST request
     $data = json_decode(file_get_contents("php://input"), true);
-    $code = $data['code'] ?? '';
+    $code = $data['verification_code'] ?? '';
 
     //Retrieve user ID from session
     $userId = $_SESSION["user_id"];
