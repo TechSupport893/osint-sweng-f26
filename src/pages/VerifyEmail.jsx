@@ -35,7 +35,7 @@ export default function VerifyEmail() {
         },
         credentials: "same-origin",
         body: {
-          code: JSON.stringify({verificationCode}),
+          code: JSON.stringify(verificationCode),
         },
       });
 
