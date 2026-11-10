@@ -12,14 +12,14 @@ try {
     //write sql query
     $sql = "SELECT user_id, verification_code
             FROM `user`
-            WHERE user_id = ?
+            WHERE user_id = :userId
             LIMIT 1";
     
     //prepare sql query
     $stmt = $conn->prepare($sql);
 
     //bind param to userID and execute
-    $stmt->execute([$userId]);
+    $stmt->execute([":userId" => $userId]);
     
     //fetch next row in key-pair format
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -35,19 +35,23 @@ try {
     }
 
     //Generate random passcode
-    // $passcode = random_int(100000, 999999);
-    $passcode = 123456;
+    $passcode = random_int(100000, 999999);
+    echo json_encode([
+        "passcode" => $passcode
+    ]);
     //Update database
     $sql = "UPDATE `user`
-            SET verification_code = ?
-            WHERE user_id = ?";
+            SET verification_code = :verification_code
+            WHERE user_id = :userId";
     $stmt = $conn->prepare($sql);
 
-    $stmt->execute([$passcode, $userId]);
+    $stmt->execute([
+        ":verification_code" => $passcode,
+        ":userId" => $userId
+    ]);
 
     //Important for verification code expiration
 
-    http_response_code(200);
     echo json_encode([
         "success" => true,
         "message" => "Verification Code Generation Successful.",

@@ -87,6 +87,7 @@
             "success" => true,
             "message" => "Account created successfully."
         ]);
+        http_response_code(200);
 
     }
     catch(PDOException $e){
