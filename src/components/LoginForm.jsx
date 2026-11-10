@@ -14,10 +14,17 @@ export function LoginForm() {
   const [alertMessage, setAlertMessage] = useState(""); //the message that goes along with the alert
   const [rememberMe, setRememberMe] = useState(false); //whether or not the remember me box is checked
   const navigate = useNavigate();
-  const { isLoggedIn, login } = useAuth();
+  const { login } = useAuth();
 
-  const handleSubmit = () => {
-    const emailInput = document.querySelector('input[type="email"]');
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
+
+  // Creates the base URL using the current host and branch.
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
+
+  const handleSubmit = async () => {
+    const emailInput = document.querySelector("#email");
 
     if (!emailInput.checkValidity()) {
       setAlertType("warning");
@@ -25,21 +32,44 @@ export function LoginForm() {
       setShowAlert(true);
       return;
     }
-    //DEMO CODE: demonstrate login flow for sprint review
-    if (
-      credentials.email === "email@example.com" &&
-      credentials.password === "password"
-    ) {
-      console.log("user logged in")
-      login({ email: credentials.email });
+
+    try {
+      const response = await fetch(
+        `/sprint-3-leo/src/pages/private/login.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(credentials),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        setAlertType("error");
+        setAlertMessage(result.message || "Login failed.");
+        setShowAlert(true);
+        return;
+      }
+
+      // Update authentication context.
+      login(result.user);
+
+      // Navigate to the home page.
       navigate("/");
-      return;
+    } catch (error) {
+      console.error("Login error:", error);
+
+      setAlertType("error");
+      setAlertMessage("Unable to connect to the server. Please try again.");
+      setShowAlert(true);
     }
-    //END OF DEMO CODE
-    setAlertType("error");
-    setAlertMessage("Username or password is incorrect. Please try again.");
-    setShowAlert(true);
-  }; //sets the appropriate alert type depending on if the email is formatted properly
+  };
+
   return (
     <div
       className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start" /*container for login form*/
@@ -72,9 +102,9 @@ export function LoginForm() {
       ></input>
 
       <div
-        className="flex flex-row items-center gap-4" /*a flex row containing two flex columns, one for forgot password/create account and one for submit/remember me*/
+        className="flex flex-row items-center gap-4 " /*a flex row containing two flex columns, one for forgot password/create account and one for submit/remember me*/
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 items-start">
           <Link //anchor link to forgot password page
             to="/forgot-password"
             className="hover:text-background-2 text-secondary"

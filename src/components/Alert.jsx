@@ -24,7 +24,7 @@ export default function Alert({ type, name, description}) {
     }
 
     return (
-        <div role="alert" className={`rounded p-4 ${STYLES[key]}`}>
+        <div  data-testid="alert" role="alert" className={`rounded p-4 ${STYLES[key]}`}>
             <p className="font-bold">{name}</p>
             <p>{description}</p>
         </div>

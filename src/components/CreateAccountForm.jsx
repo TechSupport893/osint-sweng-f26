@@ -1,12 +1,21 @@
-
 import { useState } from "react";
 import Alert from "./Alert.jsx";
-import { Pressable } from "./Pressable.jsx";
+import { useNavigate } from "react-router";
 
 export function CreateAccountForm() {
-  const [domain, setDomain] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const navigate = useNavigate();
+
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
+
+  // Creates the base URL using the current host and branch.
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   //Check password requirements
   const passwordCriteria = [
@@ -14,58 +23,126 @@ export function CreateAccountForm() {
     { label: "At least one uppercase letter", valid: /[A-Z]/.test(password) },
     { label: "At least one lowercase letter", valid: /[a-z]/.test(password) },
     { label: "At least one number", valid: /[0-9]/.test(password) },
-    { label: "At least one special character", valid: /[^A-Za-z0-9\s]/.test(password) },
+    {
+      label: "At least one special character",
+      valid: /[^A-Za-z0-9\s]/.test(password),
+    },
   ];
 
-  const passwordValid = passwordCriteria.every(
-    (criterion) => criterion.valid
-  );
+  const passwordValid = passwordCriteria.every((criterion) => criterion.valid);
 
-  return ( //form for account creation
-    <div id="search" className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start">
-      <label htmlFor="first-name">First Name</label>
+  async function createAccount() {
+
+    const response = await fetch(
+      `/sprint-3-leo/src/pages/private/create_account.php`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          password,
+        }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error(result.message);
+      return false;
+    }
+
+    console.log(result.message);
+    return result.success;
+  }
+
+  return (
+    //form for account creation
+    <div
+      data-testid="create-account-form"
+      id="search"
+      className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-150 mx-auto items-start"
+    >
+      <label
+        data-testid="first-name-label"
+        className="text-secondary font-bold"
+        htmlFor="first-name"
+      >
+        First Name
+      </label>
       <input //input field for First name
+        data-testid="first-name"
         id="first-name"
-
         type="text"
         placeholder="First Name"
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        value={firstName}
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setFirstName(event.target.value)}
       />
 
-      <label htmlFor="last-name">Last Name</label>
+      <label
+        data-testid="last-name-label"
+        className="text-secondary font-bold"
+        htmlFor="last-name"
+      >
+        Last Name
+      </label>
       <input //input field for Last name
+        data-testid="last-name"
         id="last-name"
         type="text"
         placeholder="Last Name"
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        value={lastName}
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setLastName(event.target.value)}
       />
-      
-      <label htmlFor="email">Email</label>
+
+      <label
+        data-testid="email-label"
+        className="text-secondary font-bold"
+        htmlFor="email"
+      >
+        Email
+      </label>
       <input //input field for email
+        data-testid="email"
         id="email"
         type="text"
         placeholder="email@example.com"
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        value={email}
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+        onChange={(event) => setEmail(event.target.value)}
       />
 
-      <label htmlFor="password">Password</label>
+      <label
+        data-testid="password-label"
+        className="text-secondary font-bold"
+        htmlFor="password"
+      >
+        Password
+      </label>
       <input //input field for password
+        data-testid="password"
         id="password"
         type="password"
         placeholder="Enter your password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        className="border rounded-2xl px-2 h-[4vh] w-full"
+        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
       {/* Password requirements */}
-      <div> 
-        <p>Password Requirements:</p>
-        <ul>
+      <div>
+        <p className="text-left font-bold">Password Requirements:</p>
+        <ul className=" flex flex-col justify-center">
           {passwordCriteria.map((criterion) => (
             <li
               key={criterion.label}
-              className={criterion.valid ? "text-green-600" : ""}
+              className={` text-left ${criterion.valid ? "text-green-600" : ""}`}
             >
               {criterion.valid ? "✓" : "○"} {criterion.label}
             </li>
@@ -75,33 +152,41 @@ export function CreateAccountForm() {
 
       {/*Disable button until all password requirements are met*/}
       <button
-          type="button"
-         disabled={!passwordValid}
-         
-         onClick={async () => {
-                //const success = await createAccount();
+        type="button"
+        disabled={!passwordValid}
+        onClick={async () => {
+          setShowAlert(false);
+          console.log("Account creation initiated.")
+          try {
+            const success = await createAccount();
+            if (success) {
+              navigate("/verify-email");
+            }
 
-    //     if (success) {
-    //         navigate("/verify-email");
-    // }
-  }}
-    className={`border rounded-2xl px-4 py-2 ${
-      passwordValid
-      ? "bg-[#0099cb] text-white"
-      : "bg-gray-400 disabled:cursor-not-allowed"
-    }`}
-    >
-  Create Account
-</button>
-{/*Alert requirement */}
-{showAlert && (
+            if (!success) {
+              setShowAlert(true);
+            }
+          } catch (error) {
+            setShowAlert(true);
+          } finally {
+          }
+        }}
+        className={`border rounded-2xl px-4 py-2 ${
+          passwordValid
+            ? "bg-[#0099cb] text-white cursor-pointer"
+            : "bg-gray-400 disabled:cursor-not-allowed"
+        }`}
+      >
+        Create Account
+      </button>
+      {/* Alert if account creation fails */}
+      {showAlert && (
         <Alert
           type="error"
-          name="Login"
-          description={`Username or password is incorrect. Please try again.`}
+          name="Create Account"
+          description="Account creation failed. Please try again."
         />
       )}
     </div>
-    
   );
 }
