@@ -1,0 +1,27 @@
+name: Validate Code Changes
+
+# Defines what events trigger the automation
+on:
+  pull_request:
+    branches: [ main, dev ]
+  workflow_dispatch: # Allows you to manually click "Run workflow" in the GitHub UI
+
+jobs:
+  validate:
+    name: Validate Code Changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linter and tests
+        run: npx vitest run

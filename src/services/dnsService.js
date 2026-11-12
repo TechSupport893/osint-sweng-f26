@@ -1,40 +1,99 @@
-//retrieve DNS records for a given domain and record type using Google's DNS over HTTPS (DoH) API
-
 import axios from "axios";
 
+// Standard DNS record types
 const recordTypes = ["A", "AAAA", "MX", "NS", "TXT", "CNAME"];
 
-const fetchDnsRecords = async (domain, type) => {
-  //fetches all DNS records and stores data
+const fetchDnsRecords = async (domain, type, selector = null) => {
+  let resolvedDomain = domain;
+  let resolvedType = type;
 
-  const response = await axios.get("https://dns.google/resolve", {
-    //construct the GET request with query parameters and timeout
-    params: {
-      name: domain,
-      type: type,
-    },
-    timeout: 5000,
-  });
-  if (response.data.Status !== 0) {
-    //check if the response status is not OK
-    throw new Error(`DNS lookup failed with code: ${response.status}`);
+  switch (type) {
+    case "DMARC":
+      resolvedDomain = `_dmarc.${domain}`;
+      resolvedType = 16;
+      break;
+
+    case "DKIM":
+      if (!selector) {
+        throw new Error("A DKIM selector is required.");
+      }
+
+      resolvedDomain = `${selector}._domainkey.${domain}`;
+      resolvedType = 16;
+      break;
+
+    case "SPF":
+      resolvedType = 16;
+      break;
+
+    default:
+      break;
   }
-  //return the fetched records or an empty array if none are found
-  return response.data.Answer || [];
+
+  try {
+    const response = await axios.get(
+      "https://dns.google/resolve",
+      {
+        params: {
+          name: resolvedDomain,
+          type: resolvedType,
+        },
+        timeout: 5000,
+      }
+    );
+
+    if (response.data.Status !== 0) {
+      throw new Error(
+        `DNS lookup failed with code: ${response.data.Status}`
+      );
+    }
+
+    let records = response.data.Answer || [];
+
+    // Only return SPF TXT records
+    if (type === "SPF") {
+      records = records.filter(record =>
+        record.data.toLowerCase().includes("v=spf1")
+      );
+    }
+
+    return records;
+
+  } catch (err) {
+    console.error(`Error fetching ${type} records:`,
+      err.response?.data || err.message
+    );
+
+    throw err;
+  }
 };
 
-export const fetchAllDnsRecords = async (domain) => { //returns an object with DNS records and errors for each record type
+export const fetchAllDnsRecords = async (domain, dkimSelector = null) => {
+  const types = [
+    ...recordTypes,
+    "DMARC",
+    "DKIM",
+    "SPF"
+  ];
+
   const results = {};
-  const requests = recordTypes.map(async (type) => { //create an array of promises for each record type
+
+  const requests = types.map(async (type) => {
     try {
-      const records = await fetchDnsRecords(domain, type);
-      return { //return the result object for this record type
+      const records = await fetchDnsRecords(
+        domain,
+        type,
+        dkimSelector
+      );
+
+      return {
         type,
         records,
         error: null,
       };
+
     } catch (err) {
-      return { //return the result object for this record type in case of error
+      return {
         type,
         records: [],
         error: err.message,
@@ -42,10 +101,11 @@ export const fetchAllDnsRecords = async (domain) => { //returns an object with D
     }
   });
 
-  const responses = await Promise.all(requests); //wait for all DNS record fetches to complete
+  const responses = await Promise.all(requests);
 
   responses.forEach(({ type, records, error }) => {
     results[type] = { records, error };
   });
+
   return results;
 };

@@ -4,7 +4,6 @@ import { Title } from "../components/Title.jsx";
 import { Pressable } from "../components/Pressable.jsx";
 import { useNavigate } from "react-router";
 function CreateAccount() {
-  const [domain, setDomain] = useState("");
   const navigate = useNavigate();
   return (
     <>
