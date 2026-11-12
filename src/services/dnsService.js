@@ -1,4 +1,5 @@
 import axios from "axios";
+import { fetchDkimRecords } from "./fetchDkimRecords.js";
 
 // Standard DNS record types
 const recordTypes = ["A", "AAAA", "MX", "NS", "TXT", "CNAME"];
