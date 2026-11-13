@@ -5,7 +5,11 @@ function generateCode($userId) {
 
     try {
         // Resume the session
-        session_start();
+
+        if(session_status === PHP_SESSION_NONE) {
+            session_start();
+        }
+        
         // Connect to database
         $conn = connect();
 
