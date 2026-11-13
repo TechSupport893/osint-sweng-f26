@@ -17,19 +17,13 @@ function MainSearch() {
   const handleSearch = async (domain) => {
     //handle the search form submission
     console.clear();
-    //reset state before performing a new search
-    setDnsResults({});
-    setRdapResults({});
-    setSubdomainResults([]);
-    setCertificateResults([]);
-    const response = await fetch(`${BASE_URL}/private/search.php`, {
+    await fetch(`${BASE_URL}/private/search.php`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ domain }),
     });
-
 
     try {
       const totalResults = await Promise.all([
