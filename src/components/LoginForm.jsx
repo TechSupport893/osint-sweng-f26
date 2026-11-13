@@ -56,7 +56,7 @@ export function LoginForm() {
         return;
       }
 
-      const userInfo = json.parse(result.user);
+      const userInfo = JSON.parse(result.user);
       if(!userInfo.is_verified) {
         navigate("/verify-email");
       }
