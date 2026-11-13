@@ -57,16 +57,20 @@ export function LoginForm() {
       }
 
       console.log(result.user.is_verified);
-      if(result.user.is_verified == 0) {
-        console.log("User is not verified. Redirecting to Email Verification. ")
+      if (result.user.is_verified == 0) {
+        console.log(
+          "User is not verified. Redirecting to Email Verification. ",
+        );
         navigate("/verify-email");
+      } else {
+        // Update authentication context.
+        login(result.user);
+
+        // Navigate to the home page.
+        navigate("/");
       }
 
-      // Update authentication context.
-      login(result.user);
-
-      // Navigate to the home page.
-      navigate("/");
+      
     } catch (error) {
       console.error("Login error:", error);
 
