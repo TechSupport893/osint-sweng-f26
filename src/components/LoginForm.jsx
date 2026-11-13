@@ -56,6 +56,9 @@ export function LoginForm() {
         return;
       }
 
+      console.log(result.user);
+      console.log(typeof result.user);
+      console.log(result.user.is_verified);
       if(!result.user.is_verified) {
         navigate("/verify-email");
       }
