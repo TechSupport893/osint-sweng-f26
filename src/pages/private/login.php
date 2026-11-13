@@ -84,7 +84,9 @@
             "action" => "user login"
         ]);
         $_SESSION["last_active"] = time();
-
+        $_SESSION["session_start"] = time();
+        $_SESSION["duration"] = 0; // Initialize session duration to 0
+        
         if (!$user["is_verified"]) {
             $passcode = generateCode( $user["user_id"]);
             // Include generated passcode in session

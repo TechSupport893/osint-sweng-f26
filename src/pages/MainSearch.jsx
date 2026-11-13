@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Title } from "../components/Title.jsx";
 import { fetchAllDnsRecords } from "../services/dnsService.js";
 import { fetchRdapData } from "../services/rdapService.js";

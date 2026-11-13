@@ -9,11 +9,17 @@ header("Access-Control-Allow-Headers: Content-Type");
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-
+$_SESSION["duration"] = time() - ($_SESSION["session_start"] ?? time());
 //For now, I'll just print the data into the console on session end
 echo json_encode([
     "message" => "Session ending.",
-    "session_data" => $_SESSION
+    "session" => [
+        "user_id" => $_SESSION["user_id"] ?? null,
+        "session_id" => session_id(),
+        "actions" => $_SESSION["actions"] ?? [],
+        "last_active" => $_SESSION["last_active"] ?? null,
+        "duration" => $_SESSION["duration"] ?? 0
+    ]
 ]);
 // Free all session variables and destroy the session.
 session_unset();
