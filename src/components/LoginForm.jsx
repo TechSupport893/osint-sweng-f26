@@ -35,7 +35,7 @@ export function LoginForm() {
 
     try {
       const response = await fetch(
-        `/sprint-3-leo/src/pages/private/login.php`,
+        `${BASE_URL}/src/pages/private/login.php`,
         {
           method: "POST",
           headers: {

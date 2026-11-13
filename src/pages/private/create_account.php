@@ -10,7 +10,7 @@
     require_once('connect.php');
     require('generate_code.php');
 
-    //Accept preflight OPTIONS request
+    // Accept preflight OPTIONS request
     if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
         http_response_code(200);
         exit;
@@ -64,22 +64,17 @@
             ":passwordHash" => $passwordHash
         ]);
 
-        //Gather user ID from database
-        
-
+        // Gather user ID from database
+        $userId = $conn->lastInsertId();
         // Start the session and prevent session fixation.
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-
         session_regenerate_id(true);
         
-        //Generate Verification Code
-        $userId = $conn->lastInsertId();
+        // Generate Verification Code
         $_SESSION["user_id"] = $userId;
-        $verificationCode = generateCode($userId);
-        $_SESSION["verification_expiration_time"] = time() + 300;
-        $_SESSION["verification_code"] = $verificationCode;
+        generateCode($userId);
         // Initialize session log array if not already set
         $_SESSION["session_log"] = array();
         // Log the account creation action in the session log
@@ -95,6 +90,7 @@
         echo json_encode([
             "success" => true,
             "message" => "Account created successfully.",
+            "code" => $_SESSION["verification_code"],
         ]);
         
 
