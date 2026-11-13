@@ -53,7 +53,7 @@ function generateCode($userId) {
 
         $_SESSION["verification_expiration_time"] = time() + 300;
         $_SESSION["verification_code"] = $passcode;
-        return $passcode
+        return $passcode;
 
     } catch (Throwable $e) {
         error_log("Code Generation error: " . $e->getMessage());
