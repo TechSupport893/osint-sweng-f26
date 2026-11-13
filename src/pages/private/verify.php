@@ -39,7 +39,7 @@ try {
     error_log("Received verification data: " . print_r($data, true));
     
     $code = $data['code'];
-
+    $codeToCompare = $_SESSION["verification_code"];
     
     $conn = connect();
     

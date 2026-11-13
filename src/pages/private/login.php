@@ -80,6 +80,7 @@
             $passcode = generateCode( $user["user_id"]);
             // Include generated passcode in session
             $_SESSION["verification_code"] = $passcode;
+            $_SESSION["verification_expiration_time"] = time() + 300; // Set expiration time for 5 minutes from now
             
         }
 
