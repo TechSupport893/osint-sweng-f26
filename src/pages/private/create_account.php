@@ -74,7 +74,7 @@
         
         // Generate Verification Code
         $_SESSION["user_id"] = $userId;
-        generateCode($userId);
+        $passcode = generateCode($userId);
         // Initialize session log array if not already set
         $_SESSION["session_log"] = array();
         // Log the account creation action in the session log
@@ -90,7 +90,7 @@
         echo json_encode([
             "success" => true,
             "message" => "Account created successfully.",
-            "code" => $_SESSION["verification_code"],
+            "code" => $passcode,
         ]);
         
 
