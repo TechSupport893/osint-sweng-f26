@@ -74,6 +74,15 @@
 
         // Store the user's ID in the session.
         $_SESSION["user_id"] = $user["user_id"];
+        // Initialize session log array if not already set
+        if (!isset($_SESSION["session_log"])) {
+            $_SESSION["session_log"] = array();
+        }
+        // Log the login action in the session log
+        $_SESSION["session_log"][] = json_encode([
+            "timestamp" => time(),
+            "action" => "user login"
+        ]);
         $_SESSION["last_active"] = time();
 
         if (!$user["is_verified"]) {
