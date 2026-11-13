@@ -56,7 +56,8 @@ export function LoginForm() {
         return;
       }
 
-      if(!!result.message[is_verified]) {
+      const userInfo = await result.message.json();
+      if(!userInfo.is_verified) {
         navigate("/verify-email");
       }
 
