@@ -84,7 +84,7 @@
                 "first_name" => $user["first_name"],
                 "last_name" => $user["last_name"],
                 "email" => $user["email"],
-                "is_verified" => (bool) $user["is_verified"]
+                "is_verified" =>  $user["is_verified"]
             ]
         ]);
 
