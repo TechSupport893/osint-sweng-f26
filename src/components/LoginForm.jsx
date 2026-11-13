@@ -56,6 +56,10 @@ export function LoginForm() {
         return;
       }
 
+      if(!!result.message[is_verified]) {
+        navigate("/verify-email");
+      }
+
       // Update authentication context.
       login(result.user);
 
@@ -72,7 +76,7 @@ export function LoginForm() {
 
   return (
     <div
-      className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start" /*container for login form*/
+      className="flex flex-col p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-auto mx-auto items-start" /*container for login form*/
     >
       <label htmlFor="email" className="text-secondary font-bold">
         Email
