@@ -43,8 +43,6 @@ try {
     
     $conn = connect();
     
-
-    $codeToCompare = $_SESSION["verification_code"]; 
     if(time() > $_SESSION["verification_expiration_time"]) {
         http_response_code(400);
         echo json_encode([

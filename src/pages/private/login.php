@@ -2,6 +2,7 @@
     header("Content-Type: application/json");
 
     require_once __DIR__ . "/connect.php";
+    require('generate_code.php');
 
     try {
         // Read the JSON sent by React.
@@ -75,6 +76,13 @@
         $_SESSION["user_id"] = $user["user_id"];
         $_SESSION["last_active"] = time();
 
+        if (!$user["is_verified"]) {
+            $passcode = generateCode( $user["user_id"]);
+            // Include generated passcode in session
+            $_SESSION["verification_code"] = $passcode;
+            
+        }
+
         // Return account information without the password hash.
         echo json_encode([
             "success" => true,
@@ -85,7 +93,8 @@
                 "last_name" => $user["last_name"],
                 "email" => $user["email"],
                 "is_verified" =>  $user["is_verified"]
-            ]
+            ],
+            "passcode" => $passcode ?? null
         ]);
 
     } catch (Throwable $e) {
