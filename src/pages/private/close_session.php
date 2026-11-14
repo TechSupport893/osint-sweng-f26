@@ -16,7 +16,7 @@ echo json_encode([
     "session" => [
         "user_id" => $_SESSION["user_id"] ?? null,
         "session_id" => session_id(),
-        "actions" => $_SESSION["session_log"] ?? [],
+        "actions" => json_encode($_SESSION["session_log"]),
         "last_active" => $_SESSION["last_active"] ?? null,
         "duration" => $_SESSION["duration"] ?? 0
     ]
