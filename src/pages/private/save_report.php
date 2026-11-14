@@ -86,6 +86,106 @@
 
         $domainInformationId = $conn->lastInsertId();
 
+        // Registration Information Insert
+        
+        // Find registrar and abuse entities
+        $registrar = null;
+        $abuse = null;
+
+        foreach ($rdap["entities"] ?? [] as $entity) {
+
+            if (in_array("registrar", $entity["roles"] ?? [], true)) {
+
+                $registrar = $entity;
+
+                foreach ($entity["entities"] ?? [] as $nestedEntity) {
+
+                    if (in_array("abuse", $nestedEntity["roles"] ?? [], true)) {
+                        $abuse = $nestedEntity;
+                        break;
+                    }
+                }
+
+                break;
+            }
+        }
+
+        // Insert registrar information
+        if ($registrar !== null) {
+
+            $registrarName = null;
+            $ianaId = null;
+            $abuseEmail = null;
+            $abusePhone = null;
+
+            // Get registrar name
+            foreach ($registrar["vcardArray"][1] ?? [] as $field) {
+
+                if (($field[0] ?? "") === "fn") {
+                    $registrarName = $field[3] ?? null;
+                }
+            }
+
+            // Get IANA ID
+            foreach ($registrar["publicIds"] ?? [] as $publicId) {
+
+                if (($publicId["type"] ?? "") === "IANA Registrar ID") {
+                    $ianaId = (int) $publicId["identifier"];
+                }
+            }
+
+            // Get abuse contact information
+            foreach ($abuse["vcardArray"][1] ?? [] as $field) {
+
+                if (($field[0] ?? "") === "email") {
+                    $abuseEmail = $field[3] ?? null;
+                }
+
+                if (($field[0] ?? "") === "tel") {
+                    $abusePhone = $field[3] ?? null;
+                    $abusePhone = preg_replace('/^tel:/', '', $abusePhone);
+                }
+            }
+
+            // Insert into database
+            $stmt = $conn->prepare(
+                "INSERT INTO registrar_information
+                (name, iana_id, abuse_email, abuse_phone, report_id)
+                VALUES
+                (:name, :iana_id, :abuse_email, :abuse_phone, :report_id)"
+            );
+
+            $stmt->execute([
+                ":name" => $registrarName,
+                ":iana_id" => $ianaId,
+                ":abuse_email" => $abuseEmail,
+                ":abuse_phone" => $abusePhone,
+                ":report_id" => $reportId
+            ]);
+        }
+
+        // Get registrar and abuse information
+        $registrar = null;
+        $abuse = null;
+
+        foreach ($rdap["entities"] ?? [] as $entity) {
+            if (in_array("registrar", $entity["roles"] ?? [], true)) {
+                $registrar = $entity;
+
+                foreach ($entity["entities"] ?? [] as $nestedEntity) {
+                    if (in_array("abuse", $nestedEntity["roles"] ?? [], true)) {
+                        $abuse = $nestedEntity;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+
+
+
+        // DNS Records    
+
         // A Record Insert
         insertDnsRecords(
             $conn,
