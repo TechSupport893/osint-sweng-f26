@@ -250,11 +250,11 @@
         // SSL Certificate Insertion
 
         // Get certificate results from the request
-        $certificateResults = $data["certificates_results"] ?? [];
+        $certificateResults = $data["certificate_results"] ?? [];
         $certificates = $certificateResults["rows"] ?? [];
 
         // Prepare the SQL statement
-        $certificateStmt = $conn->prepare(
+        $stmt = $conn->prepare(
             "INSERT INTO ssl_certificate
             (
                 serial_hex,
@@ -294,7 +294,7 @@
                 new DateTimeZone("UTC")
             )->format("Y-m-d H:i:s");
 
-            $certificateStmt->execute([
+            $stmt->execute([
                 ":serial_hex" => $certificate["serial_hex"],
                 ":match" => $certificate["match"],
                 ":id" => $certificate["id"],
