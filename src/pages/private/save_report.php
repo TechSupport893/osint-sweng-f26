@@ -37,6 +37,7 @@
             throw new Exception("Invalid report data.");
         }
 
+        $conn = connect();
         $conn->beginTransaction();
 
         // 1. Create report
