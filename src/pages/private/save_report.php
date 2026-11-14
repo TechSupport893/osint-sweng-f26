@@ -86,6 +86,10 @@
             [
                 "ipv4_address" => "data",
                 "ttl" => "TTL"
+            ],
+            [
+                "ipv4_address" => "N/A",
+                "ttl" => null
             ]
         );
 
@@ -99,6 +103,10 @@
             [
                 "ipv6_address" => "data",
                 "ttl" => "TTL"
+            ],
+            [
+                "ipv6_address" => "N/A",
+                "ttl" => null
             ]
         );
 
@@ -112,6 +120,10 @@
             [
                 "server" => "data",
                 "tts" => "TTL"
+            ],
+            [
+                "server" => "N/A",
+                "tts" => null
             ]
         );
 
@@ -151,6 +163,9 @@
             $reportId,
             [
                 "record" => "data"
+            ],
+            [
+                "record" => "N/A"
             ]
         );
 
@@ -166,6 +181,11 @@
                 "hostname" => "name",
                 "canonical_name" => "data",
                 "ttl" => "TTL"
+            ],
+            [
+                "hostname" => "N/A",
+                "canonical_name" => "N/A",
+                "ttl" => null
             ]
         );
 
@@ -178,6 +198,9 @@
             $reportId,
             [
                 "record" => "data"
+            ],
+            [
+                "record" => "N/A"
             ]
         );
 
@@ -190,6 +213,9 @@
             $reportId,
             [
                 "record" => "data"
+            ],
+            [
+                "record" => "N/A"
             ]
         );
 
