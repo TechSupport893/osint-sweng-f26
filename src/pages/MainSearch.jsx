@@ -90,6 +90,11 @@ function MainSearch() {
     catch (err) {
       console.error("Search or report saving failed:", err.message);
     }
+
+    console.log(`DNS results:`, totalResults[0]);
+    console.log(`RDAP results:`, totalResults[1]);
+    console.log(`Passive Subdomain Enumeration results:`, totalResults[2]);
+    console.log(`Certificates results:`, totalResults[3]);
   }
   
 
