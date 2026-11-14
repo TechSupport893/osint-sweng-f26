@@ -12,6 +12,7 @@ function MainSearch() {
   const [rdapResults, setRdapResults] = useState(null);
   const [subdomainResults, setSubdomainResults] = useState([]);
   const [certificateResults, setCertificateResults] = useState([]);
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   const handleSearch = async (domain) => {
     //handle the search form submission
@@ -37,13 +38,39 @@ function MainSearch() {
       setSubdomainResults(totalResults[2]);
       setCertificateResults(totalResults[3]);
 
-      //log the results to the console for debugging purposes
-      console.log(`DNS results:`, totalResults[0]);
-      console.log(`RDAP results:`, totalResults[1]);
-      console.log(`Passive Subdomain Enumeration results:`, totalResults[2]);
-      console.log(`Certificates results:`, totalResults[3]);
-    } catch (err) {
-      console.error(err.message);
+      const reportData = {
+      domain: domain,
+      dns_results: totalResults[0],
+      rdap_results: totalResults[1],
+      subdomain_results: totalResults[2],
+      certificate_results: totalResults[3],
+    };
+
+    // Send report data to PHP
+    const response = await fetch(
+      `${BASE_URL}/src/pages/private/save_report.php`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify(reportData),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Failed to save report");
+    }
+
+    console.log("Report saved successfully:", result);
+
+    } 
+    catch (err) {
+      console.error("Search or report saving failed:", err.message);
+    }
     }
   };
 
