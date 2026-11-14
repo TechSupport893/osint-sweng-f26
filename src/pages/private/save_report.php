@@ -402,8 +402,13 @@
 
         // Latency Insert
 
-        $averagePing = findLatency($data["domain"]); 
+        // Latency Measurement
+        $averagePing = findLatency($data["domain"]);
 
+        error_log("DOMAIN: " . $data["domain"]);
+        error_log("AVERAGE PING: " . var_export($averagePing, true));
+
+        // Latency Database Insert
         if ($averagePing !== null) {
 
             $stmt = $conn->prepare(
@@ -416,9 +421,10 @@
                 ":report_id" => $reportId
             ]);
 
-            error_log("Average ping saved: $averagePing ms");
+            error_log("LATENCY INSERTED. ID: " . $conn->lastInsertId());
+
         } else {
-            error_log("No successful ping responses for " . $data["domain"]);
+            error_log("LATENCY NOT INSERTED: No successful ping responses.");
         }
         
         // DNS Records    
