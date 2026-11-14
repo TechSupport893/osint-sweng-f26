@@ -3,6 +3,7 @@
     session_start();
 
     require_once __DIR__ . "/connect.php";
+    require_once __DIR__ ."/find_latency.php";
 
     header("Content-Type: application/json");
 
@@ -399,6 +400,26 @@
         error_log("Unique subdomains found: " . count($subdomains));
         error_log("Subdomains saved: " . $totalSaved);
 
+        // Latency Insert
+
+        $averagePing = findLatency($data["domain"]); 
+
+        if ($averagePing !== null) {
+
+            $stmt = $conn->prepare(
+                "INSERT INTO latency (average_ping, report_id)
+                VALUES (:average_ping, :report_id)"
+            );
+
+            $stmt->execute([
+                ":average_ping" => $averagePing,
+                ":report_id" => $reportId
+            ]);
+
+            error_log("Average ping saved: $averagePing ms");
+        } else {
+            error_log("No successful ping responses for " . $data["domain"]);
+        }
         
         // DNS Records    
 

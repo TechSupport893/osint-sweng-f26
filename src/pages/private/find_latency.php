@@ -1,6 +1,6 @@
 <?php
 
-function findLatency($domain, $conn, $reportId)
+function findLatency($domain)
 {
     // Run ping 10 times
     $command = "ping -c 10 -W 2 " . escapeshellarg($domain) . " 2>&1";
