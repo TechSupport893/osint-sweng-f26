@@ -386,11 +386,6 @@
             }
         }
 
-        // Additional DNS, RDAP, and subdomain inserts go here.
-
-        // 3. Associate report with logged-in user
-        // Use your existing session user_id here.
-
         $conn->commit();
 
         echo json_encode([
