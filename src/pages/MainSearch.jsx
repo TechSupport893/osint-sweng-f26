@@ -90,6 +90,6 @@ function MainSearch() {
       </div>
     </>
   );
-}:
+}
 
 export default MainSearch;
