@@ -71,8 +71,8 @@ function MainSearch() {
     catch (err) {
       console.error("Search or report saving failed:", err.message);
     }
-    }
-  };
+  }
+  
 
   return (
     <>
@@ -90,6 +90,6 @@ function MainSearch() {
       </div>
     </>
   );
-}
+}:
 
 export default MainSearch;
