@@ -305,6 +305,78 @@
                 ":report_id" => $reportId
             ]);
         }
+
+        // Subdomain Insertion
+
+        // Get results from the subdomain enumeration API
+        $subdomainResults = $data["subdomain_results"] ?? [];
+
+        // Get certificate results
+        $certificateResults = $data["certificates_results"]
+            ?? $data["certificate_results"]
+            ?? [];
+
+        $certificates = $certificateResults["rows"] ?? [];
+
+        // Collect all discovered domains
+        $allSubdomains = [];
+
+        // Add subdomain enumeration results
+        if (is_array($subdomainResults)) {
+            foreach ($subdomainResults as $subdomain) {
+                if (is_string($subdomain) && trim($subdomain) !== "") {
+                    $allSubdomains[] = $subdomain;
+                }
+            }
+        }
+
+        // Add domains from SSL certificates
+        foreach ($certificates as $certificate) {
+
+            // Certificate's primary matching domain
+            if (!empty($certificate["match"])) {
+                $allSubdomains[] = $certificate["match"];
+            }
+
+            // Additional domains listed in the certificate
+            if (isset($certificate["matches"]) &&
+                is_array($certificate["matches"])) {
+
+                foreach ($certificate["matches"] as $domain) {
+                    if (is_string($domain) && trim($domain) !== "") {
+                        $allSubdomains[] = $domain;
+                    }
+                }
+            }
+        }
+
+        // Remove duplicates (case-insensitive)
+        // Keep the original domain when inserting
+        $uniqueSubdomains = [];
+
+        foreach ($allSubdomains as $subdomain) {
+            $key = strtolower(trim($subdomain));
+
+            if (!isset($uniqueSubdomains[$key])) {
+                $uniqueSubdomains[$key] = $subdomain;
+            }
+        }
+
+        // Prepare SQL statement
+        $stmt = $conn->prepare(
+            "INSERT INTO subdomain (domain, report_id)
+            VALUES (:domain, :report_id)"
+        );
+
+        // Insert each unique subdomain
+        foreach ($uniqueSubdomains as $subdomain) {
+            $stmt->execute([
+                ":domain" => $subdomain,
+                ":report_id" => $reportId
+            ]);
+        }
+
+        error_log("Subdomains saved: " . count($uniqueSubdomains));
         
         // DNS Records    
 
