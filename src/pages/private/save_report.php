@@ -235,7 +235,7 @@
 
         foreach ($name_servers as $nameserver) {
             
-            if (empty($server["ldhName"])){
+            if (empty($nameserver["ldhName"])){
                 continue;
             }
 
