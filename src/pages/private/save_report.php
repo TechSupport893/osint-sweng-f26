@@ -7,26 +7,14 @@
     header("Content-Type: application/json");
 
     // Helper function to insert standard DNS records
-    function insertDnsRecords($conn, $records, $sql, $reportId, $values, $emptyValues) {
-
-        $stmt = $conn->prepare($sql);
-
-        // If no records exist, insert N/A
+    function insertDnsRecords($conn, $records, $sql, $reportId, $values) {
         if (empty($records)) {
-
-            $params = [":report_id" => $reportId];
-
-            foreach ($emptyValues as $column => $value) {
-                $params[":" . $column] = $value;
-            }
-
-            $stmt->execute($params);
             return;
         }
 
-        // Otherwise, insert all actual records
-        foreach ($records as $record) {
+        $stmt = $conn->prepare($sql);
 
+        foreach ($records as $record) {
             $params = [];
 
             foreach ($values as $column => $jsonKey) {
@@ -38,7 +26,6 @@
             $stmt->execute($params);
         }
     }
-
 
     try {
         // Receive React request
