@@ -29,15 +29,30 @@ export function AuthProvider({ children }) {
   //Clearing the user logs them out
   const logout = async () => {
     setUser(null);
-    const response = await fetch(
-      `${BASE_URL}/src/pages/private/close_session.php`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+
+    try {
+      const response = await fetch(
+        `${BASE_URL}/src/pages/private/close_session.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
         },
-      },
-    );
+      );
+
+      const result = await response.json();
+      if (!response.ok || !result) {
+        console.error("Failed to close session:", result);
+      } else {
+        console.log("Session closed successfully:", result);
+      }
+    } catch (error) {
+      console.error("Error closing session:", error);
+    }
+    
+
+
   };
 
   //Everything in value is what components receive from useAuth()

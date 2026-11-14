@@ -11,6 +11,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 $_SESSION["duration"] = time() - ($_SESSION["session_start"] ?? time());
 //For now, I'll just print the data into the console on session end
+http_response_code(200);
 echo json_encode([
     "message" => "Session ending.",
     "session" => [
