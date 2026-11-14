@@ -54,6 +54,8 @@
         // Get RDAP results
         $rdap = $data["rdap_results"] ?? [];
 
+        // Domain Information Insert
+
         // Extract registration and expiration dates
         $registrationDate = null;
         $expirationDate = null;
@@ -84,7 +86,7 @@
 
         $domainInformationId = $conn->lastInsertId();
 
-        // A RECORDS
+        // A Record Insert
         insertDnsRecords(
             $conn,
             $dns["A"]["records"] ?? [],
@@ -97,7 +99,7 @@
             ]
         );
 
-        // AAAA RECORDS
+        // AAAA Record Insert
         insertDnsRecords(
             $conn,
             $dns["AAAA"]["records"] ?? [],
@@ -110,7 +112,7 @@
             ]
         );
 
-        // NS RECORDS
+        // NS Record Insert
         insertDnsRecords(
             $conn,
             $dns["NS"]["records"] ?? [],
@@ -123,7 +125,7 @@
             ]
         );
 
-        // MX RECORDS
+        // MX Record Insert
         $mxRecords = $dns["MX"]["records"] ?? [];
 
         if (!empty($mxRecords)) {
@@ -150,7 +152,7 @@
             }
         }
 
-        // TXT Records
+        // TXT Records Insert
         insertDnsRecords(
             $conn,
             $dns["TXT"]["records"] ?? [],
@@ -162,7 +164,7 @@
             ]
         );
 
-        // CNAME Records
+        // CNAME Record Insert
         insertDnsRecords(
             $conn,
             $dns["CNAME"]["records"] ?? [],
@@ -177,7 +179,7 @@
             ]
         );
 
-        // SPF RECORDS
+        // SPF Record Insert
         insertDnsRecords(
             $conn,
             $dns["SPF"]["records"] ?? [],
@@ -189,7 +191,7 @@
             ]
         );
 
-        // DMARC RECORDS
+        // DMARC Record Insert
         insertDnsRecords(
             $conn,
             $dns["DMARC"]["records"] ?? [],
@@ -201,7 +203,7 @@
             ]
         );
 
-        // DKIM RECORDS
+        // DKIM Record Insert
         $dkimSelectors = $dns["DKIM"]["records"] ?? [];
 
         if (!empty($dkimSelectors)) {
