@@ -1,7 +1,4 @@
 <?php
-
-    session_start();
-
     require_once __DIR__ . "/connect.php";
     require_once __DIR__ ."/find_latency.php";
 
@@ -403,7 +400,29 @@
         // Latency Insert
 
         // Find average latency
-        $averagePing = findLatency($data["domain"]);
+
+        $command = "ping -c 10 -W 2 " . escapeshellarg($domain) . " 2>&1";
+
+        $output = [];
+        $returnCode = 0;
+
+        exec($command, $output, $returnCode);
+
+        $totalPing = 0;
+        $successfulPings = 0;
+
+        foreach ($output as $line) {
+            if (preg_match('/time=([\d.]+)\s*ms/', $line, $matches)) {
+                $totalPing += (float) $matches[1];
+                $successfulPings++;
+            }
+        }
+
+        if ($successfulPings === 0) {
+            return null;
+        }
+
+        $averagePing = ($totalPing / $successfulPings);
 
         error_log("LATENCY RESULT: " . var_export($averagePing, true));
         error_log("REPORT ID: " . $reportId);
