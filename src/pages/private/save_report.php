@@ -244,6 +244,67 @@
                 ":domain_information_id" => $domainInformationId
             ]);
         }
+
+        // Certificates
+
+        // SSL Certificate Insertion
+
+        // Get certificate results from the request
+        $certificateResults = $data["certificates_results"] ?? [];
+        $certificates = $certificateResults["rows"] ?? [];
+
+        // Prepare the SQL statement
+        $certificateStmt = $conn->prepare(
+            "INSERT INTO ssl_certificate
+            (
+                serial_hex,
+                `match`,
+                id,
+                not_after,
+                not_before,
+                key_algorithm,
+                issuer,
+                report_id
+            )
+            VALUES
+            (
+                :serial_hex,
+                :match,
+                :id,
+                :not_after,
+                :not_before,
+                :key_algorithm,
+                :issuer,
+                :report_id
+            )"
+        );
+
+        // Insert each certificate
+        foreach ($certificates as $certificate) {
+
+            // Convert ISO 8601 dates into MySQL DATETIME format
+            $notAfter = new DateTime($certificate["not_after"]);
+            $notBefore = new DateTime($certificate["not_before"]);
+
+            $notAfter = $notAfter->setTimezone(
+                new DateTimeZone("UTC")
+            )->format("Y-m-d H:i:s");
+
+            $notBefore = $notBefore->setTimezone(
+                new DateTimeZone("UTC")
+            )->format("Y-m-d H:i:s");
+
+            $certificateStmt->execute([
+                ":serial_hex" => $certificate["serial_hex"],
+                ":match" => $certificate["match"],
+                ":id" => $certificate["id"],
+                ":not_after" => $notAfter,
+                ":not_before" => $notBefore,
+                ":key_algorithm" => $certificate["key_algo"],
+                ":issuer" => $certificate["issuer"],
+                ":report_id" => $reportId
+            ]);
+        }
         
         // DNS Records    
 
