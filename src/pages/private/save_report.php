@@ -399,31 +399,11 @@
 
         // Latency Insert
 
-        // Find average latency
-        $domain = $data["domain"];
-        $command = "ping -c 10 -W 2 " . escapeshellarg($domain) . " 2>&1";
+        // Latency Insert
 
-        $output = [];
-        $returnCode = 0;
+        $averagePing = findLatency($data["domain"]);
 
-        exec($command, $output, $returnCode);
-
-        $totalPing = 0;
-        $successfulPings = 0;
-
-        foreach ($output as $line) {
-            if (preg_match('/time=([\d.]+)\s*ms/', $line, $matches)) {
-                $totalPing += (float) $matches[1];
-                $successfulPings++;
-            }
-        }
-
-        if ($successfulPings === 0) {
-            return null;
-        }
-
-        $averagePing = ($totalPing / $successfulPings);
-
+        error_log("LATENCY DOMAIN: " . $data["domain"]);
         error_log("LATENCY RESULT: " . var_export($averagePing, true));
         error_log("REPORT ID: " . $reportId);
 
@@ -440,6 +420,9 @@
             ]);
 
             error_log("LATENCY INSERTED: " . $conn->lastInsertId());
+
+        } else {
+            error_log("LATENCY SKIPPED: No successful ping responses.");
         }
         
         // DNS Records    
@@ -593,14 +576,11 @@
 
     } 
     catch (Throwable $e) {
-
         if (isset($conn) && $conn instanceof PDO && $conn->inTransaction()) {
             $conn->rollBack();
         }
 
         error_log("SAVE REPORT ERROR: " . $e->getMessage());
-        error_log("ERROR FILE: " . $e->getFile());
-        error_log("ERROR LINE: " . $e->getLine());
 
         http_response_code(500);
 

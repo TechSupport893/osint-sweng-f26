@@ -13,7 +13,7 @@ function findLatency($domain)
     $successfulPings = 0;
 
     foreach ($output as $line) {
-        if (preg_match('/time=([\d.]+)\s*ms/', $line, $matches)) {
+        if (preg_match('/time[=<]([\d.]+)\s*ms/', $line, $matches)) {
             $totalPing += (float) $matches[1];
             $successfulPings++;
         }
@@ -23,5 +23,5 @@ function findLatency($domain)
         return null;
     }
 
-    return (int) round($totalPing / $successfulPings);
+    return $totalPing / $successfulPings;
 }
