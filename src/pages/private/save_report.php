@@ -84,13 +84,6 @@
 
         $domainInformationId = $conn->lastInsertId();
 
-        $stmt->execute([
-            ":domain" => $data["domain"],
-            ":report_id" => $reportId
-        ]);
-
-        $domainInformationId = $conn->lastInsertId();
-
         // A RECORDS
         insertDnsRecords(
             $conn,
