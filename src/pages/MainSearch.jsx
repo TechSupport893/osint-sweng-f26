@@ -64,9 +64,23 @@ function MainSearch() {
       }
     );
 
-    const result = await response.json();
+    const responseText = await response.text();
 
-    if (!response.ok) {
+    console.log("Save report URL:", `${BASE_URL}/src/pages/private/save_report.php`);
+    console.log("HTTP status:", response.status);
+    console.log("Raw PHP response:", responseText);
+
+    let result;
+
+    try {
+      result = JSON.parse(responseText);
+    } catch (error) {
+      throw new Error(
+        `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`
+      );
+    }
+
+    if (!response.ok || !result.success) {
       throw new Error(result.message || "Failed to save report");
     }
 
