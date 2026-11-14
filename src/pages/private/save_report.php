@@ -183,7 +183,7 @@
         }
 
         // Domain Status Insert
-        
+
         // Get domain statuses from RDAP
         $statuses = $rdap["status"] ?? [];
 
@@ -221,7 +221,30 @@
             ]);
         }
 
+        // Name Server Insert
 
+        // Get Name Servers from RDAP
+        $name_servers = $rdap["nameservers"] ?? [];
+
+        $stmt = $conn->prepare(
+                "INSERT INTO name_server
+                (`server`, domain_information_id)
+                VALUES
+                (:`server`, :domain_status_id)"
+            );
+
+        foreach ($name_servers as $nameserver) {
+            
+            if (empty($server["ldhName"])){
+                continue;
+            }
+
+            $stmt->execute([
+                ":server" => $server["ldhName"],
+                ":domain_information_id" => $domainInformationId;
+            ]);
+        }
+        
         // DNS Records    
 
         // A Record Insert
