@@ -228,9 +228,9 @@
 
         $stmt = $conn->prepare(
                 "INSERT INTO name_server
-                (`server`, domain_information_id)
+                (server, domain_information_id)
                 VALUES
-                (:`server`, :domain_status_id)"
+                (:server, :domain_status_id)"
             );
 
         foreach ($name_servers as $nameserver) {
@@ -240,7 +240,7 @@
             }
 
             $stmt->execute([
-                ":server" => $server["ldhName"],
+                ":server" => $nameserver["ldhName"],
                 ":domain_information_id" => $domainInformationId
             ]);
         }
