@@ -182,6 +182,44 @@
             }
         }
 
+        // Domain Status Insert
+        
+        // Get domain statuses from RDAP
+        $statuses = $rdap["status"] ?? [];
+
+        foreach ($statuses as $status) {
+
+            // Find the domain_status_id
+            $stmt = $conn->prepare(
+                "SELECT domain_status_id
+                FROM domain_status
+                WHERE status_code = :status"
+            );
+
+            $stmt->execute([
+                ":status" => $status
+            ]);
+
+            $statusId = $stmt->fetchColumn();
+
+            // Skip statuses that don't exist in the database
+            if ($statusId === false) {
+                continue;
+            }
+
+            // Connect the status to the domain information
+            $stmt = $conn->prepare(
+                "INSERT INTO domain_information_domain_status
+                (domain_information_id, domain_status_id)
+                VALUES
+                (:domain_information_id, :domain_status_id)"
+            );
+
+            $stmt->execute([
+                ":domain_information_id" => $domainInformationId,
+                ":domain_status_id" => $statusId
+            ]);
+        }
 
 
         // DNS Records    
