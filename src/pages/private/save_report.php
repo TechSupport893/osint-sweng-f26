@@ -400,7 +400,7 @@
         // Latency Insert
 
         // Find average latency
-
+        $domain = $data["domain"];
         $command = "ping -c 10 -W 2 " . escapeshellarg($domain) . " 2>&1";
 
         $output = [];
