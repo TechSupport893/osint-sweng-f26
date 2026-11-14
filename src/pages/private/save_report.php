@@ -230,7 +230,7 @@
                 "INSERT INTO name_server
                 (server, domain_information_id)
                 VALUES
-                (:server, :domain_status_id)"
+                (:server, :domain_information_id)"
             );
 
         foreach ($name_servers as $nameserver) {
