@@ -49,12 +49,40 @@
 
         $reportId = $conn->lastInsertId();
 
-        // 2. Create domain information
+        // RDAP Records
+
+        // Get RDAP results
+        $rdap = $data["rdap_results"] ?? [];
+
+        // Extract registration and expiration dates
+        $registrationDate = null;
+        $expirationDate = null;
+
+        foreach ($rdap["events"] ?? [] as $event) {
+            if (($event["eventAction"] ?? "") === "registration") {
+                $registrationDate = $event["eventDate"] ?? null;
+            }
+
+            if (($event["eventAction"] ?? "") === "expiration") {
+                $expirationDate = $event["eventDate"] ?? null;
+            }
+        }
+
+        // Create domain information
         $stmt = $conn->prepare(
             "INSERT INTO domain_information
-            (website_name, report_id)
-            VALUES (:domain, :report_id)"
+            (registration_date, expiration_date, website_name, report_id)
+            VALUES (:registration_date, :expiration_date, :domain, :report_id)"
         );
+
+        $stmt->execute([
+            ":registration_date" => $registrationDate,
+            ":expiration_date" => $expirationDate,
+            ":domain" => $data["domain"],
+            ":report_id" => $reportId
+        ]);
+
+        $domainInformationId = $conn->lastInsertId();
 
         $stmt->execute([
             ":domain" => $data["domain"],
