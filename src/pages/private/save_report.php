@@ -241,7 +241,7 @@
 
             $stmt->execute([
                 ":server" => $server["ldhName"],
-                ":domain_information_id" => $domainInformationId;
+                ":domain_information_id" => $domainInformationId
             ]);
         }
         
