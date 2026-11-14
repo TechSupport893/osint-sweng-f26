@@ -6,8 +6,6 @@
 
     header("Content-Type: application/json");
 
-    $dns = $data["dns_results"] ?? [];
-
     // Helper function to insert standard DNS records
     function insertDnsRecords($conn, $records, $sql, $reportId, $values) {
         if (empty($records)) {
@@ -36,6 +34,8 @@
         if (!$data || empty($data["domain"])) {
             throw new Exception("Invalid report data.");
         }
+
+        $dns = $data["dns_results"] ?? [];
 
         $conn = connect();
         $conn->beginTransaction();
