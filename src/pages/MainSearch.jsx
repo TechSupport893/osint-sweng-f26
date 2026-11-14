@@ -12,6 +12,11 @@ function MainSearch() {
   const [rdapResults, setRdapResults] = useState(null);
   const [subdomainResults, setSubdomainResults] = useState([]);
   const [certificateResults, setCertificateResults] = useState([]);
+
+  // creating a base url with the current branch
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
   const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   const handleSearch = async (domain) => {
