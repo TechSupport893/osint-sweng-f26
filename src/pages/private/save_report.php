@@ -243,17 +243,24 @@
             "message" => "Report saved successfully."
         ]);
 
-    } catch (Exception $e) {
+    } 
+    catch (Throwable $e) {
 
-        if ($conn->inTransaction()) {
+        if (isset($conn) && $conn instanceof PDO && $conn->inTransaction()) {
             $conn->rollBack();
         }
+
+        error_log("SAVE REPORT ERROR: " . $e->getMessage());
+        error_log("ERROR FILE: " . $e->getFile());
+        error_log("ERROR LINE: " . $e->getLine());
 
         http_response_code(500);
 
         echo json_encode([
             "success" => false,
-            "message" => $e->getMessage()
+            "message" => $e->getMessage(),
+            "file" => basename($e->getFile()),
+            "line" => $e->getLine()
         ]);
     }
 ?>
