@@ -79,10 +79,10 @@
             $_SESSION["session_log"] = array();
         }
         // Log the login action in the session log
-        $_SESSION["session_log"][] = json_encode([
+        $_SESSION["session_log"][] = [
             "timestamp" => time(),
             "action" => "user login"
-        ]);
+        ];
         $_SESSION["last_active"] = time();
         $_SESSION["session_start"] = time();
         $_SESSION["duration"] = 0; // Initialize session duration to 0

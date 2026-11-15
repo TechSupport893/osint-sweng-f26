@@ -22,12 +22,12 @@ if (!isset($_SESSION["session_log"])) {
     $_SESSION["last_active"] = time();
 
 // Log the search action in the session log
-$_SESSION["session_log"][] = json_encode([
+$_SESSION["session_log"][] = [
     "timestamp" => time(),
     "action" => "search",
     "data" => [
         "domain" => $data["domain"] ?? ""
     ]
-]);
+];
 
 ?>
