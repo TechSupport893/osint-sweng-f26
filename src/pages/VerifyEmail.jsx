@@ -23,7 +23,7 @@ export default function VerifyEmail() {
     
     try {
       const response = await fetch(
-        `/sprint-3-leo/src/pages/private/verify.php`, 
+        `${BASE_URL}/src/pages/private/verify.php`, 
         {
         method: "POST",
         headers: {
