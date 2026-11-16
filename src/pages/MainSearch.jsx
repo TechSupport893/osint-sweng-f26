@@ -20,7 +20,7 @@ function MainSearch() {
 
     try {
 
-      const response = await fetch(`${BASE_URL}/private/search.php`, {
+      const response = await fetch(`${BASE_URL}/src/pages/private/search.php`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
