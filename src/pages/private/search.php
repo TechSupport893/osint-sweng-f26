@@ -28,4 +28,10 @@ $_SESSION["session_log"][] = [
     "domain" => $data["domain"] ?? "N/A"
 ];
 
+http_response_code(200);
+echo json_encode([
+    "message" => "Search logged.",
+    "actions" => $_SESSION["session_log"]
+], JSON_PRETTY_PRINT);
+
 ?>

@@ -19,7 +19,7 @@ echo json_encode([
     "actions" => $_SESSION["session_log"],
     "last_active" => $_SESSION["last_active"] ?? null,
     "duration" => $_SESSION["duration"] ?? 0
-]);
+], JSON_PRETTY_PRINT);
 // Free all session variables and destroy the session.
 session_unset();
 session_destroy();
