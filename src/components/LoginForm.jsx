@@ -56,8 +56,6 @@ export function LoginForm() {
         return;
       }
 
-      console.log(result.user.is_verified);
-      console.log(result.user.is_verified === 0);
       if (result.user.is_verified === 0) {
         console.log(
           "User is not verified. Redirecting to Email Verification. ",
