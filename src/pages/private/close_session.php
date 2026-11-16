@@ -1,7 +1,7 @@
 <?php
 //Sessions will either be closed manually by the user or automatically after a period of inactivity.
 
-header('Content-Type: application/json');
+header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: http://54.87.32.12:80");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");

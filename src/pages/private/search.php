@@ -1,7 +1,7 @@
 <?php
 // This file will handle the search functionality for the private section.
 
-header('Content-Type: application/json');
+header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: http://54.87.32.12:80");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
@@ -22,8 +22,7 @@ if (!isset($_SESSION["session_log"])) {
         "domain" => $data["domain"] ?? "N/A"
     ]);
 }
-
-    $_SESSION["last_active"] = time();
+$_SESSION["last_active"] = time();
 
 // Log the search action in the session log
 $_SESSION["session_log"][] = [
@@ -35,7 +34,7 @@ $_SESSION["session_log"][] = [
 http_response_code(200);
 echo json_encode([
     "message" => "Search logged.",
-    "actions" => $_SESSION["session_log"]
+    "actions" => $_SESSION["session_log"],
 ], JSON_PRETTY_PRINT);
 
 ?>
