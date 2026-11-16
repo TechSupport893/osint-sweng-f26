@@ -16,7 +16,11 @@ $data = json_decode(file_get_contents('php://input'), true);
 
 // Initialize session log array if not already set
 if (!isset($_SESSION["session_log"])) {
-    $_SESSION["session_log"] = array();
+    $_SESSION["session_log"] = array([
+        "timestamp" => time(),
+        "action" => "search",
+        "domain" => $data["domain"] ?? "N/A"
+    ]);
 }
 
     $_SESSION["last_active"] = time();
