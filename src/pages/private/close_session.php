@@ -9,6 +9,14 @@ header("Access-Control-Allow-Headers: Content-Type");
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+$data = json_decode(file_get_contents("php://input"), true);
+$reason = $data["reason"] ?? "unknown";
+$_SESSION["session_log"][] = [
+    "action" => "close_session",
+    "reason" => $reason,
+    "timestamp" => time()
+];
 $_SESSION["duration"] = time() - ($_SESSION["session_start"] ?? time());
 //For now, I'll just print the data into the console on session end
 http_response_code(200);
