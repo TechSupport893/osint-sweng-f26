@@ -46,6 +46,10 @@ export function AuthProvider({ children }) {
         console.error("Failed to close session:", result);
       } else {
         console.log("Session closed successfully:", result);
+        const actions = result.actions;
+        actions.forEach(action => {
+          console.log("Action:", action);
+        });
       }
     } catch (error) {
       console.error("Error closing session:", error);
