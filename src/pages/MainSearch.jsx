@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Title } from "../components/Title.jsx";
 import { fetchAllDnsRecords } from "../services/dnsService.js";
 import { fetchRdapData } from "../services/rdapService.js";
@@ -21,15 +20,22 @@ function MainSearch() {
 
   const handleSearch = async (domain) => {
     //handle the search form submission
-
-    //reset state before performing a new search
-    setDnsResults({});
-    setRdapResults({});
-    setSubdomainResults([]);
-    setCertificateResults([]);
     console.clear();
+    
 
     try {
+
+      const sessionResponse = await fetch(`${BASE_URL}/src/pages/private/search.php`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ domain }),
+    });
+    
+    const searchResult = await sessionResponse.json();
+
+    console.log("Search result:", searchResult);
       const totalResults = await Promise.all([
         //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
         fetchAllDnsRecords(domain),
@@ -37,13 +43,6 @@ function MainSearch() {
         fetchSubdomains(domain),
         fetchCertificates(domain),
       ]);
-      
-      // Logs api results
-      console.log(`DNS results:`, totalResults[0]);
-      console.log(`RDAP results:`, totalResults[1]);
-      console.log(`Passive Subdomain Enumeration results:`, totalResults[2]);
-      console.log(`Certificates results:`, totalResults[3]);
-
       //store the results in the respective state variables
       setDnsResults(totalResults[0]);
       setRdapResults(totalResults[1]);
@@ -104,13 +103,13 @@ function MainSearch() {
     <>
       <div className="body items-center">
         <Title>Kognosint</Title>
-        
+
         <div className="w-[50%]">
           <p className="text-left">
-          {
-            "> A tool that takes a domain and produces an attack-surface report built entirely from public data"
-          }
-        </p>
+            {
+              "> A tool that takes a domain and produces an attack-surface report built entirely from public data"
+            }
+          </p>
           <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
         </div>
       </div>

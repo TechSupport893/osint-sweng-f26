@@ -9,6 +9,7 @@
 
     // concatenates http:// to host ip to branch name
     define("BASE_URL", ("http://" . $host . ($branch !== "" ? "/" . $branch : "")));
+    echo BASE_URL
 
     // Start the PHP session
     if (session_status() === PHP_SESSION_NONE) {
