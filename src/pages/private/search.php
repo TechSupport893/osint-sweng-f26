@@ -25,9 +25,7 @@ if (!isset($_SESSION["session_log"])) {
 $_SESSION["session_log"][] = [
     "timestamp" => time(),
     "action" => "search",
-    "data" => [
-        "domain" => $data["domain"] ?? ""
-    ]
+    "domain" => $data["domain"] ?? "N/A"
 ];
 
 ?>

@@ -76,13 +76,17 @@
         $_SESSION["user_id"] = $user["user_id"];
         // Initialize session log array if not already set
         if (!isset($_SESSION["session_log"])) {
-            $_SESSION["session_log"] = array();
-        }
+            $_SESSION["session_log"] = array([
+            "timestamp" => time(),
+            "action" => "user login"
+        ]);
+        }else {
         // Log the login action in the session log
         $_SESSION["session_log"][] = [
             "timestamp" => time(),
             "action" => "user login"
         ];
+        }
         $_SESSION["last_active"] = time();
         $_SESSION["session_start"] = time();
         $_SESSION["duration"] = 0; // Initialize session duration to 0
