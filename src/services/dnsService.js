@@ -1,24 +1,16 @@
 import axios from "axios";
+import { fetchDkimRecords } from "./fetchDkimRecords.js";
 
 // Standard DNS record types
 const recordTypes = ["A", "AAAA", "MX", "NS", "TXT", "CNAME"];
 
-const fetchDnsRecords = async (domain, type, selector = null) => {
+const fetchDnsRecords = async (domain, type) => {
   let resolvedDomain = domain;
   let resolvedType = type;
 
   switch (type) {
     case "DMARC":
       resolvedDomain = `_dmarc.${domain}`;
-      resolvedType = 16;
-      break;
-
-    case "DKIM":
-      if (!selector) {
-        throw new Error("A DKIM selector is required.");
-      }
-
-      resolvedDomain = `${selector}._domainkey.${domain}`;
       resolvedType = 16;
       break;
 
@@ -68,11 +60,10 @@ const fetchDnsRecords = async (domain, type, selector = null) => {
   }
 };
 
-export const fetchAllDnsRecords = async (domain, dkimSelector = null) => {
+export const fetchAllDnsRecords = async (domain) => {
   const types = [
     ...recordTypes,
     "DMARC",
-    "DKIM",
     "SPF"
   ];
 
@@ -80,11 +71,7 @@ export const fetchAllDnsRecords = async (domain, dkimSelector = null) => {
 
   const requests = types.map(async (type) => {
     try {
-      const records = await fetchDnsRecords(
-        domain,
-        type,
-        dkimSelector
-      );
+      const records = await fetchDnsRecords(domain, type,);
 
       return {
         type,
@@ -106,6 +93,19 @@ export const fetchAllDnsRecords = async (domain, dkimSelector = null) => {
   responses.forEach(({ type, records, error }) => {
     results[type] = { records, error };
   });
+
+  // Perform DKIM discovery separately
+  try {
+    results.DKIM = {
+      records: await fetchDkimRecords(domain),
+      error: null
+    };
+  } catch (err) {
+    results.DKIM = {
+      records: null,
+      error: err.message
+    };
+  }
 
   return results;
 };
