@@ -8,6 +8,7 @@ import History from "./pages/History.jsx";
 import Login from "./pages/Login.jsx";
 import CreateAccount from "./pages/CreateAccount.jsx";
 import Results from "./pages/Results.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
 
 export default function AppRoutes() {
   return (
@@ -21,6 +22,7 @@ export default function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/account-settings" element={<AccountSettings />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Route>
     </Routes>
   );
