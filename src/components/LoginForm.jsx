@@ -35,7 +35,7 @@ export function LoginForm() {
 
     try {
       const response = await fetch(
-        `/sprint-3-leo/src/pages/private/login.php`,
+        `${BASE_URL}/src/pages/private/login.php`,
         {
           method: "POST",
           headers: {
@@ -56,11 +56,22 @@ export function LoginForm() {
         return;
       }
 
-      // Update authentication context.
-      login(result.user);
+      console.log(result.user.is_verified);
+      console.log(result.user.is_verified === 0);
+      if (result.user.is_verified === 0) {
+        console.log(
+          "User is not verified. Redirecting to Email Verification. ",
+        );
+        navigate("/verify-email");
+      } else {
+        // Update authentication context.
+        login(result.user);
 
-      // Navigate to the home page.
-      navigate("/");
+        // Navigate to the home page.
+        navigate("/");
+      }
+
+      
     } catch (error) {
       console.error("Login error:", error);
 
@@ -72,7 +83,7 @@ export function LoginForm() {
 
   return (
     <div
-      className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start" /*container for login form*/
+      className="flex flex-col p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-auto mx-auto items-start" /*container for login form*/
     >
       <label htmlFor="email" className="text-secondary font-bold">
         Email

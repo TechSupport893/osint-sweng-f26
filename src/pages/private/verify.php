@@ -9,7 +9,11 @@ header("Access-Control-Allow-Origin: http://54.87.32.12:80");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
-session_start();
+// Start the session and prevent session fixation.
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+session_regenerate_id(true);
 
 //Accept preflight OPTIONS request
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
@@ -35,12 +39,10 @@ try {
     error_log("Received verification data: " . print_r($data, true));
     
     $code = $data['code'];
-
+    $codeToCompare = $_SESSION["verification_code"];
     
     $conn = connect();
     
-
-    $codeToCompare = $_SESSION["verification_code"]; 
     if(time() > $_SESSION["verification_expiration_time"]) {
         http_response_code(400);
         echo json_encode([
@@ -53,11 +55,6 @@ try {
 
     //Compare codes
     if((string)$code != (string)$codeToCompare ) {
-        // Log the invalid verification attempt in the session log
-        $_SESSION["session_log"][] = json_encode([
-            "timestamp" => time(),
-            "action" => "invalid_verification_attempt"
-        ]);
         http_response_code(400);
         echo json_encode([
             "success" => false,
@@ -75,12 +72,11 @@ try {
                 WHERE user_id = :userId";
         $stmt = $conn->prepare($sql);
         $stmt->execute(['userId' => $userId]);
-        // Log the successful verification action in the session log
-        $_SESSION["session_log"][] = json_encode([
-            "timestamp" => time(),
-            "action" => "account_verified"
-        ]);
 
+        // Clear session variables
+        unset($_SESSION["verification_code"]);
+        unset($_SESSION["verification_expiration_time"]);
+        unset($_SESSION["user_id"]);
         http_response_code(200);
         echo json_encode([
             "success"=> true,
