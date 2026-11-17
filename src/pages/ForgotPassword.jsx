@@ -3,7 +3,7 @@ import { ForgotPasswordForm } from "../components/ForgotPasswordForm.jsx";
 import { Title } from "../components/Title.jsx";
 import { Pressable } from "../components/Pressable.jsx";
 import { useNavigate } from "react-router";
-export default function ForgotPassword() {
+function ForgotPassword() {
   const navigate = useNavigate();
   return (
     <div
@@ -21,3 +21,5 @@ export default function ForgotPassword() {
           </div>
   );
 }
+
+export default ForgotPassword;

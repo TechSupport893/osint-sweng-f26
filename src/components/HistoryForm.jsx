@@ -1,86 +1,82 @@
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 export function HistoryForm({ reports = [] }) {
-  const [searchDomain, setSearchDomain] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
   // Sort reports by generation date (newest first).
   const sortedReports = [...reports].sort(
-    (a, b) => new Date(b.generatedAt) - new Date(a.generatedAt)
-  );
-
-  // Filter reports dynamically based on the domain name.
-  const filteredReports = sortedReports.filter((report) =>
-    report.domain.toLowerCase().includes(searchDomain.toLowerCase())
+    (a, b) =>
+      new Date(b.generatedAt) - new Date(a.generatedAt)
   );
 
   // Display a maximum of 20 reports per page.
   const reportsPerPage = 20;
-  const totalPages = Math.ceil(filteredReports.length / reportsPerPage);
+  const totalPages = Math.ceil(
+    sortedReports.length / reportsPerPage
+  );
 
   const startIndex = (currentPage - 1) * reportsPerPage;
-  const displayedReports = filteredReports.slice(
+
+  const displayedReports = sortedReports.slice(
     startIndex,
     startIndex + reportsPerPage
   );
+
+  // Format report generation date.
+  function formatDate(date) {
+    return new Date(date)
+      .toLocaleDateString("en-GB")
+      .replaceAll("/", ".");
+  }
 
   return (
     <div
       data-testid="history-form"
       id="history"
-      className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-full max-w-3xl mx-auto items-start"
+      className="flex flex-col gap-4 w-full"
     >
-      {/* Search input for filtering reports by domain */}
-      <label
-        data-testid="history-search-label"
-        htmlFor="history-search"
-        className="text-secondary font-bold"
-      >
-        Search Domain
-      </label>
-
-      <input
-        data-testid="history-search"
-        id="history-search"
-        type="text"
-        placeholder="Enter a domain name..."
-        value={searchDomain}
-        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
-        onChange={(event) => {
-          setSearchDomain(event.target.value);
-          setCurrentPage(1);
-        }}
-      />
-
-      {/* List of previously generated reports */}
+      {/* Report history container */}
       <div
         data-testid="history-report-list"
-        className="flex flex-col gap-3 w-full"
+        className="border-2 border-[#0099cb] rounded-md w-full h-[360px] overflow-hidden"
       >
-        {displayedReports.length > 0 ? (
-          displayedReports.map((report) => (
-            <div
-              key={report.id}
-              className="border border-background-2 rounded-lg p-3 w-full"
-            >
-              <Link
-                to={report.path}
-                className="text-[#0099cb] hover:underline font-bold"
-              >
-                {report.domain}
-              </Link>
+        {/* Column headings */}
+        <div className="grid grid-cols-3 border-b border-[#0099cb] py-3 text-secondary font-bold text-lg text-center">
+          <span>Domain</span>
+          <span>Date</span>
+          <span>Requested By</span>
+        </div>
 
-              <p className="text-sm text-gray-500">
-                Generated: {new Date(report.generatedAt).toLocaleString()}
-              </p>
-            </div>
-          ))
-        ) : (
-          <p className="text-gray-500">
-            No reports found.
-          </p>
-        )}
+        {/* Previous reports */}
+        <div className="overflow-y-auto h-[calc(100%-52px)]">
+          {displayedReports.length > 0 ? (
+            displayedReports.map((report) => (
+              <Link
+                key={report.id}
+                to={report.path}
+                className="grid grid-cols-3 items-center text-center py-3 border-b border-background-2 hover:bg-background-2 transition-colors"
+              >
+                <span className="text-secondary font-bold">
+                  {report.domain}
+                </span>
+
+                <span className="text-secondary font-bold">
+                  {formatDate(report.generatedAt)}
+                </span>
+
+                <span className="text-secondary font-bold">
+                  {report.requestedBy}
+                </span>
+              </Link>
+            ))
+          ) : (
+            <p className="text-center text-secondary p-4">
+              No previous reports found.
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Pagination controls */}

@@ -9,57 +9,68 @@ export function ForgotPasswordForm() {
   const emailValid = email.includes("@") && email.includes(".");
 
   return (
-    // Form for requesting a password reset
     <div
       data-testid="forgot-password-form"
-      id="search"
-      className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start"
+      className="flex flex-col items-center w-full pt-16"
     >
-      <label
-        data-testid="email-label"
-        className="text-secondary font-bold"
-        htmlFor="email"
+      {/* Forgot Password title */}
+      <h1 className="text-2xl font-semibold text-gray-500 mb-2">
+        Reset Password
+      </h1>
+
+      {/* Form container */}
+      <div
+        id="search"
+        className="flex flex-col gap-3 border-2 border-[#55c5dd] rounded-lg w-full max-w-[334px] min-h-[179px] p-8"
       >
-        Email
-      </label>
+        {/* Email label */}
+        <label
+          data-testid="email-label"
+          className="text-gray-500 font-semibold"
+          htmlFor="email"
+        >
+          Enter Email
+        </label>
 
-      <input
-        data-testid="email"
-        id="email"
-        type="text"
-        placeholder="email@example.com"
-        value={email}
-        className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
-        onChange={(event) => {
-          setEmail(event.target.value);
-          setShowAlert(false);
-        }}
-      />
-
-      {/* Disable button until email format is valid */}
-      <button
-        type="button"
-        disabled={!emailValid}
-        onClick={() => {
-          setShowAlert(true);
-        }}
-        className={`border rounded-2xl px-4 py-2 ${
-          emailValid
-            ? "bg-[#0099cb] text-white cursor-pointer"
-            : "bg-gray-400 disabled:cursor-not-allowed"
-        }`}
-      >
-        Submit
-      </button>
-
-      {/* Alert after password reset request */}
-      {showAlert && (
-        <Alert
-          type="success"
-          name="Forgot Password"
-          description="Check your email for further instructions!"
+        {/* Email input */}
+        <input
+          data-testid="email"
+          id="email"
+          type="text"
+          placeholder="Enter your email"
+          value={email}
+          className="border border-[#55c5dd] rounded-md px-2 h-[42px] w-full text-center text-gray-500 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0099cb]"
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setShowAlert(false);
+          }}
         />
-      )}
+
+        {/* Submit button */}
+        <button
+          type="button"
+          disabled={!emailValid}
+          onClick={() => {
+            setShowAlert(true);
+          }}
+          className={`border rounded-lg px-8 py-2 mx-auto font-semibold text-white ${
+            emailValid
+              ? "bg-[#0099cb] hover:bg-[#0085b3] cursor-pointer"
+              : "bg-gray-400 cursor-not-allowed"
+          }`}
+        >
+          Enter
+        </button>
+
+        {/* Success alert */}
+        {showAlert && (
+          <Alert
+            type="success"
+            name="Forgot Password"
+            description="If an account exists with this email address, further instructions have been sent."
+          />
+        )}
+      </div>
     </div>
   );
 }
