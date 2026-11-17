@@ -34,7 +34,7 @@ try
 {
     $conn = connect();
 
-    $sql = "INSERT INTO session_logs (session_id, timestamp, duration, actions, user_id) 
+    $sql = "INSERT INTO `session` (session_id, timestamp, duration, actions, user_id) 
             VALUES (:session_id, :timestamp, :duration, :actions, :user_id)";
     $stmt = $conn->prepare($sql);
     $stmt->execute([
