@@ -35,15 +35,21 @@
 
         $dns = $data["dns_results"] ?? [];
 
+        $currentUser = $_SESSION["user_id"];
+        NOW();
+
         $conn = connect();
         $conn->beginTransaction();
 
         // 1. Create report
         $stmt = $conn->prepare(
-            "INSERT INTO report (date_time_created)
-            VALUES (NOW())"
+            "INSERT INTO report (user_id)
+            VALUES (:user_id)"
         );
-        $stmt->execute();
+        
+        $stmt->execute([
+            ":user_id" => $currentUser
+        ]);
 
         $reportId = $conn->lastInsertId();
 
