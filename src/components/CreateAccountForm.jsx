@@ -60,10 +60,6 @@ export function CreateAccountForm() {
     return result.success;
   }
 
-  console.log("HOST:", host);
-  console.log("BRANCH:", branch);
-  console.log("BASE URL:", BASE_URL);
-
   return (
     //form for account creation
     <div
@@ -193,6 +189,4 @@ export function CreateAccountForm() {
       )}
     </div>
   );
-
-  
 }
