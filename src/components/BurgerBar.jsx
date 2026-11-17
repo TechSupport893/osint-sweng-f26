@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useNavigate } from "react-router";
+import { Pressable } from "./Pressable.jsx";
 
 /**
  * Menu button that opens a dropdown of links
@@ -12,8 +13,8 @@ export default function BurgerBar() {
 
 
   //Log the user out and close the menu
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout("User logout");
     setOpen(false);
     navigate("/login");
   };
@@ -21,46 +22,46 @@ export default function BurgerBar() {
   return (
     <div className="relative ">
       {/*Button that opens the burger bar menu */}
-      <button
+      <Pressable
         onClick={() => setOpen(!open)}
         aria-label="Menu"
         aria-expanded={open}
-        className="text-2xl p-2 rounded hover:bg-gray-200 cursor-pointer"
+        styles="text-2xl p-2 rounded hover:bg-gray-200 cursor-pointer"
       >
         ☰
-      </button>
+      </Pressable>
 
       {/*Dropdown that only renders while open is true */}
       {open && (
         <div className="absolute right-0 mt-2 w-48 bg-background-1 text-gray-900 shadow-lg rounded p-3 border border-gray-200 flex flex-col gap-2 text-left">
           {isLoggedIn ? (
             <>
-              <button
+              <Pressable
                 onClick={() => {
                   setOpen(false);
                   navigate("/account-settings");
                 }}
-                className="text-left hover:underline"
+                styles="text-left hover:underline"
               >
                 Account settings
-              </button>
-              <button
+              </Pressable>
+              <Pressable
                 onClick={handleLogout}
-                className="text-left hover:underline"
+                styles="text-left hover:underline"
               >
                 Logout
-              </button>
+              </Pressable>
             </>
           ) : (
-            <button
+            <Pressable
               onClick={() => {
                 setOpen(false);
                 navigate("/login");
               }}
-              className="text-left hover:underline"
+              styles="text-left hover:underline"
             >
               Login
-            </button>
+            </Pressable>
           )}
         </div>
       )}

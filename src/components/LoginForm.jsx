@@ -3,6 +3,7 @@ import Alert from "./Alert.jsx";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Link } from "react-router";
+import { Pressable } from "./Pressable.jsx";
 
 export function LoginForm() {
   const [credentials, setCredentials] = useState({
@@ -128,27 +129,27 @@ export function LoginForm() {
           </Link>
         </div>
         <div className="flex flex-col gap-4">
-          <button //button to submit login form
+          <Pressable //button to submit login form
             disabled={credentials.email === "" || credentials.password === ""}
             onClick={handleSubmit}
-            className={`ml-16 bg-background-2 rounded-lg w-30 h-10 text-background-1 text-lg font-semibold ${credentials.email === "" || credentials.password === "" ? "cursor-not-allowed" : "cursor-pointer"}`}
+            styles={`ml-16 bg-background-2 rounded-lg w-30 h-10 text-background-1 text-lg font-semibold ${credentials.email === "" || credentials.password === "" ? "cursor-not-allowed" : "cursor-pointer"}`}
           >
             Enter
-          </button>
+          </Pressable>
 
           <div className="flex flex-row gap-4 ml-10">
             <label htmlFor="remember-me" className="text-secondary font-bold">
               Remember me?
             </label>
-            <button //button to toggle remember me option
+            <Pressable //button to toggle remember me option
               id="remember-me"
               onClick={() => setRememberMe(!rememberMe)}
-              className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+              styles={`w-6 h-6 rounded-full border-2 cursor-pointer ${
                 rememberMe
                   ? "bg-background-2 border-gray-700"
                   : "bg-transparent hover:bg-gray-200 border-gray-400"
               }`}
-            ></button>
+            ></Pressable>
           </div>
         </div>
       </div>

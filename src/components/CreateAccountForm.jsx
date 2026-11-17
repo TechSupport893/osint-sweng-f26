@@ -151,8 +151,7 @@ export function CreateAccountForm() {
       </div>
 
       {/*Disable button until all password requirements are met*/}
-      <button
-        type="button"
+      <Pressable
         disabled={!passwordValid}
         onClick={async () => {
           setShowAlert(false);
@@ -171,14 +170,14 @@ export function CreateAccountForm() {
           } finally {
           }
         }}
-        className={`border rounded-2xl px-4 py-2 ${
+        styles={`border rounded-2xl px-4 py-2 ${
           passwordValid
             ? "bg-[#0099cb] text-white cursor-pointer"
             : "bg-gray-400 disabled:cursor-not-allowed"
         }`}
       >
         Create Account
-      </button>
+      </Pressable>
       {/* Alert if account creation fails */}
       {showAlert && (
         <Alert

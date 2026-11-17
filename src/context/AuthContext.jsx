@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
   const login = (userData) => setUser(userData);
 
   //Clearing the user logs them out
-  const logout = async () => {
+  const logout = async (reason) => {
     setUser(null);
 
     try {
@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            reason: "logout"
+            reason,
           }),
         },
       );
