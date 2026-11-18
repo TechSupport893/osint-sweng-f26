@@ -37,22 +37,7 @@ export default function Results() {
             signal: controller.signal,
           },
         );
-        const responseText = await response.text();
-        let data;
-
-        try {
-          data = JSON.parse(responseText);
-        } catch (parseError) {
-          console.error("get_report.php returned a non-JSON response.", {
-            status: response.status,
-            contentType: response.headers.get("content-type"),
-            responseBody: responseText.slice(0, 1000),
-          });
-          throw new Error(
-            `The report endpoint returned invalid JSON (HTTP ${response.status}). Check the console for the PHP response.`,
-            { cause: parseError },
-          );
-        }
+        const data = await response.json();
 
         if (!response.ok || !data.success || !data.report) {
           throw new Error(data.message || "Failed to load report.");

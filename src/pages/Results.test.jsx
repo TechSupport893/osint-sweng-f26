@@ -51,7 +51,7 @@ describe("Results Integration Tests", () => {
     };
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      text: async () => JSON.stringify({ success: true, report }),
+      json: async () => ({ success: true, report }),
     });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -101,31 +101,4 @@ describe("Results Integration Tests", () => {
     vi.unstubAllGlobals();
   });
 
-  it("reports the status when get_report.php returns HTML", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 500,
-        headers: { get: () => "text/html" },
-        text: async () => "<br /><b>PHP fatal error</b>",
-      }),
-    );
-
-    render(
-      <MemoryRouter
-        initialEntries={[{ pathname: "/results", state: { reportId: 7 } }]}
-      >
-        <Results />
-      </MemoryRouter>,
-    );
-
-    expect(
-      await screen.findByText(
-        "The report endpoint returned invalid JSON (HTTP 500). Check the console for the PHP response.",
-      ),
-    ).toBeInTheDocument();
-    vi.unstubAllGlobals();
-  });
 });
