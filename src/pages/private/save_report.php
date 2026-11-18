@@ -4,6 +4,10 @@
 
     header("Content-Type: application/json");
 
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
     // Helper function to insert standard DNS records
     function insertDnsRecords($conn, $records, $sql, $reportId, $values) {
         if (empty($records)) {
@@ -26,6 +30,16 @@
     }
 
     try {
+        $userId = $_SESSION["user_id"] ?? null;
+        if (!is_numeric($userId) || (int) $userId <= 0) {
+            http_response_code(401);
+            echo json_encode([
+                "success" => false,
+                "message" => "You must be logged in to save a report."
+            ]);
+            exit;
+        }
+
         // Receive React request
         $data = json_decode(file_get_contents("php://input"), true);
 
@@ -40,10 +54,12 @@
 
         // 1. Create report
         $stmt = $conn->prepare(
-            "INSERT INTO report (date_time_created)
-            VALUES (NOW())"
+            "INSERT INTO report (date_time_created, user_id)
+            VALUES (NOW(), :user_id)"
         );
-        $stmt->execute();
+        $stmt->execute([
+            ":user_id" => (int) $userId
+        ]);
 
         $reportId = $conn->lastInsertId();
 
