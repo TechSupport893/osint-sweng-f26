@@ -5,7 +5,7 @@ session_start();
 
 //Check for active session
 if(!isset($_SESSION['session_log']) || !isset($_SESSION['last_active'])) {
-    http_response_code(403);
+    http_response_code(200);
     echo json_encode([
         'message' => 'No active session'
         ]);
