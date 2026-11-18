@@ -18,51 +18,29 @@ function MainSearch() {
     setError("");
 
     try {
-      try {
-        const sessionResponse = await fetch(
-          `${BASE_URL}/src/pages/private/search.php`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "same-origin",
-            body: JSON.stringify({ domain }),
+      const sessionResponse = await fetch(
+        `${BASE_URL}/src/pages/private/search.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
-        const responseText = await sessionResponse.text();
-
-        if (!sessionResponse.ok) {
-          throw new Error(
-            `Search logging failed with HTTP ${sessionResponse.status}.`,
-          );
-        }
-
-        try {
-          console.log("Search result:", JSON.parse(responseText));
-        } catch (parseError) {
-          console.warn("Search logging returned invalid JSON.", parseError);
-        }
-      } catch (loggingError) {
-        console.warn("Unable to log search activity.", loggingError);
+          credentials: "same-origin",
+          body: JSON.stringify({ domain }),
+        },
+      );
+      if (!sessionResponse.ok) {
+        throw new Error("Unable to start the search.");
       }
 
-      const runLookup = async (name, lookup) => {
-        try {
-          return await lookup(domain);
-        } catch (lookupError) {
-          throw new Error(
-            `${name} lookup failed: ${lookupError.message || String(lookupError)}`,
-            { cause: lookupError },
-          );
-        }
-      };
+      const searchResult = await sessionResponse.json();
+      console.log("Search result:", searchResult);
 
       const totalResults = await Promise.all([
-        runLookup("DNS", fetchAllDnsRecords),
-        runLookup("RDAP", fetchRdapData),
-        runLookup("Subdomain", fetchSubdomains),
-        runLookup("Certificate", fetchCertificates),
+        fetchAllDnsRecords(domain),
+        fetchRdapData(domain),
+        fetchSubdomains(domain),
+        fetchCertificates(domain),
       ]);
 
       const reportData = {

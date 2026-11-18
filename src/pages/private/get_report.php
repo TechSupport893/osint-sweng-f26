@@ -1,9 +1,15 @@
 
 <?php
 
-require_once __DIR__ . "/connect.php";
-
 header("Content-Type: application/json; charset=UTF-8");
+
+set_error_handler(static function ($severity, $message, $file, $line) {
+    if (!(error_reporting() & $severity)) {
+        return false;
+    }
+
+    throw new ErrorException($message, 0, $severity, $file, $line);
+});
 
 // Retrieve multiple records
 function getRecords($conn, $sql, $params = []) {
@@ -53,6 +59,7 @@ function formatRecords($records) {
 }
 
 try {
+    require_once __DIR__ . "/connect.php";
 
     // 1. Validate report ID
 
