@@ -22,14 +22,14 @@ export default function BurgerBar() {
   return (
     <div className="relative ">
       {/*Button that opens the burger bar menu */}
-      <Pressable
+      <button
         onClick={() => setOpen(!open)}
         aria-label="Menu"
         aria-expanded={open}
-        styles="text-2xl p-2 rounded hover:bg-gray-200 cursor-pointer"
+        className="text-2xl p-2 rounded hover:bg-gray-200 cursor-pointer"
       >
         ☰
-      </Pressable>
+      </button>
 
       {/*Dropdown that only renders while open is true */}
       {open && (
