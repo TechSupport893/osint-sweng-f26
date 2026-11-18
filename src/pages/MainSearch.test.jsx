@@ -26,6 +26,7 @@ const renderMainSearch = () =>
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
 describe("MainSearch Integration Tests", () => {
@@ -55,12 +56,13 @@ describe("MainSearch Integration Tests", () => {
     ).toBeInTheDocument();
   });
 
-  it("navigates to the report after it is saved", async () => {
+  it("continues to the report if session logging returns PHP markup", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ message: "Search logged." }),
+        text: async () => "<br /><b>PHP Warning</b>",
       })
       .mockResolvedValueOnce({
         ok: true,
@@ -91,7 +93,7 @@ describe("MainSearch Integration Tests", () => {
       .fn()
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ message: "Search logged." }),
+        text: async () => JSON.stringify({ message: "Search logged." }),
       })
       .mockResolvedValueOnce({
         ok: false,

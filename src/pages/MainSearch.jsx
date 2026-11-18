@@ -18,23 +18,34 @@ function MainSearch() {
     setError("");
 
     try {
-      const sessionResponse = await fetch(
-        `${BASE_URL}/src/pages/private/search.php`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+      try {
+        const sessionResponse = await fetch(
+          `${BASE_URL}/src/pages/private/search.php`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({ domain }),
           },
-          credentials: "same-origin",
-          body: JSON.stringify({ domain }),
-        },
-      );
-      if (!sessionResponse.ok) {
-        throw new Error("Unable to start the search.");
-      }
+        );
+        const responseText = await sessionResponse.text();
 
-      const searchResult = await sessionResponse.json();
-      console.log("Search result:", searchResult);
+        if (!sessionResponse.ok) {
+          throw new Error(
+            `Search logging failed with HTTP ${sessionResponse.status}.`,
+          );
+        }
+
+        try {
+          console.log("Search result:", JSON.parse(responseText));
+        } catch (parseError) {
+          console.warn("Search logging returned invalid JSON.", parseError);
+        }
+      } catch (loggingError) {
+        console.warn("Unable to log search activity.", loggingError);
+      }
 
       const totalResults = await Promise.all([
         fetchAllDnsRecords(domain),
