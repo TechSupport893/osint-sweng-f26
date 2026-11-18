@@ -47,11 +47,22 @@ function MainSearch() {
         console.warn("Unable to log search activity.", loggingError);
       }
 
+      const runLookup = async (name, lookup) => {
+        try {
+          return await lookup(domain);
+        } catch (lookupError) {
+          throw new Error(
+            `${name} lookup failed: ${lookupError.message || String(lookupError)}`,
+            { cause: lookupError },
+          );
+        }
+      };
+
       const totalResults = await Promise.all([
-        fetchAllDnsRecords(domain),
-        fetchRdapData(domain),
-        fetchSubdomains(domain),
-        fetchCertificates(domain),
+        runLookup("DNS", fetchAllDnsRecords),
+        runLookup("RDAP", fetchRdapData),
+        runLookup("Subdomain", fetchSubdomains),
+        runLookup("Certificate", fetchCertificates),
       ]);
 
       const reportData = {

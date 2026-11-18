@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
+import { fetchRdapData } from "../services/rdapService.js";
 import MainSearch from "./MainSearch";
 
 vi.mock("../services/dnsService.js", () => ({
@@ -113,6 +114,27 @@ describe("MainSearch Integration Tests", () => {
 
     expect(
       await screen.findByText("You must be logged in to save a report."),
+    ).toBeInTheDocument();
+  });
+
+  it("identifies which data lookup returned invalid JSON", async () => {
+    vi.mocked(fetchRdapData).mockRejectedValueOnce(
+      new Error(`Unexpected token '<', "<br /><b>"... is not valid JSON`),
+    );
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => JSON.stringify({ message: "Search logged." }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderMainSearch();
+    fireEvent.change(screen.getByTestId("domain-input"), {
+      target: { value: "example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(
+      await screen.findByText(/RDAP lookup failed: Unexpected token/),
     ).toBeInTheDocument();
   });
 
