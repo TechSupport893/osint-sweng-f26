@@ -34,6 +34,10 @@ const fetchDnsRecords = async (domain, type) => {
       }
     );
 
+    if (response.data.Status === 3) {
+      return [];
+    }
+
     if (response.data.Status !== 0) {
       throw new Error(
         `DNS lookup failed with code: ${response.data.Status}`

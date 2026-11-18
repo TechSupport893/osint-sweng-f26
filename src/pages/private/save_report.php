@@ -203,23 +203,21 @@
 
         foreach ($statuses as $status) {
 
-            // Find the domain_status_id
-            $stmt = $conn->prepare(
-                "SELECT domain_status_id
-                FROM domain_status
-                WHERE status_code = :status"
-            );
+            $status = trim((string) $status);
+            if ($status === "") {
+                continue;
+            }
 
+            $stmt = $conn->prepare(
+                "INSERT INTO domain_status (status_code)
+                VALUES (:status)
+                ON DUPLICATE KEY UPDATE
+                    domain_status_id = LAST_INSERT_ID(domain_status_id)"
+            );
             $stmt->execute([
                 ":status" => $status
             ]);
-
-            $statusId = $stmt->fetchColumn();
-
-            // Skip statuses that don't exist in the database
-            if ($statusId === false) {
-                continue;
-            }
+            $statusId = $conn->lastInsertId();
 
             // Connect the status to the domain information
             $stmt = $conn->prepare(

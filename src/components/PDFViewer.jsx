@@ -143,7 +143,7 @@ const TableHeader = ({ header }) => (
   </View>
 );
 
-export function ReportDocument({ report }) {
+export function ReportDocument({ report, dnsLookupWarnings = {} }) {
   const domainInformation = report.domain_information ?? {};
   const dnsRecords = report.dns_records ?? {};
   const sslCertificates = recordsFrom(report.ssl_certificates);
@@ -152,6 +152,9 @@ export function ReportDocument({ report }) {
   const dkimRecords = recordsFrom(dnsRecords.DKIM);
   const spfRecords = recordsFrom(dnsRecords.SPF);
   const dmarcRecords = recordsFrom(dnsRecords.DMARC);
+  const dnsWarningText = Object.entries(dnsLookupWarnings)
+    .map(([type, message]) => `${type}: ${message}`)
+    .join("; ");
   const sections = [
     {
       title: "Domain Information",
@@ -274,6 +277,11 @@ export function ReportDocument({ report }) {
             {"\n\n"}
             Date generated: {formatValue(report.date_time_created)}
           </Text>
+          {dnsWarningText && (
+            <Text style={styles.text}>
+              DNS lookup warnings: {dnsWarningText}
+            </Text>
+          )}
 
           {sections.map(({ title, rows }) => (
             <View key={title}>
@@ -293,12 +301,15 @@ export function ReportDocument({ report }) {
   );
 }
 
-export default function PDFGenerator({ report }) {
+export default function PDFGenerator({ report, dnsLookupWarnings }) {
   return (
     <div className="w-full flex justify-center py-8">
       <div className="w-full max-w-[800px] h-[1170px]">
         <ReactPDFViewer width="100%" height="100%" style={{ border: "none" }}>
-          <ReportDocument report={report} />
+          <ReportDocument
+            report={report}
+            dnsLookupWarnings={dnsLookupWarnings}
+          />
         </ReactPDFViewer>
       </div>
     </div>

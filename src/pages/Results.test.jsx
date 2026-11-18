@@ -57,7 +57,15 @@ describe("Results Integration Tests", () => {
 
     render(
       <MemoryRouter
-        initialEntries={[{ pathname: "/results", state: { reportId: 7 } }]}
+        initialEntries={[
+          {
+            pathname: "/results",
+            state: {
+              reportId: 7,
+              dnsLookupWarnings: { DMARC: "DNS lookup failed with code: 2" },
+            },
+          },
+        ]}
       >
         <Results />
       </MemoryRouter>,
@@ -66,6 +74,9 @@ describe("Results Integration Tests", () => {
     expect(await screen.findByTestId("pdf-viewer")).toBeInTheDocument();
     expect(screen.getByText("example.com")).toBeInTheDocument();
     expect(screen.getByText("Record 1: 93.184.216.34")).toBeInTheDocument();
+    expect(
+      screen.getByText("DNS lookup warnings: DMARC: DNS lookup failed with code: 2"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Domain Information ID")).toBeInTheDocument();
 
     const pdfText = screen.getByTestId("pdf-viewer").textContent;

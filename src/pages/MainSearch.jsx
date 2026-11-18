@@ -50,6 +50,11 @@ function MainSearch() {
         subdomain_results: totalResults[2],
         certificate_results: totalResults[3],
       };
+      const dnsLookupWarnings = Object.fromEntries(
+        Object.entries(reportData.dns_results)
+          .filter(([, result]) => result.error)
+          .map(([type, result]) => [type, result.error]),
+      );
 
       // Send report data to PHP
       const response = await fetch(
@@ -82,7 +87,9 @@ function MainSearch() {
       }
 
       console.log("Report saved successfully:", result);
-      navigate("/results", { state: { reportId: result.report_id } });
+      navigate("/results", {
+        state: { reportId: result.report_id, dnsLookupWarnings },
+      });
     } catch (searchError) {
       console.error("Search or report saving failed:", searchError);
       setError(

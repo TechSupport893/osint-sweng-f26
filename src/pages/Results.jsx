@@ -11,6 +11,10 @@ export default function Results() {
   const reportId =
     location.state?.reportId ??
     new URLSearchParams(location.search).get("report_id");
+  const dnsLookupWarnings = location.state?.dnsLookupWarnings ?? {};
+  const dnsLookupWarningText = Object.entries(dnsLookupWarnings)
+    .map(([type, message]) => `${type}: ${message}`)
+    .join("; ");
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(Boolean(reportId));
   const [exporting, setExporting] = useState(false);
@@ -70,7 +74,9 @@ export default function Results() {
     setError("");
 
     try {
-      const blob = await pdf(<ReportDocument report={report} />).toBlob();
+      const blob = await pdf(
+        <ReportDocument report={report} dnsLookupWarnings={dnsLookupWarnings} />,
+      ).toBlob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -98,12 +104,21 @@ export default function Results() {
       )}
 
       {error && <Alert type="error" name="Error" description={error} />}
+      {report && dnsLookupWarningText && (
+        <Alert
+          type="warning"
+          name="Some DNS lookups were incomplete"
+          description={dnsLookupWarningText}
+        />
+      )}
 
       {loading && <p>Loading report...</p>}
       {!loading && !report && !error && (
         <p>No report selected. Run a search first.</p>
       )}
-      {report && <PDFViewer report={report} />}
+      {report && (
+        <PDFViewer report={report} dnsLookupWarnings={dnsLookupWarnings} />
+      )}
     </div>
   );
 }

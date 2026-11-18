@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { fetchAllDnsRecords } from "../services/dnsService.js";
 import MainSearch from "./MainSearch";
 
 vi.mock("../services/dnsService.js", () => ({
@@ -22,6 +23,11 @@ const renderMainSearch = () =>
       <MainSearch />
     </MemoryRouter>,
   );
+
+function ResultsRoute() {
+  const { state } = useLocation();
+  return <p>{JSON.stringify(state?.dnsLookupWarnings)}</p>;
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -74,7 +80,7 @@ describe("MainSearch Integration Tests", () => {
       <MemoryRouter initialEntries={["/"]}>
         <Routes>
           <Route path="/" element={<MainSearch />} />
-          <Route path="/results" element={<p>Report results loaded</p>} />
+          <Route path="/results" element={<ResultsRoute />} />
         </Routes>
       </MemoryRouter>,
     );
@@ -84,7 +90,45 @@ describe("MainSearch Integration Tests", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
-    expect(await screen.findByText("Report results loaded")).toBeInTheDocument();
+    expect(await screen.findByText("{}")).toBeInTheDocument();
+  });
+
+  it("passes DNS lookup errors through to the report", async () => {
+    vi.mocked(fetchAllDnsRecords).mockResolvedValueOnce({
+      DMARC: { records: [], error: "DNS lookup failed with code: 2" },
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ message: "Search logged." }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        text: async () =>
+          JSON.stringify({ success: true, report_id: 43 }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<MainSearch />} />
+          <Route path="/results" element={<ResultsRoute />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByTestId("domain-input"), {
+      target: { value: "example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(
+      await screen.findByText(
+        '{"DMARC":"DNS lookup failed with code: 2"}',
+      ),
+    ).toBeInTheDocument();
   });
 
   it("shows a visible error when saving the report fails", async () => {
