@@ -4,6 +4,7 @@ import { fetchRdapData } from "../services/rdapService.js";
 import { fetchSubdomains } from "../services/subdomainService.js";
 import { fetchCertificates } from "../services/certificateService.js";
 import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
+import { useState } from "react";
 
 function MainSearch() {
   //state for storing DNS, RDAP, subdomain, and certificate results
