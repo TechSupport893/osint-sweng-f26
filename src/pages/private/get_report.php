@@ -280,6 +280,9 @@ try {
 
             "domain_information" => [
 
+                "domain_information_id" =>
+                    $domainInformation["domain_information_id"] ?? "N/A",
+
                 "website_name" =>
                     $domainInformation["website_name"] ?? "N/A",
 
