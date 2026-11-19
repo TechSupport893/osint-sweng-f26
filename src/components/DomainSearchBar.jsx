@@ -41,7 +41,7 @@ export function DomainSearchBar({ handleSearch }) {
         onKeyDown={handleKeyDown}
       ></input>
       <Pressable
-        styles="searchBtn"
+        styles={`border bg-background-2 rounded-2xl px-4  text-lg text-bold ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
         onClick={(e) => handleSubmit(e)}
         disabled={
           loading || input === "" || input.includes(" ") || !input.includes(".")
