@@ -45,23 +45,23 @@ export default function BurgerBar() {
               >
                 Account settings
               </Pressable>
-              <Pressable
+              <button
                 onClick={handleLogout}
-                styles="text-left hover:underline"
+                className="text-left hover:underline"
               >
                 Logout
-              </Pressable>
+              </button>
             </>
           ) : (
-            <Pressable
+            <button
               onClick={() => {
                 setOpen(false);
                 navigate("/login");
               }}
-              styles="text-left hover:underline"
+              className="text-left hover:underline"
             >
               Login
-            </Pressable>
+            </button>
           )}
         </div>
       )}
