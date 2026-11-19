@@ -22,20 +22,6 @@ function MainSearch() {
   const handleSearch = async (domain) => {
     //handle the search form submission
     console.clear();
-    
-
-    try {
-
-      const sessionResponse = await fetch(`${BASE_URL}/src/pages/private/search.php`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ domain }),
-    });
-    
-    const searchResult = await sessionResponse.json();
-
     console.log("Search result:", searchResult);
       const totalResults = await Promise.all([
         //synchronously fetch all results for DNS, RDAP, subdomains, and certificates

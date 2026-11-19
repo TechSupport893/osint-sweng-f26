@@ -5,6 +5,7 @@
 
     require_once __DIR__ . "/connect.php";
     require_once __DIR__ ."/find_latency.php";
+    require_once __DIR__ . "/search.php";
 
     header("Content-Type: application/json");
 
@@ -37,6 +38,8 @@
         if (!$data || empty($data["domain"])) {
             throw new Exception("Invalid report data.");
         }
+
+        log_search_action($data["domain"]);
 
         $dns = $data["dns_results"] ?? [];
 
