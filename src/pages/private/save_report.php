@@ -1,4 +1,8 @@
 <?php
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
     require_once __DIR__ . "/connect.php";
     require_once __DIR__ ."/find_latency.php";
 
@@ -27,7 +31,8 @@
 
     try {
         // Receive React request
-        $data = json_decode(file_get_contents("php://input"), true);
+        $data = json_decode(
+            file_get_contents("php://input"), true);
 
         if (!$data || empty($data["domain"])) {
             throw new Exception("Invalid report data.");
@@ -35,15 +40,19 @@
 
         $dns = $data["dns_results"] ?? [];
 
+        $currentUser = $_SESSION["user_id"];
         $conn = connect();
         $conn->beginTransaction();
 
         // 1. Create report
         $stmt = $conn->prepare(
-            "INSERT INTO report (date_time_created)
-            VALUES (NOW())"
+            "INSERT INTO report (user_id)
+            VALUES (:user_id)"
         );
-        $stmt->execute();
+        
+        $stmt->execute([
+            ":user_id" => $currentUser
+        ]);
 
         $reportId = $conn->lastInsertId();
 
