@@ -10,5 +10,9 @@ header("Access-Control-Allow-Methods: POST, OPTIONS");
 $user = $_SESSION['user_id'] ?? null;
 
 http_response_code(200);
-echo json_encode(['user' => $user]);
+echo json_encode([
+    'authentication' => isset($user),
+    'user' => $user
+    ]);
+
 ?>
