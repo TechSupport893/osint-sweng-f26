@@ -5,6 +5,7 @@ import { fetchSubdomains } from "../services/subdomainService.js";
 import { fetchCertificates } from "../services/certificateService.js";
 import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
 import { useState } from "react";
+import Alert from "../components/Alert.jsx";
 
 function MainSearch() {
   //state for storing DNS, RDAP, subdomain, and certificate results
@@ -12,6 +13,8 @@ function MainSearch() {
   const [rdapResults, setRdapResults] = useState(null);
   const [subdomainResults, setSubdomainResults] = useState([]);
   const [certificateResults, setCertificateResults] = useState([]);
+  const [isValid, setIsValid] = useState(null);
+  const [message, setMessage] = useState(null);
 
   // creating a base url with the current branch
   const host = window.location.host;
@@ -22,6 +25,24 @@ function MainSearch() {
   const handleSearch = async (domain) => {
     //handle the search form submission
     console.clear();
+    const status = await fetch(
+      `${BASE_URL}/src/pages/private/validate_domain.php`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({ domain }),
+      },
+    ).json();
+    if (!status.ok || !status.success) {
+      setIsValid(false);
+    } else {
+      setIsValid(true);
+      setMessage(status.message);
+    }
+
     const totalResults = await Promise.all([
       //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
       fetchAllDnsRecords(domain),
@@ -95,6 +116,7 @@ function MainSearch() {
           </p>
           <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
         </div>
+        {isValid && <Alert type="error" name="Error" description={message} />}
       </div>
     </>
   );
