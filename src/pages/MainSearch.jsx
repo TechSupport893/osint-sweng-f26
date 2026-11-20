@@ -25,26 +25,6 @@ function MainSearch() {
   const handleSearch = async (domain) => {
     //handle the search form submission
     console.clear();
-    const status = await fetch(
-      `${BASE_URL}/src/pages/private/validate_domain.php`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({ domain }),
-      },
-    );
-    const statusJson = await status.json();
-    if (!status.ok || !statusJson.success) {
-      setIsValid(false);
-      setMessage(statusJson.message);
-    } else {
-      setIsValid(true);
-      setMessage(statusJson.message);
-      await search();
-    }
 
     const search = async () => {
       const totalResults = await Promise.all([
@@ -106,6 +86,27 @@ function MainSearch() {
 
       console.log("Report saved successfully:", result);
     };
+
+    const status = await fetch(
+      `${BASE_URL}/src/pages/private/validate_domain.php`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({ domain }),
+      },
+    );
+    const statusJson = await status.json();
+    if (!status.ok || !statusJson.success) {
+      setIsValid(false);
+      setMessage(statusJson.message);
+    } else {
+      setIsValid(true);
+      setMessage(statusJson.message);
+      await search();
+    }
   };
 
   return (
