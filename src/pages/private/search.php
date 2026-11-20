@@ -76,6 +76,11 @@ function validate_input($input) {
             "message" => "Input is valid and domain exists."
         ];
 
-    }
+    } 
+    
+    return [
+        "valid" => false,
+        "message" => "Domain does not exist."
+    ];
 }
 ?>
