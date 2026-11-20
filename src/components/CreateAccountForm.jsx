@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
+import { PasswordInput } from "./PasswordInput.jsx";
 import { useNavigate } from "react-router";
 
 export function CreateAccountForm() {
@@ -125,13 +126,13 @@ export function CreateAccountForm() {
       >
         Password
       </label>
-      <input //input field for password
+      <PasswordInput
         data-testid="password"
         id="password"
-        type="password"
         placeholder="Enter your password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
+        visibilityLabel="password"
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Alert from "../components/Alert.jsx";
 import { Title } from "../components/Title.jsx";
-import { Pressable } from "../components/Pressable.jsx";
+import { PasswordInput } from "../components/PasswordInput.jsx";
 import { useNavigate } from "react-router";
 
 export function ResetPassword() {
@@ -76,14 +76,14 @@ export function ResetPassword() {
         >
           Old Password
         </label>
-        <input //input field for password
+        <PasswordInput
           data-testid="oldPassword"
           id="oldPassword"
-          type="password"
           placeholder="Enter your old password"
           value={oldPassword}
           onChange={(event) => setOldPassword(event.target.value)}
           className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+          visibilityLabel="old password"
         />
 
         <label
@@ -93,14 +93,14 @@ export function ResetPassword() {
         >
           New Password
         </label>
-        <input //input field for password
+        <PasswordInput
           data-testid="password"
           id="password"
-          type="password"
           placeholder="Enter your new password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+          visibilityLabel="new password"
         />
 
         {/* Password requirements */}
