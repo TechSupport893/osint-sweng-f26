@@ -97,9 +97,11 @@ export default function Results() {
       <Title>Results Report</Title>
 
       {report && (
-        <div className="flex justify-end px-8 py-2">
+        <div className="flex justify-center px-8 py-2">
           <Pressable onClick={handleExport} disabled={exporting}>
-            {exporting ? "Generating..." : "Export as PDF"}
+            {exporting
+              ? "Generating..."
+              : `Download ${getReportFileName(report)}`}
           </Pressable>
         </div>
       )}

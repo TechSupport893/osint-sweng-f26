@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import Results from "./Results";
@@ -14,6 +14,9 @@ vi.mock("@react-pdf/renderer", () => ({
       {children}
     </div>
   ),
+  pdf: vi.fn(() => ({
+    toBlob: async () => new Blob(["pdf"]),
+  })),
   StyleSheet: {
     create: (styles) => styles,
   },
@@ -69,6 +72,18 @@ describe("Results Integration Tests", () => {
       ok: true,
       json: async () => ({ success: true, report }),
     });
+    const NativeURL = globalThis.URL;
+    class URLMock extends NativeURL {}
+    URLMock.createObjectURL = vi.fn(() => "blob:report");
+    URLMock.revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", URLMock);
+
+    const downloadedFileNames = [];
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(function () {
+        downloadedFileNames.push(this.download);
+      });
     vi.stubGlobal("fetch", fetchMock);
 
     render(
@@ -104,6 +119,15 @@ describe("Results Integration Tests", () => {
     expect(
       screen.getByText("DNS lookup warnings: DMARC: DNS lookup failed with code: 2"),
     ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Download osint_report_example_com.pdf",
+      }),
+    );
+    await waitFor(() => {
+      expect(downloadedFileNames).toEqual(["osint_report_example_com.pdf"]);
+    });
+
     const pdfText = screen.getByTestId("pdf-viewer").textContent;
     expect(pdfText).not.toContain("Report ID");
     expect(pdfText).not.toContain("Domain Information ID");
@@ -135,6 +159,7 @@ describe("Results Integration Tests", () => {
       expect.stringContaining("get_report.php?report_id=7"),
       expect.objectContaining({ headers: { Accept: "application/json" } }),
     );
+    clickSpy.mockRestore();
     vi.unstubAllGlobals();
   });
 
