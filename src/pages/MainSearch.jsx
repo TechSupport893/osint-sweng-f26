@@ -43,6 +43,7 @@ function MainSearch() {
       setMessage(status.message);
     }
 
+    const search = async () => {
     const totalResults = await Promise.all([
       //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
       fetchAllDnsRecords(domain),
@@ -102,6 +103,8 @@ function MainSearch() {
 
     console.log("Report saved successfully:", result);
   };
+
+}
 
   return (
     <>
