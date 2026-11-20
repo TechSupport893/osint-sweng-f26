@@ -43,70 +43,70 @@ function MainSearch() {
     } else {
       setIsValid(true);
       setMessage(statusJson.message);
+      await search();
     }
 
     const search = async () => {
-    const totalResults = await Promise.all([
-      //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
-      fetchAllDnsRecords(domain),
-      fetchRdapData(domain),
-      fetchSubdomains(domain),
-      fetchCertificates(domain),
-    ]);
-    //store the results in the respective state variables
-    setDnsResults(totalResults[0]);
-    setRdapResults(totalResults[1]);
-    setSubdomainResults(totalResults[2]);
-    setCertificateResults(totalResults[3]);
+      const totalResults = await Promise.all([
+        //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
+        fetchAllDnsRecords(domain),
+        fetchRdapData(domain),
+        fetchSubdomains(domain),
+        fetchCertificates(domain),
+      ]);
+      //store the results in the respective state variables
+      setDnsResults(totalResults[0]);
+      setRdapResults(totalResults[1]);
+      setSubdomainResults(totalResults[2]);
+      setCertificateResults(totalResults[3]);
 
-    const reportData = {
-      domain: domain,
-      dns_results: totalResults[0],
-      rdap_results: totalResults[1],
-      subdomain_results: totalResults[2],
-      certificate_results: totalResults[3],
-    };
+      const reportData = {
+        domain: domain,
+        dns_results: totalResults[0],
+        rdap_results: totalResults[1],
+        subdomain_results: totalResults[2],
+        certificate_results: totalResults[3],
+      };
 
-    // Send report data to PHP
-    const response = await fetch(
-      `${BASE_URL}/src/pages/private/save_report.php`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      // Send report data to PHP
+      const response = await fetch(
+        `${BASE_URL}/src/pages/private/save_report.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(reportData),
         },
-        credentials: "same-origin",
-        body: JSON.stringify(reportData),
-      },
-    );
-
-    const responseText = await response.text();
-
-    console.log(
-      "Save report URL:",
-      `${BASE_URL}/src/pages/private/save_report.php`,
-    );
-    console.log("HTTP status:", response.status);
-    console.log("Raw PHP response:", responseText);
-
-    let result;
-
-    try {
-      result = JSON.parse(responseText);
-    } catch (error) {
-      throw new Error(
-        `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`,
       );
-    }
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Failed to save report");
-    }
+      const responseText = await response.text();
 
-    console.log("Report saved successfully:", result);
+      console.log(
+        "Save report URL:",
+        `${BASE_URL}/src/pages/private/save_report.php`,
+      );
+      console.log("HTTP status:", response.status);
+      console.log("Raw PHP response:", responseText);
+
+      let result;
+
+      try {
+        result = JSON.parse(responseText);
+      } catch (error) {
+        throw new Error(
+          `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`,
+        );
+      }
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to save report");
+      }
+
+      console.log("Report saved successfully:", result);
+    };
   };
-
-}
 
   return (
     <>
@@ -121,7 +121,9 @@ function MainSearch() {
           </p>
           <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
         </div>
-        {isValid === false && <Alert type="error" name="Error" description={message} />}
+        {isValid === false && (
+          <Alert type="error" name="Error" description={message} />
+        )}
       </div>
     </>
   );
