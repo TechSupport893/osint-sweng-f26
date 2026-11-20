@@ -77,10 +77,9 @@ describe("Results Integration Tests", () => {
     expect(
       screen.getByText("DNS lookup warnings: DMARC: DNS lookup failed with code: 2"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Domain Information ID")).toBeInTheDocument();
-
     const pdfText = screen.getByTestId("pdf-viewer").textContent;
     expect(pdfText).not.toContain("Report ID");
+    expect(pdfText).not.toContain("Domain Information ID");
     const sectionOrder = [
       "Domain Information",
       "Latency",

@@ -7,7 +7,6 @@ import { fetchCertificates } from "../services/certificateService.js";
 import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
 import Alert from "../components/Alert.jsx";
 import { useNavigate } from "react-router";
-import { useState } from "react";
 
 function MainSearch() {
   const navigate = useNavigate();

@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
   page: {
     flexDirection: "column",
     paddingVertical: 40,
+    paddingHorizontal: 40,
   },
   table: {
     width: "100%",
@@ -21,12 +22,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     padding: 8,
-    paddingHorizontal: 40,
+    paddingHorizontal: 0,
   },
   text: {
     fontSize: 11,
     padding: 8,
-    paddingHorizontal: 40,
+    paddingHorizontal: 0,
   },
   row: {
     flexDirection: "row",
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "bold",
     fontSize: 15,
-    paddingHorizontal: 40,
+    paddingHorizontal: 0,
   },
 });
 
@@ -126,12 +127,12 @@ const TableRow = ({ item, value }) => (
     <Text
       style={[
         styles.cell,
-        { paddingLeft: 40, width: "30%", fontWeight: "bold" },
+        { paddingLeft: 0, width: "30%", fontWeight: "bold" },
       ]}
     >
       {item}
     </Text>
-    <Text style={[styles.cell, { paddingRight: 40, width: "70%" }]}>
+    <Text style={[styles.cell, { paddingRight: 0, width: "70%" }]}>
       {value}
     </Text>
   </View>
@@ -163,7 +164,7 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
         { item: "Expiration Date", value: domainInformation.expiration_date },
         { item: "Registration Date", value: domainInformation.registration_date },
         { item: "Status Code", value: domainInformation.statuses },
-        { item: "Domain Information ID", value: domainInformation.domain_information_id },
+        //{ item: "Domain Information ID", value: domainInformation.domain_information_id },
         { item: "Server", value: domainInformation.name_servers },
       ],
     },
@@ -202,7 +203,7 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
     {
       title: "Subdomain",
       rows: [
-        { item: "IP Address", value: "N/A" },
+        //{ item: "IP Address", value: "N/A" },
         { item: "Domain", value: report.subdomains },
       ],
     },
