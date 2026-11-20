@@ -13,17 +13,11 @@
     $data = json_decode(file_get_contents("php://input"), true);
 
     $isValidDomain = validate_input($data["domain"]);
-        if ($isValidDomain["valid"]) {
+        if (isset($isValidDomain["valid"])) {
             http_response_code(200);
             echo json_encode([
-                "success" => true,
-                "message" => "Valid domain."
-            ]);
-        } else {
-            http_response_code(200);
-            echo json_encode([
-                "success" => false,
-                "message" => $isValidDomain["message"],
+                "success" => $isValidDomain["valid"],
+                "message" =>  $isValidDomain["message"] ?? "Valid domain."
             ]);
         }
 
