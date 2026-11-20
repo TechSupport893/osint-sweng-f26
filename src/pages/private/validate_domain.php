@@ -20,12 +20,12 @@
                 "message" => $isValidDomain["message"],
             ]);
             exit;
+        }else {
+            http_response_code(200);
+            echo json_encode([
+                "success" => true,
+                "message" => "Valid domain."
+            ]);
         }
-
-        http_response_code(200);
-        echo json_encode([
-            "success" => true,
-            "message" => "Valid domain."
-        ]);
 
 ?>
