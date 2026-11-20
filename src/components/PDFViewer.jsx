@@ -37,12 +37,21 @@ const styles = StyleSheet.create({
   recordRow: {
     minHeight: 0,
   },
+  labelColumn: {
+    width: "30%",
+    flexShrink: 0,
+  },
+  valueColumn: {
+    width: "70%",
+    flexShrink: 0,
+  },
   cell: {
     fontSize: 11,
   },
   header: {
     backgroundColor: "#0099cb",
     marginHorizontal: -40,
+    marginBottom: 4,
     alignItems: "center",
   },
   headerText: {
@@ -146,10 +155,14 @@ const TableRow = ({ item, value }) => {
         isMultiRecordList ? [styles.row, styles.recordRow] : styles.row
       }
     >
-      <Text style={[styles.cell, { width: "30%", fontWeight: "bold" }]}>
-        {!isRecordList || index === 0 ? item : ""}
-      </Text>
-      <Text style={[styles.cell, { width: "70%" }]}>{recordValue}</Text>
+      <View style={styles.labelColumn}>
+        {(!isRecordList || index === 0) && (
+          <Text style={[styles.cell, { fontWeight: "bold" }]}>{item}</Text>
+        )}
+      </View>
+      <View style={styles.valueColumn}>
+        <Text style={styles.cell}>{recordValue}</Text>
+      </View>
     </View>
   ));
 };
@@ -220,7 +233,10 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
       title: "Subdomain",
       rows: [
         //{ item: "IP Address", value: "N/A" },
-        { item: "Domain", value: report.subdomains },
+        {
+          item: "Domain",
+          value: recordValues(recordsFrom(report.subdomains), (subdomain) => subdomain),
+        },
       ],
     },
     {

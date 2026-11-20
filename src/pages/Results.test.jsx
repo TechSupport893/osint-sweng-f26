@@ -44,7 +44,7 @@ describe("Results Integration Tests", () => {
       latency: { average_ping: 12 },
       registrar_information: { name: "Example Registrar" },
       ssl_certificates: [],
-      subdomains: ["api.example.com"],
+      subdomains: ["api.example.com", "www.example.com"],
       dns_records: {
         A: [
           { ipv4_address: "93.184.216.34", ttl: 300 },
@@ -82,6 +82,9 @@ describe("Results Integration Tests", () => {
     expect(screen.getAllByText("IPv4 Address")).toHaveLength(1);
     expect(screen.getByText("smtp.example.com")).toBeInTheDocument();
     expect(screen.queryByText("Record 1: smtp.example.com")).not.toBeInTheDocument();
+    expect(screen.getByText("Record 1: api.example.com")).toBeInTheDocument();
+    expect(screen.getByText("Record 2: www.example.com")).toBeInTheDocument();
+    expect(screen.getAllByText("Domain")).toHaveLength(1);
     expect(
       screen.getByText("DNS lookup warnings: DMARC: DNS lookup failed with code: 2"),
     ).toBeInTheDocument();
