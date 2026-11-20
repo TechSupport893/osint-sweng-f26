@@ -71,11 +71,10 @@ function validate_input($input) {
         checkdnsrr($domain, "MX") ||
         checkdnsrr($domain, "NS") 
     ) {
-
         return [
             "valid" => true,
             "message" => "Input is valid and domain exists."
-        ]
+        ];
 
     }
 }
