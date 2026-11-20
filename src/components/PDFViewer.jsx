@@ -31,10 +31,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     minHeight: 35,
-    alignItems: "center",
+    alignItems: "flex-start",
+    marginHorizontal: 40,
   },
   recordRow: {
-    marginHorizontal: 40,
+    minHeight: 0,
   },
   cell: {
     fontSize: 11,
@@ -70,15 +71,21 @@ const recordsFrom = (data) => (Array.isArray(data) ? data : []);
 
 const recordValues = (records, getValue) => {
   const values = records
-    .map((record, index) => {
+    .map((record) => {
       const value = getValue(record);
       return value == null || value === ""
         ? null
-        : `Record ${index + 1}: ${formatValue(value)}`;
+        : formatValue(value);
     })
     .filter(Boolean);
 
-  return values.length ? values.join("\n") : "N/A";
+  if (values.length > 1) {
+    return {
+      records: values.map((value, index) => `Record ${index + 1}: ${value}`),
+    };
+  }
+
+  return { records: values.length ? values : ["N/A"] };
 };
 
 const parseTags = (record) =>
@@ -125,16 +132,17 @@ const spfSenders = (record) =>
     .join(" ") || null;
 
 const TableRow = ({ item, value }) => {
-  const values = String(value).split("\n");
+  const isRecordList =
+    value && typeof value === "object" && Array.isArray(value.records);
+  const values = isRecordList ? value.records : [formatValue(value)];
 
   return values.map((recordValue, index) => (
     <View
       key={index}
-      style={[styles.row, styles.recordRow]}
-      wrap={false}
+      style={isRecordList ? [styles.row, styles.recordRow] : styles.row}
     >
       <Text style={[styles.cell, { width: "30%", fontWeight: "bold" }]}>
-        {item}
+        {!isRecordList || index === 0 ? item : ""}
       </Text>
       <Text style={[styles.cell, { width: "70%" }]}>{recordValue}</Text>
     </View>
@@ -294,7 +302,7 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
                 <TableRow
                   key={`${title}-${item}-${index}`}
                   item={item}
-                  value={formatValue(value)}
+                  value={value}
                 />
               ))}
             </View>

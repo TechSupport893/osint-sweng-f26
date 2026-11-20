@@ -50,6 +50,7 @@ describe("Results Integration Tests", () => {
           { ipv4_address: "93.184.216.34", ttl: 300 },
           { ipv4_address: "203.0.113.1", ttl: 600 },
         ],
+        MX: [{ priority: 0, ttl: 3, mail_server: "smtp.example.com" }],
       },
     };
     const fetchMock = vi.fn().mockResolvedValue({
@@ -78,7 +79,9 @@ describe("Results Integration Tests", () => {
     expect(screen.getByText("example.com")).toBeInTheDocument();
     expect(screen.getByText("Record 1: 93.184.216.34")).toBeInTheDocument();
     expect(screen.getByText("Record 2: 203.0.113.1")).toBeInTheDocument();
-    expect(screen.getAllByText("IPv4 Address")).toHaveLength(2);
+    expect(screen.getAllByText("IPv4 Address")).toHaveLength(1);
+    expect(screen.getByText("smtp.example.com")).toBeInTheDocument();
+    expect(screen.queryByText("Record 1: smtp.example.com")).not.toBeInTheDocument();
     expect(
       screen.getByText("DNS lookup warnings: DMARC: DNS lookup failed with code: 2"),
     ).toBeInTheDocument();
