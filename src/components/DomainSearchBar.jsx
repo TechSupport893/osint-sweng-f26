@@ -17,7 +17,8 @@ export function DomainSearchBar({ handleSearch }) {
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     setLoading(true);
     await handleSearch(input.trim());
     setInput("");
@@ -46,7 +47,6 @@ export function DomainSearchBar({ handleSearch }) {
       <Pressable
         styles={`border bg-background-2 rounded-2xl px-4  text-lg text-bold ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
         onClick={(e) => {
-          e.preventDefault();
           handleSubmit();
         }}
         disabled={disabled}
