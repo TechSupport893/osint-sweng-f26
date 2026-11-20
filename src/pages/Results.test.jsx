@@ -2,13 +2,18 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import Results from "./Results";
+import { getReportFileName } from "../utils/reportFileName.js";
 
 vi.mock("@react-pdf/renderer", () => ({
   Document: ({ children }) => <div>{children}</div>,
   Page: ({ children }) => <div>{children}</div>,
   Text: ({ children }) => <span>{children}</span>,
   View: ({ children }) => <div>{children}</div>,
-  PDFViewer: ({ children }) => <div data-testid="pdf-viewer">{children}</div>,
+  PDFViewer: ({ children, title }) => (
+    <div data-testid="pdf-viewer" title={title}>
+      {children}
+    </div>
+  ),
   StyleSheet: {
     create: (styles) => styles,
   },
@@ -18,6 +23,13 @@ vi.mock("@react-pdf/renderer", () => ({
 }));
 
 describe("Results Integration Tests", () => {
+  it("creates a safe report filename from the website name", () => {
+    expect(
+      getReportFileName({ domain_information: { website_name: "youtube.com" } }),
+    ).toBe("osint_report_youtube_com.pdf");
+    expect(getReportFileName({})).toBe("osint_report.pdf");
+  });
+
   it("renders a message when no report has been selected", () => {
     render(
       <MemoryRouter>
@@ -76,6 +88,10 @@ describe("Results Integration Tests", () => {
     );
 
     expect(await screen.findByTestId("pdf-viewer")).toBeInTheDocument();
+    expect(screen.getByTestId("pdf-viewer")).toHaveAttribute(
+      "title",
+      "osint_report_example_com.pdf",
+    );
     expect(screen.getByText("example.com")).toBeInTheDocument();
     expect(screen.getByText("Record 1: 93.184.216.34")).toBeInTheDocument();
     expect(screen.getByText("Record 2: 203.0.113.1")).toBeInTheDocument();

@@ -5,6 +5,7 @@ import { Title } from "../components/Title";
 import { Pressable } from "../components/Pressable";
 import PDFViewer, { ReportDocument } from "../components/PDFViewer.jsx";
 import Alert from "../components/Alert.jsx";
+import { getReportFileName } from "../utils/reportFileName.js";
 
 export default function Results() {
   const location = useLocation();
@@ -80,7 +81,7 @@ export default function Results() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${report.domain_information?.website_name || "report"}-report.pdf`;
+      link.download = getReportFileName(report);
       link.click();
       URL.revokeObjectURL(url);
     } catch (exportError) {

@@ -8,6 +8,7 @@ import {
   PDFViewer as ReactPDFViewer,
   Font,
 } from "@react-pdf/renderer";
+import { getReportFileName } from "../utils/reportFileName.js";
 
 Font.registerHyphenationCallback((word) => Array.from(word));
 
@@ -328,7 +329,9 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
   ];
 
   return (
-    <Document>
+    <Document
+      title={getReportFileName(report).replace(/\.pdf$/i, "")}
+    >
       <Page size="A4" style={styles.page}>
         <View style={styles.table}>
           <Text style={styles.title}>OSINT Tool Report</Text>
@@ -365,7 +368,12 @@ export default function PDFGenerator({ report, dnsLookupWarnings }) {
   return (
     <div className="w-full flex justify-center py-8">
       <div className="w-full max-w-[800px] h-[1170px]">
-        <ReactPDFViewer width="100%" height="100%" style={{ border: "none" }}>
+        <ReactPDFViewer
+          title={getReportFileName(report)}
+          width="100%"
+          height="100%"
+          style={{ border: "none" }}
+        >
           <ReportDocument
             report={report}
             dnsLookupWarnings={dnsLookupWarnings}
