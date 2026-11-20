@@ -17,15 +17,15 @@ export function DomainSearchBar({ handleSearch }) {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     setLoading(true);
     await handleSearch(input.trim());
     setInput("");
     setLoading(false);
   };
 
-  const disabled = loading || input === "" || input.includes(" ") || !input.includes(".");
+  const disabled =
+    loading || input === "" || input.includes(" ") || !input.includes(".");
 
   return (
     <form
@@ -45,7 +45,10 @@ export function DomainSearchBar({ handleSearch }) {
       ></input>
       <Pressable
         styles={`border bg-background-2 rounded-2xl px-4  text-lg text-bold ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={(e) => handleSubmit(e)}
+        onClick={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
         disabled={disabled}
       >
         {loading ? "Searching..." : "Search"}
