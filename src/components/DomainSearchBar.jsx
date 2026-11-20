@@ -30,7 +30,7 @@ export function DomainSearchBar({ handleSearch }) {
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={(e) => handleSubmit(e)}
       id="searchForm"
       className="flex justify-center p-4 gap-4"
     >
@@ -47,7 +47,7 @@ export function DomainSearchBar({ handleSearch }) {
       <Pressable
         styles={`border bg-background-2 rounded-2xl px-4  text-lg text-bold ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
         onClick={(e) => {
-          handleSubmit();
+          handleSubmit(e);
         }}
         disabled={disabled}
       >
