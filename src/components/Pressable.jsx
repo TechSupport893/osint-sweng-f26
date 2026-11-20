@@ -14,7 +14,8 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
   const branch = pathParts[0] ?? "";
   const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
-  const onPress = async () => {
+  const onPress = async (e) => {
+    e.preventDefault();
     const response = await fetch(
       `${BASE_URL}/src/pages/private/check_inactive.php`,
       {
@@ -48,7 +49,7 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
   return (
     <button
       data-testid="pressable-button"
-      onClick={onPress}
+      onClick={(e) => onPress(e)}
       disabled={resolvedDisabled}
       className={styles}
     >
