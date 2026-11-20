@@ -35,12 +35,14 @@ function MainSearch() {
         credentials: "same-origin",
         body: JSON.stringify({ domain }),
       },
-    ).json();
-    if (!status.ok || !status.success) {
+    );
+    const statusJson = await status.json();
+    if (!status.ok || !statusJson.success) {
       setIsValid(false);
+      setMessage(statusJson.message);
     } else {
       setIsValid(true);
-      setMessage(status.message);
+      setMessage(statusJson.message);
     }
 
     const search = async () => {
@@ -119,7 +121,7 @@ function MainSearch() {
           </p>
           <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
         </div>
-        {isValid && <Alert type="error" name="Error" description={message} />}
+        {isValid === false && <Alert type="error" name="Error" description={message} />}
       </div>
     </>
   );
