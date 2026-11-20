@@ -14,7 +14,6 @@ const styles = StyleSheet.create({
   page: {
     flexDirection: "column",
     paddingVertical: 40,
-    paddingHorizontal: 40,
   },
   table: {
     width: "100%",
@@ -22,17 +21,20 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     padding: 8,
-    paddingHorizontal: 0,
+    paddingHorizontal: 40,
   },
   text: {
     fontSize: 11,
     padding: 8,
-    paddingHorizontal: 0,
+    paddingHorizontal: 40,
   },
   row: {
     flexDirection: "row",
     minHeight: 35,
     alignItems: "center",
+  },
+  recordRow: {
+    marginHorizontal: 40,
   },
   cell: {
     fontSize: 11,
@@ -44,7 +46,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "bold",
     fontSize: 15,
-    paddingHorizontal: 0,
+    paddingHorizontal: 40,
   },
 });
 
@@ -122,21 +124,22 @@ const spfSenders = (record) =>
     )
     .join(" ") || null;
 
-const TableRow = ({ item, value }) => (
-  <View style={styles.row}>
-    <Text
-      style={[
-        styles.cell,
-        { paddingLeft: 0, width: "30%", fontWeight: "bold" },
-      ]}
+const TableRow = ({ item, value }) => {
+  const values = String(value).split("\n");
+
+  return values.map((recordValue, index) => (
+    <View
+      key={index}
+      style={[styles.row, styles.recordRow]}
+      wrap={false}
     >
-      {item}
-    </Text>
-    <Text style={[styles.cell, { paddingRight: 0, width: "70%" }]}>
-      {value}
-    </Text>
-  </View>
-);
+      <Text style={[styles.cell, { width: "30%", fontWeight: "bold" }]}>
+        {item}
+      </Text>
+      <Text style={[styles.cell, { width: "70%" }]}>{recordValue}</Text>
+    </View>
+  ));
+};
 
 const TableHeader = ({ header }) => (
   <View style={[styles.row, styles.header]} wrap={false}>

@@ -46,7 +46,10 @@ describe("Results Integration Tests", () => {
       ssl_certificates: [],
       subdomains: ["api.example.com"],
       dns_records: {
-        A: [{ ipv4_address: "93.184.216.34", ttl: 300 }],
+        A: [
+          { ipv4_address: "93.184.216.34", ttl: 300 },
+          { ipv4_address: "203.0.113.1", ttl: 600 },
+        ],
       },
     };
     const fetchMock = vi.fn().mockResolvedValue({
@@ -74,6 +77,8 @@ describe("Results Integration Tests", () => {
     expect(await screen.findByTestId("pdf-viewer")).toBeInTheDocument();
     expect(screen.getByText("example.com")).toBeInTheDocument();
     expect(screen.getByText("Record 1: 93.184.216.34")).toBeInTheDocument();
+    expect(screen.getByText("Record 2: 203.0.113.1")).toBeInTheDocument();
+    expect(screen.getAllByText("IPv4 Address")).toHaveLength(2);
     expect(
       screen.getByText("DNS lookup warnings: DMARC: DNS lookup failed with code: 2"),
     ).toBeInTheDocument();
