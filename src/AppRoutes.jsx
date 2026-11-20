@@ -18,7 +18,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<MainLayout />}>
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/account-settings" element={<AccountSettings />} />
+
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<CreateAccount />} />
@@ -26,6 +26,7 @@ export default function AppRoutes() {
           <Route index element={<MainSearch />} />
           <Route path="/results" element={<Results />} />
           <Route path="/history" element={<History />} />
+          <Route path="/account-settings" element={<AccountSettings />} />
         </Route>
       </Route>
     </Routes>

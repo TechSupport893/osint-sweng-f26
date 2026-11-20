@@ -39,6 +39,15 @@
             throw new Exception("Invalid report data.");
         }
 
+        $isValidDomain = validate_input($data["domain"]);
+        if (!$isValidDomain.value) {
+            http_response_code(400);
+            echo json_encode([
+                "success" => false,
+                "message" => $isValidDomain.message,
+            ]);
+            exit;
+        }
         log_search_action($data["domain"]);
 
         $dns = $data["dns_results"] ?? [];
