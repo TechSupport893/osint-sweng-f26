@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once __DIR__ . "/connect.php";
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -51,6 +52,12 @@ function formatRecords($records) {
 }
 
 try {
+    $userId = $_SESSION["user_id"] ?? null;
+    if (!is_numeric($userId) || (int) $userId <= 0) {
+        http_response_code(401);
+        throw new Exception("You must be logged in to view this report.");
+    }
+
     // 1. Validate report ID
 
     $reportId = $_GET["report_id"] ?? null;
@@ -74,8 +81,11 @@ try {
         $conn,
         "SELECT report_id, date_time_created
          FROM report
-         WHERE report_id = :report_id",
-        [":report_id" => $reportId]
+         WHERE report_id = :report_id AND user_id = :user_id",
+        [
+            ":report_id" => $reportId,
+            ":user_id" => (int) $userId
+        ]
     );
 
     if ($report === null) {
