@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
   page: {
     flexDirection: "column",
     paddingVertical: 40,
+    paddingHorizontal: 40,
   },
   table: {
     width: "100%",
@@ -21,18 +22,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     padding: 8,
-    paddingHorizontal: 40,
+    paddingHorizontal: 0,
   },
   text: {
     fontSize: 11,
     padding: 8,
-    paddingHorizontal: 40,
+    paddingHorizontal: 0,
   },
   row: {
     flexDirection: "row",
     minHeight: 35,
     alignItems: "flex-start",
-    marginHorizontal: 40,
   },
   recordRow: {
     minHeight: 0,
@@ -42,6 +42,8 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: "#0099cb",
+    marginHorizontal: -40,
+    alignItems: "center",
   },
   headerText: {
     color: "#FFFFFF",
@@ -135,11 +137,14 @@ const TableRow = ({ item, value }) => {
   const isRecordList =
     value && typeof value === "object" && Array.isArray(value.records);
   const values = isRecordList ? value.records : [formatValue(value)];
+  const isMultiRecordList = isRecordList && values.length > 1;
 
   return values.map((recordValue, index) => (
     <View
       key={index}
-      style={isRecordList ? [styles.row, styles.recordRow] : styles.row}
+      style={
+        isMultiRecordList ? [styles.row, styles.recordRow] : styles.row
+      }
     >
       <Text style={[styles.cell, { width: "30%", fontWeight: "bold" }]}>
         {!isRecordList || index === 0 ? item : ""}
