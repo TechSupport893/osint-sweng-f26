@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import {
   Document,
   Page,
@@ -37,6 +38,12 @@ const styles = StyleSheet.create({
   recordRow: {
     minHeight: 0,
   },
+  recordListStart: {
+    marginTop: 4,
+  },
+  recordListEnd: {
+    marginBottom: 4,
+  },
   labelColumn: {
     width: "30%",
     flexShrink: 0,
@@ -49,16 +56,23 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   header: {
-    backgroundColor: "#0099cb",
-    marginHorizontal: -40,
+    height: 35,
+    position: "relative",
     marginBottom: 4,
     alignItems: "center",
+  },
+  headerBackground: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: -40,
+    right: -40,
+    backgroundColor: "#0099cb",
   },
   headerText: {
     color: "#FFFFFF",
     fontWeight: "bold",
     fontSize: 15,
-    paddingHorizontal: 40,
   },
 });
 
@@ -152,8 +166,16 @@ const TableRow = ({ item, value }) => {
     <View
       key={index}
       style={
-        isMultiRecordList ? [styles.row, styles.recordRow] : styles.row
+        isMultiRecordList
+          ? [
+              styles.row,
+              styles.recordRow,
+              index === 0 && styles.recordListStart,
+              index === values.length - 1 && styles.recordListEnd,
+            ].filter(Boolean)
+          : styles.row
       }
+      wrap={isMultiRecordList ? false : undefined}
     >
       <View style={styles.labelColumn}>
         {(!isRecordList || index === 0) && (
@@ -168,7 +190,12 @@ const TableRow = ({ item, value }) => {
 };
 
 const TableHeader = ({ header }) => (
-  <View style={[styles.row, styles.header]} wrap={false}>
+  <View
+    style={[styles.row, styles.header]}
+    wrap={false}
+    minPresenceAhead={39}
+  >
+    <View style={styles.headerBackground} />
     <Text style={[styles.cell, styles.headerText]}>{header}</Text>
   </View>
 );
@@ -317,7 +344,7 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
           )}
 
           {sections.map(({ title, rows }) => (
-            <View key={title}>
+            <Fragment key={title}>
               <TableHeader header={title} />
               {rows.map(({ item, value }, index) => (
                 <TableRow
@@ -326,7 +353,7 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
                   value={value}
                 />
               ))}
-            </View>
+            </Fragment>
           ))}
         </View>
       </Page>
