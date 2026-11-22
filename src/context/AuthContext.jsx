@@ -68,8 +68,30 @@ export function AuthProvider({ children }) {
   };
 
   // Clear the user when logging out.
-  const logout = () => {
-    setUser(null);
+  // Log out of the PHP session and clear React authentication.
+  const logout = async () => {
+    try {
+      const response = await fetch(
+        `${BASE_URL}/src/pages/private/logout.php`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Accept": "application/json"
+          }
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Logout failed.");
+      }
+
+    } finally {
+      // Clear the React authentication state.
+      setUser(null);
+    }
   };
 
   return (
