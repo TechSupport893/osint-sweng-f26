@@ -1,6 +1,6 @@
 <?php
 
-require_once('connect.php');
+require_once __DIR__ . '/connect.php';
 
 header("Content-type:application/json");
 
@@ -36,17 +36,28 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 try {
     //Retrieve the verification code from the axios POST request
     $data = json_decode(file_get_contents("php://input"), true);
-    error_log("Received verification data: " . print_r($data, true));
-    
-    $code = $data['code'];
-    $codeToCompare = $_SESSION["verification_code"];
-    
-    $conn = connect();
-    
-    if(time() > $_SESSION["verification_expiration_time"]) {
+    $code = $data['code'] ?? null;
+    $codeToCompare = $_SESSION["verification_code"] ?? null;
+
+    if (
+        !is_string($code)
+        || !preg_match('/^\d{6}$/', $code)
+        || $codeToCompare === null
+        || empty($_SESSION["user_id"])
+    ) {
         http_response_code(400);
         echo json_encode([
-            "data" => $data,
+            "success" => false,
+            "message" => "Invalid or missing verification code."
+        ]);
+        exit;
+    }
+
+    $conn = connect();
+
+    if (time() > ($_SESSION["verification_expiration_time"] ?? 0)) {
+        http_response_code(400);
+        echo json_encode([
             "success" => false,
             "message" => "Verification code has expired."
         ]);
@@ -54,15 +65,11 @@ try {
     }
 
     //Compare codes
-    if((string)$code != (string)$codeToCompare ) {
+    if ((string) $code !== (string) $codeToCompare) {
         http_response_code(400);
         echo json_encode([
             "success" => false,
-            "message"=> "Invalid code entered. Please try again.",
-            "client-datatype"=> gettype($code),
-            "server-datatype"=> gettype($codeToCompare),
-            "client-value"=> $code,
-            "server-value"=> $codeToCompare
+            "message"=> "Invalid code entered. Please try again."
         ]);
     } else {
         $userId = $_SESSION["user_id"]; 
@@ -76,6 +83,7 @@ try {
         // Clear session variables
         unset($_SESSION["verification_code"]);
         unset($_SESSION["verification_expiration_time"]);
+        unset($_SESSION["verification_email_sent_at"]);
         unset($_SESSION["user_id"]);
         http_response_code(200);
         echo json_encode([
@@ -84,11 +92,12 @@ try {
         ]);
     }
     
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    error_log("Email verification error: " . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         "success" => false,
-        "message"=> "An error occurred: " . $e->getMessage()
+        "message"=> "An error occurred while verifying your email."
     ]);
 }
 

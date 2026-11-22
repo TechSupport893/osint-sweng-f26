@@ -52,13 +52,13 @@ export function CreateAccountForm() {
 
     const result = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok && !result.accountCreated) {
       console.error(result.message);
-      return false;
+      return null;
     }
 
     console.log(result.message);
-    return result.success;
+    return result;
   }
 
   return (
@@ -159,17 +159,21 @@ export function CreateAccountForm() {
           setShowAlert(false);
           console.log("Account creation initiated.")
           try {
-            const success = await createAccount();
-            if (success) {
-              navigate("/verify-email");
+            const result = await createAccount();
+            if (result?.success || result?.accountCreated) {
+              navigate("/verify-email", {
+                state: {
+                  message: result.message,
+                  alertType: result.success ? "success" : "error",
+                },
+              });
             }
 
-            if (!success) {
+            if (!result?.success && !result?.accountCreated) {
               setShowAlert(true);
             }
-          } catch (error) {
+          } catch {
             setShowAlert(true);
-          } finally {
           }
         }}
         className={`border rounded-2xl px-4 py-2 ${
