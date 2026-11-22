@@ -35,15 +35,18 @@ export function LoginForm() {
 
     try {
       const response = await fetch(
-        `${BASE_URL}/src/pages/private/create_account.php`,
+        `${BASE_URL}/src/pages/private/login.php`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Accept": "application/json",
+            Accept: "application/json",
           },
           credentials: "same-origin",
-          body: JSON.stringify(credentials),
+          body: JSON.stringify({
+            ...credentials,
+            rememberMe: rememberMe,
+          }),
         }
       );
 
