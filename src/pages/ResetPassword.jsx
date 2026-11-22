@@ -1,23 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router";
 import Alert from "../components/Alert.jsx";
-import { Title } from "../components/Title.jsx";
 import { PasswordInput } from "../components/PasswordInput.jsx";
-import { useNavigate } from "react-router";
+import { Title } from "../components/Title.jsx";
+import { getAppBaseUrl } from "../utils/appBaseUrl.js";
 
 export function ResetPassword() {
-  const [showAlert, setShowAlert] = useState(false);
-  const [oldPassword, setOldPassword] = useState("");
+  const location = useLocation();
+  const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+  const apiUrl = `${getAppBaseUrl()}/src/pages/private/reset_password.php`;
+  const [status, setStatus] = useState(token ? "checking" : "invalid");
+  const [validatedToken, setValidatedToken] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate();
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const host = window.location.host;
-  const pathParts = window.location.pathname.split("/").filter(Boolean);
-  const branch = pathParts[0] ?? "";
-
-  // Creates the base URL using the current host and branch.
-  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
-
-  //Check password requirements
   const passwordCriteria = [
     { label: "At least 8 characters", valid: password.length >= 8 },
     { label: "At least one uppercase letter", valid: /[A-Z]/.test(password) },
@@ -28,134 +26,210 @@ export function ResetPassword() {
       valid: /[^A-Za-z0-9\s]/.test(password),
     },
   ];
-
   const passwordValid = passwordCriteria.every((criterion) => criterion.valid);
+  const pageStatus =
+    !token ? "invalid" : validatedToken === token ? status : "checking";
 
-  async function resetPassword() {
-
-    const response = await fetch(
-      `/sprint-3-leo/src/pages/private/reset_password.php`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          oldPassword,
-          password,
-        }),
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      console.error(result.message);
-      return false;
+  useEffect(() => {
+    if (!token) {
+      return;
     }
 
-    console.log(result.message);
-    return result.success;
+    let active = true;
+    async function validateToken() {
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "validate", token }),
+        });
+        const result = await response.json();
+
+        if (active) {
+          if (response.ok && result.success) {
+            setValidatedToken(token);
+            setStatus("valid");
+          } else {
+            setValidatedToken("");
+            setStatus("invalid");
+          }
+        }
+      } catch (error) {
+        console.error("Password reset link validation error:", error);
+        if (active) {
+          setValidatedToken("");
+          setStatus("error");
+        }
+      }
+    }
+
+    validateToken();
+    return () => {
+      active = false;
+    };
+  }, [apiUrl, token]);
+
+  async function submitPassword(event) {
+    event.preventDefault();
+    setErrorMessage("");
+
+    if (password !== confirmPassword) {
+      setErrorMessage("The passwords do not match.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset", token, password }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        if (response.status === 400) {
+          setValidatedToken("");
+          setStatus("invalid");
+        } else {
+          setErrorMessage(
+            result.message || "Unable to reset your password right now.",
+          );
+        }
+        return;
+      }
+
+      setStatus("complete");
+    } catch (error) {
+      console.error("Password reset error:", error);
+      setErrorMessage("Unable to connect to the server. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
-    //form for account creation
     <div className="pt-16">
       <Title>Reset Password</Title>
-      
-      <div
-        data-testid="reset-password"
-        id="search"
-        className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start"
-      >
 
-        <label
-          data-testid="oldPassword-label"
-          className="text-secondary font-bold"
-          htmlFor="oldPassword"
-        >
-          Old Password
-        </label>
-        <PasswordInput
-          data-testid="oldPassword"
-          id="oldPassword"
-          placeholder="Enter your old password"
-          value={oldPassword}
-          onChange={(event) => setOldPassword(event.target.value)}
-          className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
-          visibilityLabel="old password"
-        />
+      {pageStatus === "checking" && (
+        <p role="status" className="text-center">
+          Checking reset link...
+        </p>
+      )}
 
-        <label
-          data-testid="password-label"
-          className="text-secondary font-bold"
-          htmlFor="password"
-        >
-          New Password
-        </label>
-        <PasswordInput
-          data-testid="password"
-          id="password"
-          placeholder="Enter your new password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
-          visibilityLabel="new password"
-        />
-
-        {/* Password requirements */}
-        <div>
-          <p className="text-left font-bold">Password Requirements:</p>
-          <ul className=" flex flex-col justify-center">
-            {passwordCriteria.map((criterion) => (
-              <li
-                key={criterion.label}
-                className={` text-left ${criterion.valid ? "text-green-600" : ""}`}
-              >
-                {criterion.valid ? "✓" : "○"} {criterion.label}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/*Disable button until all password requirements are met*/}
-        <button
-          type="button"
-          disabled={!passwordValid}
-          onClick={async () => {
-            setShowAlert(false);
-            console.log("Account creation initiated.")
-            try {
-              const success = await resetPassword();
-              if (success) {
-                navigate("/verify-email");
-              }
-
-              if (!success) {
-                setShowAlert(true);
-              }
-            } catch (error) {
-              setShowAlert(true);
-            } finally {
-            }
-          }}
-          className={`border rounded-2xl px-4 py-2 ${
-            passwordValid
-              ? "bg-[#0099cb] text-white cursor-pointer"
-              : "bg-gray-400 disabled:cursor-not-allowed"
-          }`}
-        >
-          Reset Password
-        </button>
-        {/* Alert if account creation fails */}
-        {showAlert && (
+      {(pageStatus === "invalid" || pageStatus === "error") && (
+        <div className="mx-auto flex max-w-[420px] flex-col gap-4">
           <Alert
             type="error"
             name="Reset Password"
-            description="Account creation failed. Please try again."
+            description={
+              pageStatus === "invalid"
+                ? "This reset link is invalid or expired. Request a new one."
+                : "Unable to verify this reset link. Please try again later."
+            }
           />
-        )}
-      </div>
+          <Link to="/forgot-password" className="text-center underline">
+            Request a new reset link
+          </Link>
+        </div>
+      )}
+
+      {pageStatus === "valid" && (
+        <form
+          data-testid="reset-password"
+          onSubmit={submitPassword}
+          className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 mx-auto items-start"
+        >
+          <label
+            data-testid="password-label"
+            className="text-secondary font-bold"
+            htmlFor="password"
+          >
+            New Password
+          </label>
+          <PasswordInput
+            data-testid="password"
+            id="password"
+            placeholder="Enter your new password"
+            autoComplete="new-password"
+            maxLength={128}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+            visibilityLabel="new password"
+          />
+
+          <label
+            className="text-secondary font-bold"
+            htmlFor="confirm-password"
+          >
+            Confirm New Password
+          </label>
+          <PasswordInput
+            data-testid="confirm-password"
+            id="confirm-password"
+            placeholder="Confirm your new password"
+            autoComplete="new-password"
+            maxLength={128}
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
+            visibilityLabel="password confirmation"
+          />
+
+          <div>
+            <p className="text-left font-bold">Password Requirements:</p>
+            <ul className="flex flex-col justify-center">
+              {passwordCriteria.map((criterion) => (
+                <li
+                  key={criterion.label}
+                  className={`text-left ${criterion.valid ? "text-green-600" : ""}`}
+                >
+                  {criterion.valid ? "✓" : "○"} {criterion.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {errorMessage && (
+            <Alert
+              type="error"
+              name="Reset Password"
+              description={errorMessage}
+            />
+          )}
+
+          <button
+            type="submit"
+            disabled={
+              !passwordValid ||
+              !confirmPassword ||
+              isSubmitting
+            }
+            className={`border rounded-2xl px-4 py-2 ${
+              passwordValid && confirmPassword && !isSubmitting
+                ? "bg-[#0099cb] text-white cursor-pointer"
+                : "bg-gray-400 disabled:cursor-not-allowed"
+            }`}
+          >
+            {isSubmitting ? "Resetting..." : "Reset Password"}
+          </button>
+        </form>
+      )}
+
+      {pageStatus === "complete" && (
+        <div className="mx-auto flex max-w-[420px] flex-col gap-4">
+          <Alert
+            type="success"
+            name="Password Reset"
+            description="Your password has been reset. You can now sign in."
+          />
+          <Link to="/login" className="text-center underline">
+            Go to login
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
