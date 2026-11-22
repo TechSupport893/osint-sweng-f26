@@ -2,7 +2,18 @@
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-require_once __DIR__ . '/../../../vendor/autoload.php';
+$documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? null;
+if (!$documentRoot) {
+    throw new RuntimeException('Unable to locate the application document root.');
+}
+
+$autoloadPath = rtrim($documentRoot, DIRECTORY_SEPARATOR)
+    . DIRECTORY_SEPARATOR . 'vendor/autoload.php';
+if (!is_file($autoloadPath)) {
+    throw new RuntimeException('Composer autoloader not found.');
+}
+
+require_once $autoloadPath;
 
 function sendVerificationEmail(string $recipient, string $code): void
 {
