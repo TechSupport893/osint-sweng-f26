@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import { CreateAccountForm } from "./CreateAccountForm.jsx";
 import { LoginForm } from "./LoginForm.jsx";
@@ -28,27 +28,38 @@ describe("password visibility in forms", () => {
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
   });
 
-  it("can reveal reset passwords independently", () => {
+  it("can reveal reset passwords independently", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true }),
+      }),
+    );
+
     render(
-      <MemoryRouter>
+      <MemoryRouter
+        initialEntries={[
+          "/reset-password#token=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        ]}
+      >
         <ResetPassword />
       </MemoryRouter>,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Show old password" }),
-    );
+    const newPassword = await screen.findByTestId("password");
+    const passwordConfirmation = screen.getByTestId("confirm-password");
 
-    expect(screen.getByTestId("oldPassword")).toHaveAttribute("type", "text");
-    expect(screen.getByTestId("password")).toHaveAttribute(
-      "type",
-      "password",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Show new password" }));
+
+    expect(newPassword).toHaveAttribute("type", "text");
+    expect(passwordConfirmation).toHaveAttribute("type", "password");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Show new password" }),
+      screen.getByRole("button", { name: "Show password confirmation" }),
     );
 
-    expect(screen.getByTestId("password")).toHaveAttribute("type", "text");
+    expect(passwordConfirmation).toHaveAttribute("type", "text");
+    vi.unstubAllGlobals();
   });
 });

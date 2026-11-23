@@ -61,6 +61,10 @@ describe("AccountSettings", () => {
       </MemoryRouter>,
     );
 
+    expect(
+      screen.getByRole("heading", { name: "Account Settings" }),
+    ).toBeInTheDocument();
+
     await user.clear(screen.getByTestId("account-email"));
     await user.type(screen.getByTestId("account-email"), "new@example.com");
     await user.click(screen.getByRole("button", { name: "Save Changes" }));

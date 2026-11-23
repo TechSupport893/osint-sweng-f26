@@ -108,7 +108,7 @@ export default function AccountSettings() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10 text-left">
+    <div className="w-full px-6 py-10 text-left">
       <h1 className="mb-8 text-3xl font-bold">Account Settings</h1>
 
       <form onSubmit={saveAccount} className="flex flex-col items-start gap-5 py-8">
