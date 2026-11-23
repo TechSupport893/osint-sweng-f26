@@ -109,7 +109,7 @@ export function ResetPassword() {
   }
 
   return (
-    <div className="pt-16">
+    <div className="pt-[max(10vh,3rem)]">
       <Title>Reset Password</Title>
 
       {pageStatus === "checking" && (
