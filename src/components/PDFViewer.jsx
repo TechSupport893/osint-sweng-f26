@@ -201,7 +201,7 @@ const TableHeader = ({ header }) => (
   </View>
 );
 
-export function ReportDocument({ report, dnsLookupWarnings = {} }) {
+export function ReportDocument({ report, lookupWarnings = {} }) {
   const domainInformation = report.domain_information ?? {};
   const dnsRecords = report.dns_records ?? {};
   const sslCertificates = recordsFrom(report.ssl_certificates);
@@ -210,7 +210,7 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
   const dkimRecords = recordsFrom(dnsRecords.DKIM);
   const spfRecords = recordsFrom(dnsRecords.SPF);
   const dmarcRecords = recordsFrom(dnsRecords.DMARC);
-  const dnsWarningText = Object.entries(dnsLookupWarnings)
+  const lookupWarningText = Object.entries(lookupWarnings)
     .map(([type, message]) => `${type}: ${message}`)
     .join("; ");
   const sections = [
@@ -340,9 +340,9 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
             {"\n\n"}
             Date generated: {formatValue(report.date_time_created)}
           </Text>
-          {dnsWarningText && (
+          {lookupWarningText && (
             <Text style={styles.text}>
-              DNS lookup warnings: {dnsWarningText}
+              Lookup warnings: {lookupWarningText}
             </Text>
           )}
 
@@ -364,7 +364,7 @@ export function ReportDocument({ report, dnsLookupWarnings = {} }) {
   );
 }
 
-export default function PDFGenerator({ report, dnsLookupWarnings }) {
+export default function PDFGenerator({ report, lookupWarnings }) {
   return (
     <div className="w-full flex justify-center py-8">
       <div className="w-full max-w-[800px] h-[1170px]">
@@ -376,7 +376,7 @@ export default function PDFGenerator({ report, dnsLookupWarnings }) {
         >
           <ReportDocument
             report={report}
-            dnsLookupWarnings={dnsLookupWarnings}
+            lookupWarnings={lookupWarnings}
           />
         </ReactPDFViewer>
       </div>

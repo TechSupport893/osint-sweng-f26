@@ -8,6 +8,24 @@ import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
 import Alert from "../components/Alert.jsx";
 import { useNavigate } from "react-router";
 
+const lookupWithFallback = async (name, lookup, fallback) => {
+  try {
+    return { data: await lookup(), error: null };
+  } catch (lookupError) {
+    console.error(`${name} lookup failed:`, lookupError);
+    const message =
+      lookupError instanceof Error && lookupError.message
+        ? lookupError.message
+        : typeof lookupError === "string" && lookupError
+          ? lookupError
+          : `${name} lookup failed.`;
+    return {
+      data: fallback,
+      error: message,
+    };
+  }
+};
+
 function MainSearch() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
@@ -36,25 +54,44 @@ function MainSearch() {
       const searchResult = await sessionResponse.json();
       console.log("Search result:", searchResult);
 
-      const totalResults = await Promise.all([
-        fetchAllDnsRecords(domain),
-        fetchRdapData(domain),
-        fetchSubdomains(domain),
-        fetchCertificates(domain),
+      const [dnsLookup, rdapLookup, subdomainLookup, certificateLookup] =
+        await Promise.all([
+          lookupWithFallback("DNS", () => fetchAllDnsRecords(domain), {}),
+          lookupWithFallback("RDAP", () => fetchRdapData(domain), {}),
+          lookupWithFallback(
+            "Subdomains",
+            () => fetchSubdomains(domain),
+            [],
+          ),
+          lookupWithFallback(
+            "Certificates",
+            () => fetchCertificates(domain),
+            [],
+          ),
       ]);
 
       const reportData = {
         domain,
-        dns_results: totalResults[0],
-        rdap_results: totalResults[1],
-        subdomain_results: totalResults[2],
-        certificate_results: totalResults[3],
+        dns_results: dnsLookup.data,
+        rdap_results: rdapLookup.data,
+        subdomain_results: subdomainLookup.data,
+        certificate_results: certificateLookup.data,
       };
-      const dnsLookupWarnings = Object.fromEntries(
+      const lookupWarnings = Object.fromEntries(
         Object.entries(reportData.dns_results)
           .filter(([, result]) => result.error)
           .map(([type, result]) => [type, result.error]),
       );
+      for (const [name, lookup] of [
+        ["DNS", dnsLookup],
+        ["RDAP", rdapLookup],
+        ["Subdomains", subdomainLookup],
+        ["Certificates", certificateLookup],
+      ]) {
+        if (lookup.error) {
+          lookupWarnings[name] = lookup.error;
+        }
+      }
 
       // Send report data to PHP
       const response = await fetch(
@@ -88,7 +125,7 @@ function MainSearch() {
 
       console.log("Report saved successfully:", result);
       navigate("/results", {
-        state: { reportId: result.report_id, dnsLookupWarnings },
+        state: { reportId: result.report_id, lookupWarnings },
       });
     } catch (searchError) {
       console.error("Search or report saving failed:", searchError);

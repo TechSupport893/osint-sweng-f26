@@ -93,7 +93,7 @@ describe("Results Integration Tests", () => {
             pathname: "/results",
             state: {
               reportId: 7,
-              dnsLookupWarnings: { DMARC: "DNS lookup failed with code: 2" },
+              lookupWarnings: { DMARC: "DNS lookup failed with code: 2" },
             },
           },
         ]}
@@ -117,7 +117,7 @@ describe("Results Integration Tests", () => {
     expect(screen.getByText("Record 2: www.example.com")).toBeInTheDocument();
     expect(screen.getAllByText("Domain")).toHaveLength(1);
     expect(
-      screen.getByText("DNS lookup warnings: DMARC: DNS lookup failed with code: 2"),
+      screen.getByText("Lookup warnings: DMARC: DNS lookup failed with code: 2"),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
