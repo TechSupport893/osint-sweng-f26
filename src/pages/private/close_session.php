@@ -20,9 +20,9 @@ $reason = $data["reason"] ?? "unknown";
 
 // Log the session closure action with the reason and timestamp.
 $_SESSION["session_log"][] = [
+    "timestamp" => time(),
     "action" => "close_session",
-    "reason" => $reason,
-    "timestamp" => time()
+    "reason" => $reason
 ];
 
 // Calculate the session duration before closing it.

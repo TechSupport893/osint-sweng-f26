@@ -58,6 +58,7 @@
         ]);
 
         $reportId = $conn->lastInsertId();
+        
 
         // RDAP Records
 
@@ -579,6 +580,12 @@
         }
 
         $conn->commit();
+
+        $_SESSION['session_log'][] = [
+            'timestamp' => time(),
+            'action' => 'generate report',
+            'reportId' => $reportId,
+        ];
 
         echo json_encode([
             "success" => true,
