@@ -39,23 +39,6 @@ function MainSearch() {
     setError("");
 
     try {
-      const sessionResponse = await fetch(
-        `${BASE_URL}/src/pages/private/search.php`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "same-origin",
-          body: JSON.stringify({ domain }),
-        },
-      );
-      if (!sessionResponse.ok) {
-        throw new Error("Unable to start the search.");
-      }
-
-      const searchResult = await sessionResponse.json();
-      console.log("Search result:", searchResult);
 
       const [dnsLookup, rdapLookup, subdomainLookup, certificateLookup] =
         await Promise.all([
