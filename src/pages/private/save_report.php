@@ -5,6 +5,7 @@
 
     require_once __DIR__ . "/connect.php";
     require_once __DIR__ ."/find_latency.php";
+    require_once __DIR__ . "/search.php";
 
     header("Content-Type: application/json");
 
@@ -52,6 +53,8 @@
             throw new Exception("Invalid report data.");
         }
 
+        log_search_action($data["domain"]);
+
         $dns = $data["dns_results"] ?? [];
 
         $currentUser = $_SESSION["user_id"];
@@ -68,6 +71,7 @@
         ]);
 
         $reportId = $conn->lastInsertId();
+        
 
         // RDAP Records
 
@@ -587,6 +591,12 @@
         }
 
         $conn->commit();
+
+        $_SESSION['session_log'][] = [
+            'timestamp' => time(),
+            'action' => 'generate report',
+            'reportId' => $reportId,
+        ];
 
         echo json_encode([
             "success" => true,
