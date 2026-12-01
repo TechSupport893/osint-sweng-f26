@@ -29,8 +29,11 @@ const lookupWithFallback = async (name, lookup, fallback) => {
 function MainSearch() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
 
-  const BASE_URL = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, "")}`;
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   const handleSearch = async (domain) => {
     setError("");
