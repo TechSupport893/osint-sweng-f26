@@ -41,10 +41,13 @@ export function LoginForm() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Accept": "application/json",
+            Accept: "application/json",
           },
           credentials: "same-origin",
-          body: JSON.stringify(credentials),
+          body: JSON.stringify({
+            ...credentials,
+            rememberMe: rememberMe,
+          }),
         }
       );
 

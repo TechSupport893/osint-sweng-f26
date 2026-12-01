@@ -1,89 +1,115 @@
-import { createContext, useContext, useState, useEffect } from "react";
-import { useLocation } from "react-router";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect
+} from "react";
 
-// Creates the base URL using the current host and branch.
-const host = window.location.host;
-const pathParts = window.location.pathname.split("/").filter(Boolean);
-const branch = pathParts[0] ?? "";
-const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
-
-//Shared login state for use of the whole program. Any component
-// inside <AuthProvider> can read it by calling useAuth()
+// Shared authentication context.
 const AuthContext = createContext({
   user: null,
   isLoggedIn: false,
-  login: () => {},
-  logout: () => {},
+  loading: true,
+  login: () => { },
+  logout: () => { }
 });
 
 /**
- * Wraps the app and keeps track of who is logged in.
- * user is null when logged out, or the user's data when logged in
+ * Wraps the app and maintains authentication state.
  */
 export function AuthProvider({ children }) {
-  const location = useLocation();
-  const [user, setUser] = useState(null); // null = logged out
-  const [loading, setLoading] = useState(true); // true = checking auth status
-  
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Determine the current application branch.
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
+
+  const BASE_URL = `${window.location.origin}${branch ? "/" + branch : ""}`;
+
+  // Restore the PHP session whenever the application loads.
   useEffect(() => {
-    let cancelled = false;
-    fetch(`${BASE_URL}/src/pages/private/get_auth_status.php`, 
-      { credentials: 'include' })
-      .then(res => (res.ok ? res.json() : { authenticated: false}))
-      .catch(() => ({ authenticated: false }))
-      .then(data => {
-        if(cancelled) return;
-        setUser(data.authenticated ? data.user ?? {} : null);
+    const checkSession = async () => {
+      try {
+        const response = await fetch(
+          `${BASE_URL}/src/pages/private/check_session.php`,
+          {
+            method: "GET",
+            credentials: "same-origin",
+            headers: {
+              "Accept": "application/json"
+            }
+          }
+        );
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          setUser(result.user);
+        } else {
+          setUser(null);
+        }
+
+      } catch (error) {
+        console.error("Session restoration error:", error);
+        setUser(null);
+
+      } finally {
         setLoading(false);
-      });
-      return () => { cancelled = true };
-  }, [location.pathname]);
+      }
+    };
 
-  //Call after a successful login, passing in the user's data
-  const login = (userData) => setUser(userData);
+    checkSession();
+  }, []);
 
-  //Clearing the user logs them out
-  const logout = async (reason) => {
-    setUser(null);
+  // Call after a successful login.
+  const login = (userData) => {
+    setUser(userData);
+  };
 
+  // Clear the user when logging out.
+  // Log out of the PHP session and clear React authentication.
+  const logout = async () => {
     try {
       const response = await fetch(
-        `${BASE_URL}/src/pages/private/close_session.php`,
+        `${BASE_URL}/src/pages/private/logout.php`,
         {
           method: "POST",
+          credentials: "same-origin",
           headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            reason,
-          }),
-        },
+            "Accept": "application/json"
+          }
+        }
       );
 
       const result = await response.json();
-      if (!response.ok || !result) {
-        console.error("Failed to close session:", result);
-      } else {
-        console.log("Session closed successfully:", result);
-        const actions = result.actions;
-        actions.forEach((action) => {
-          console.log("Action:", action);
-        });
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Logout failed.");
       }
-    } catch (error) {
-      console.error("Error closing session:", error);
+
+    } finally {
+      // Clear the React authentication state.
+      setUser(null);
     }
   };
 
-  //Everything in value is what components receive from useAuth()
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn: !!user, login, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoggedIn: !!user,
+        loading,
+        login,
+        logout
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
-//Shortcut so components can write useAuth() instead of useContext(AuthContext)
+// Shortcut for accessing authentication context.
 export function useAuth() {
   return useContext(AuthContext);
 }

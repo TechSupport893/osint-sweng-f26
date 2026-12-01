@@ -14,9 +14,14 @@ export default function BurgerBar() {
 
   //Log the user out and close the menu
   const handleLogout = async () => {
-    await logout("User logout");
-    setOpen(false);
-    navigate("/login");
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      setOpen(false);
+      navigate("/login");
+    }
   };
 
   return (

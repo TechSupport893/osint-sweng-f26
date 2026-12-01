@@ -19,6 +19,7 @@
 
         $email = trim($data["email"] ?? "");
         $password = $data["password"] ?? "";
+        $rememberMe = ($data["rememberMe"] ?? false) === true;
 
         // Validate required fields.
         if ($email === "" || $password === "") {
@@ -42,13 +43,11 @@
         // Connect to the database.
         $conn = connect();
 
-        // add Bind Params to prevent sql injection
-
         // Find the account associated with this email.
         $sql = "SELECT user_id, first_name, last_name, email, `password`, is_verified
-                FROM `user`
-                WHERE email = ?
-                LIMIT 1";
+                    FROM `user`
+                    WHERE email = ?
+                    LIMIT 1";
 
         $stmt = $conn->prepare($sql);
         $stmt->execute([$email]);
@@ -65,11 +64,29 @@
             exit;
         }
 
-        // Start the session and prevent session fixation.
+        // Determine the current application branch.
+        $scriptPath = $_SERVER["SCRIPT_NAME"];
+        $branch = explode("/", trim($scriptPath, "/"))[0] ?? "";
+
+        $cookiePath = $branch !== ""
+            ? "/" . $branch . "/"
+            : "/";
+
+        // Configure the session cookie BEFORE starting the session.
+        session_set_cookie_params([
+            "lifetime" => $rememberMe ? 2592000 : 0,
+            "path" => $cookiePath,
+            "secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
+            "httponly" => true,
+            "samesite" => "Lax"
+        ]);
+
+        // Start the session.
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
+        // Prevent session fixation.
         session_regenerate_id(true);
 
         // Store the user's ID in the session.
@@ -99,6 +116,9 @@
             
         }
 
+        // Store the Remember Me preference.
+        $_SESSION["remember_me"] = $rememberMe;
+
         // Return account information without the password hash.
         echo json_encode([
             "success" => true,
@@ -115,15 +135,15 @@
 
     } catch (Throwable $e) {
 
-    // Log the actual error for debugging.
-    error_log("Login error: " . $e->getMessage());
+        // Log the actual error for debugging.
+        error_log("Login error: " . $e->getMessage());
 
-    // Return a generic server error.
-    http_response_code(500);
+        // Return a generic server error.
+        http_response_code(500);
 
-    echo json_encode([
-        "success" => false,
-        "message" => "A server error occurred. Please try again."
-    ]);
-}
+        echo json_encode([
+            "success" => false,
+            "message" => "A server error occurred. Please try again."
+        ]);
+    }
 ?>
