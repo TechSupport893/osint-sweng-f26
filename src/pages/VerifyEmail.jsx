@@ -3,12 +3,14 @@ import { VerifyEmailForm } from "../components/VerifyEmailForm.jsx";
 import { Pressable } from "../components/Pressable.jsx";
 import { useState } from "react";
 import Alert from "../components/Alert.jsx";
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from "react-router";
 
 export default function VerifyEmail() {
-  const [showAlert, setShowAlert] = useState(false); //whether or not the alert will show
-  const [alertType, setAlertType] = useState("error"); //the type (color) of the alert
-  const [alertMessage, setAlertMessage] = useState(""); //the message that goes along with the alert
+  const location = useLocation();
+  const [showAlert, setShowAlert] = useState(Boolean(location.state?.message));
+  const [alertType, setAlertType] = useState(location.state?.alertType || "error");
+  const [alertMessage, setAlertMessage] = useState(location.state?.message || "");
+  const [isResending, setIsResending] = useState(false);
   const navigate = useNavigate();
 
   const host = window.location.host;
@@ -18,9 +20,36 @@ export default function VerifyEmail() {
   // Creates the base URL using the current host and branch.
   const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
+  const handleResend = async () => {
+    setIsResending(true);
+    setShowAlert(false);
+
+    try {
+      const response = await fetch(
+        `${BASE_URL}/src/pages/private/resend_verification.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      const result = await response.json();
+
+      setAlertType(response.ok && result.success ? "success" : "error");
+      setAlertMessage(result.message || "Unable to send a verification email.");
+      setShowAlert(true);
+    } catch (error) {
+      console.error("Verification email resend error:", error);
+      setAlertType("error");
+      setAlertMessage("Unable to connect to the server. Please try again.");
+      setShowAlert(true);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
   const handleSubmit = async (code) => {
-    console.log("Verification code being submitted:", code);
-    
     try {
       const response = await fetch(
         `${BASE_URL}/src/pages/private/verify.php`, 
@@ -66,7 +95,9 @@ export default function VerifyEmail() {
         <Title>Verify Email</Title>
         <VerifyEmailForm handleSubmit={handleSubmit} />
         <div>
-          <Pressable onPress={() => {}}>Resend Code</Pressable>
+          <Pressable onClick={handleResend} disabled={isResending}>
+            {isResending ? "Sending..." : "Resend Code"}
+          </Pressable>
         </div>
         <div>
           {showAlert === true && (

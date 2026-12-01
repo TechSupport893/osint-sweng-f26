@@ -3,6 +3,7 @@ import Alert from "./Alert.jsx";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Link } from "react-router";
+import { PasswordInput } from "./PasswordInput.jsx";
 
 export function LoginForm() {
   const [credentials, setCredentials] = useState({
@@ -99,16 +100,16 @@ export function LoginForm() {
       <label htmlFor="password" className="text-secondary font-bold">
         Password
       </label>
-      <input //input field for password
+      <PasswordInput
         id="password"
-        type="password"
         placeholder="Enter your password"
         className="border border-background-2 rounded-lg px-2 h-[6vh] w-full"
         value={credentials.password}
         onChange={(e) =>
           setCredentials({ ...credentials, password: e.target.value })
         }
-      ></input>
+        visibilityLabel="password"
+      />
 
       <div
         className="flex flex-row items-center gap-4 " /*a flex row containing two flex columns, one for forgot password/create account and one for submit/remember me*/

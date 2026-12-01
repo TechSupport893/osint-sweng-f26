@@ -1,52 +1,97 @@
+import { useState } from "react";
 import { Title } from "../components/Title.jsx";
 import { fetchAllDnsRecords } from "../services/dnsService.js";
 import { fetchRdapData } from "../services/rdapService.js";
 import { fetchSubdomains } from "../services/subdomainService.js";
 import { fetchCertificates } from "../services/certificateService.js";
 import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
-import { useState } from "react";
 import Alert from "../components/Alert.jsx";
+import { useNavigate } from "react-router";
+
+const lookupWithFallback = async (name, lookup, fallback) => {
+  try {
+    return { data: await lookup(), error: null };
+  } catch (lookupError) {
+    console.error(`${name} lookup failed:`, lookupError);
+    const message =
+      lookupError instanceof Error && lookupError.message
+        ? lookupError.message
+        : typeof lookupError === "string" && lookupError
+          ? lookupError
+          : `${name} lookup failed.`;
+    return {
+      data: fallback,
+      error: message,
+    };
+  }
+};
 
 function MainSearch() {
-  //state for storing DNS, RDAP, subdomain, and certificate results
-  const [dnsResults, setDnsResults] = useState({});
-  const [rdapResults, setRdapResults] = useState(null);
-  const [subdomainResults, setSubdomainResults] = useState([]);
-  const [certificateResults, setCertificateResults] = useState([]);
-  const [isValid, setIsValid] = useState(null);
-  const [message, setMessage] = useState(null);
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
 
-  // creating a base url with the current branch
-  const host = window.location.host;
-  const pathParts = window.location.pathname.split("/").filter(Boolean);
-  const branch = pathParts[0] ?? "";
-  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
+  const BASE_URL = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, "")}`;
 
   const handleSearch = async (domain) => {
-    //handle the search form submission
-    console.clear();
+    setError("");
 
-    const search = async () => {
-      const totalResults = await Promise.all([
-        //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
-        fetchAllDnsRecords(domain),
-        fetchRdapData(domain),
-        fetchSubdomains(domain),
-        fetchCertificates(domain),
+    try {
+      const sessionResponse = await fetch(
+        `${BASE_URL}/src/pages/private/search.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({ domain }),
+        },
+      );
+      if (!sessionResponse.ok) {
+        throw new Error("Unable to start the search.");
+      }
+
+      const searchResult = await sessionResponse.json();
+      console.log("Search result:", searchResult);
+
+      const [dnsLookup, rdapLookup, subdomainLookup, certificateLookup] =
+        await Promise.all([
+          lookupWithFallback("DNS", () => fetchAllDnsRecords(domain), {}),
+          lookupWithFallback("RDAP", () => fetchRdapData(domain), {}),
+          lookupWithFallback(
+            "Subdomains",
+            () => fetchSubdomains(domain),
+            [],
+          ),
+          lookupWithFallback(
+            "Certificates",
+            () => fetchCertificates(domain),
+            [],
+          ),
       ]);
-      //store the results in the respective state variables
-      setDnsResults(totalResults[0]);
-      setRdapResults(totalResults[1]);
-      setSubdomainResults(totalResults[2]);
-      setCertificateResults(totalResults[3]);
 
       const reportData = {
-        domain: domain,
-        dns_results: totalResults[0],
-        rdap_results: totalResults[1],
-        subdomain_results: totalResults[2],
-        certificate_results: totalResults[3],
+        domain,
+        dns_results: dnsLookup.data,
+        rdap_results: rdapLookup.data,
+        subdomain_results: subdomainLookup.data,
+        certificate_results: certificateLookup.data,
       };
+      const lookupWarnings = Object.fromEntries(
+        Object.entries(reportData.dns_results)
+          .filter(([, result]) => result.error)
+          .map(([type, result]) => [type, result.error]),
+      );
+      for (const [name, lookup] of [
+        ["DNS", dnsLookup],
+        ["RDAP", rdapLookup],
+        ["Subdomains", subdomainLookup],
+        ["Certificates", certificateLookup],
+      ]) {
+        if (lookup.error) {
+          lookupWarnings[name] = lookup.error;
+        }
+      }
 
       // Send report data to PHP
       const response = await fetch(
@@ -81,52 +126,38 @@ function MainSearch() {
       }
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to save report");
+        throw new Error(result.message || "Failed to save the report.");
       }
 
       console.log("Report saved successfully:", result);
-    };
-
-    const status = await fetch(
-      `${BASE_URL}/src/pages/private/validate_domain.php`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({ domain }),
-      },
-    );
-    const statusJson = await status.json();
-    if (!status.ok || !statusJson.success) {
-      setIsValid(false);
-      setMessage(statusJson.message);
-    } else {
-      setIsValid(true);
-      setMessage(statusJson.message);
-      await search();
+      navigate("/results", {
+        state: { reportId: result.report_id, lookupWarnings },
+      });
+    } catch (searchError) {
+      console.error("Search or report saving failed:", searchError);
+      setError(
+        searchError.message ||
+          "The search failed. Please try again.",
+      );
     }
   };
 
   return (
-    <>
-      <div className="body items-center">
-        <Title>Kognosint</Title>
+    <div className="body items-center">
+      <Title>Kognosint</Title>
 
-        <div className="w-[50%]">
-          <p className="text-left">
-            {
-              "> A tool that takes a domain and produces an attack-surface report built entirely from public data"
-            }
-          </p>
-          <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
-        </div>
-        {isValid === false && (
-          <Alert type="error" name="Error" description={message} />
+      <div className="w-[50%]">
+        <p className="text-left">
+          {
+            "> A tool that takes a domain and produces an attack-surface report built entirely from public data"
+          }
+        </p>
+        <DomainSearchBar handleSearch={handleSearch} />
+        {error && (
+          <Alert type="error" name="Search failed" description={error} />
         )}
       </div>
-    </>
+    </div>
   );
 }
 

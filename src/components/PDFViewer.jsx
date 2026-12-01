@@ -1,201 +1,384 @@
-import { Document, Page, Text, View, StyleSheet, PDFViewer, Font } from '@react-pdf/renderer';
+import { Fragment } from "react";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  StyleSheet,
+  PDFViewer as ReactPDFViewer,
+  Font,
+} from "@react-pdf/renderer";
+import { getReportFileName } from "../utils/reportFileName.js";
 
-Font.registerHyphenationCallback((word) => {
-  return Array.from(word);
-});
-// Styles for each component of the PDF, such as rows and cells
+Font.registerHyphenationCallback((word) => Array.from(word));
+
 const styles = StyleSheet.create({
   page: {
-    flexDirection: 'row',
+    flexDirection: "column",
     paddingVertical: 40,
+    paddingHorizontal: 40,
   },
-
   table: {
-    width: '100%',
+    width: "100%",
   },
-  
   title: {
     fontSize: 26,
     padding: 8,
-    paddingHorizontal: 40,
+    paddingHorizontal: 0,
   },
-
   text: {
     fontSize: 11,
     padding: 8,
-    paddingHorizontal: 40,
+    paddingHorizontal: 0,
   },
-  
   row: {
-    flexDirection: 'row',
-    //borderBottomWidth: 1,
-    //borderBottomColor: '#cccccc',
+    flexDirection: "row",
     minHeight: 35,
-    alignItems: 'center',
+    alignItems: "flex-start",
   },
-
+  recordRow: {
+    minHeight: 0,
+  },
+  recordListStart: {
+    marginTop: 4,
+  },
+  recordListEnd: {
+    marginBottom: 4,
+  },
+  labelColumn: {
+    width: "30%",
+    flexShrink: 0,
+  },
+  valueColumn: {
+    width: "70%",
+    flexShrink: 0,
+  },
   cell: {
-    //flex: 1,
-    //padding: 8,
     fontSize: 11,
   },
-
   header: {
-    backgroundColor: '#0099cb',
+    height: 35,
+    position: "relative",
+    marginBottom: 4,
+    alignItems: "center",
   },
-
+  headerBackground: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: -40,
+    right: -40,
+    backgroundColor: "#0099cb",
+  },
   headerText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
+    color: "#FFFFFF",
+    fontWeight: "bold",
     fontSize: 15,
-    paddingHorizontal: 40,
   },
 });
 
-const TableRow = ({ item, value }) => { //Easy way to create table rows
-  return (
-    <View style={styles.row}>
-      <Text style={[styles.cell, { paddingLeft: 40, width: '30%', fontWeight: 'bold' }]}>
-        {item}
-      </Text>
+const formatValue = (value) => {
+  if (value == null || value === "") {
+    return "N/A";
+  }
 
-      <Text style={[styles.cell, { paddingRight: 40, width: '70%' }]}>
-        {value}
-      </Text>
-    </View>
-    
-  );
+  if (Array.isArray(value)) {
+    return value.map(formatValue).join(", ");
+  }
+
+  if (typeof value === "object") {
+    return JSON.stringify(value);
+  }
+
+  return String(value);
 };
 
-const TableHeader = ({ header }) => { //Easy way to create table headers
-  return (
-    <View style={[styles.row, styles.header,]} wrap={false}>
-      <Text style={[styles.cell, styles.headerText]}>
-        {header}
-      </Text>
-    </View>
-  );
+const recordsFrom = (data) => (Array.isArray(data) ? data : []);
+
+const recordValues = (records, getValue) => {
+  const values = records
+    .map((record) => {
+      const value = getValue(record);
+      return value == null || value === ""
+        ? null
+        : formatValue(value);
+    })
+    .filter(Boolean);
+
+  if (values.length > 1) {
+    return {
+      records: values.map((value, index) => `Record ${index + 1}: ${value}`),
+    };
+  }
+
+  return { records: values.length ? values : ["N/A"] };
 };
 
-// Creates the document itself and the structure for it, with example input for now
-function MyDocument() {
+const parseTags = (record) =>
+  String(record ?? "")
+    .split(";")
+    .reduce((tags, part) => {
+      const separator = part.indexOf("=");
+      if (separator < 0) {
+        return tags;
+      }
+
+      const key = part.slice(0, separator).trim().toLowerCase();
+      const value = part.slice(separator + 1).trim().replace(/^["']|["']$/g, "");
+      if (key) {
+        tags[key] = value;
+      }
+      return tags;
+    }, {});
+
+const spfValues = (records, getValue) =>
+  recordValues(records, (record) => getValue(String(record?.record ?? "")));
+
+const spfTokens = (record) =>
+  String(record ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .split(/\s+/)
+    .filter(Boolean);
+
+const spfVersion = (record) =>
+  spfTokens(record).find((token) => /^v=/i.test(token)) ?? null;
+
+const spfFailPolicy = (record) =>
+  spfTokens(record).find((token) => /^[+\-~?]?all$/i.test(token)) ?? null;
+
+const spfSenders = (record) =>
+  spfTokens(record)
+    .filter(
+      (token) =>
+        !/^v=/i.test(token) &&
+        !/^[+\-~?]?all$/i.test(token) &&
+        !/^(?:redirect|exp)=/i.test(token),
+    )
+    .join(" ") || null;
+
+const TableRow = ({ item, value }) => {
+  const isRecordList =
+    value && typeof value === "object" && Array.isArray(value.records);
+  const values = isRecordList ? value.records : [formatValue(value)];
+  const isMultiRecordList = isRecordList && values.length > 1;
+
+  return values.map((recordValue, index) => (
+    <View
+      key={index}
+      style={
+        isMultiRecordList
+          ? [
+              styles.row,
+              styles.recordRow,
+              index === 0 && styles.recordListStart,
+              index === values.length - 1 && styles.recordListEnd,
+            ].filter(Boolean)
+          : styles.row
+      }
+      wrap={isMultiRecordList ? false : undefined}
+    >
+      <View style={styles.labelColumn}>
+        {(!isRecordList || index === 0) && (
+          <Text style={[styles.cell, { fontWeight: "bold" }]}>{item}</Text>
+        )}
+      </View>
+      <View style={styles.valueColumn}>
+        <Text style={styles.cell}>{recordValue}</Text>
+      </View>
+    </View>
+  ));
+};
+
+const TableHeader = ({ header }) => (
+  <View
+    style={[styles.row, styles.header]}
+    wrap={false}
+    minPresenceAhead={39}
+  >
+    <View style={styles.headerBackground} />
+    <Text style={[styles.cell, styles.headerText]}>{header}</Text>
+  </View>
+);
+
+export function ReportDocument({ report, lookupWarnings = {} }) {
+  const domainInformation = report.domain_information ?? {};
+  const dnsRecords = report.dns_records ?? {};
+  const sslCertificates = recordsFrom(report.ssl_certificates);
+  const nsRecords = recordsFrom(dnsRecords.NS);
+  const mxRecords = recordsFrom(dnsRecords.MX);
+  const dkimRecords = recordsFrom(dnsRecords.DKIM);
+  const spfRecords = recordsFrom(dnsRecords.SPF);
+  const dmarcRecords = recordsFrom(dnsRecords.DMARC);
+  const lookupWarningText = Object.entries(lookupWarnings)
+    .map(([type, message]) => `${type}: ${message}`)
+    .join("; ");
+  const sections = [
+    {
+      title: "Domain Information",
+      rows: [
+        { item: "Website Name", value: domainInformation.website_name },
+        { item: "Expiration Date", value: domainInformation.expiration_date },
+        { item: "Registration Date", value: domainInformation.registration_date },
+        { item: "Status Code", value: domainInformation.statuses },
+        //{ item: "Domain Information ID", value: domainInformation.domain_information_id },
+        { item: "Server", value: domainInformation.name_servers },
+      ],
+    },
+    {
+      title: "Latency",
+      rows: [{ item: "Average Ping", value: report.latency?.average_ping }],
+    },
+    {
+      title: "SSL Certificate",
+      rows: [
+        { item: "Serial Hex", value: recordValues(sslCertificates, (record) => record.serial_hex) },
+        { item: "Match", value: recordValues(sslCertificates, (record) => record.match) },
+        { item: "ID", value: recordValues(sslCertificates, (record) => record.id) },
+        { item: "Not After", value: recordValues(sslCertificates, (record) => record.not_after) },
+        { item: "Not Before", value: recordValues(sslCertificates, (record) => record.not_before) },
+        { item: "Key Algorithm", value: recordValues(sslCertificates, (record) => record.key_algorithm) },
+        { item: "Issuer", value: recordValues(sslCertificates, (record) => record.issuer) },
+      ],
+    },
+    {
+      title: "NS Record",
+      rows: [
+        { item: "Server", value: recordValues(nsRecords, (record) => record.server) },
+        { item: "TTL", value: recordValues(nsRecords, (record) => record.tts) },
+      ],
+    },
+    {
+      title: "Registrar Information",
+      rows: [
+        { item: "Name", value: report.registrar_information?.name },
+        { item: "IANA ID", value: report.registrar_information?.iana_id },
+        { item: "Abuse Email", value: report.registrar_information?.abuse_email },
+        { item: "Abuse Phone", value: report.registrar_information?.abuse_phone },
+      ],
+    },
+    {
+      title: "Subdomain",
+      rows: [
+        //{ item: "IP Address", value: "N/A" },
+        {
+          item: "Domain",
+          value: recordValues(recordsFrom(report.subdomains), (subdomain) => subdomain),
+        },
+      ],
+    },
+    {
+      title: "MX Record",
+      rows: [
+        { item: "Priority", value: recordValues(mxRecords, (record) => record.priority) },
+        { item: "TTL", value: recordValues(mxRecords, (record) => record.ttl) },
+        { item: "Mail Server", value: recordValues(mxRecords, (record) => record.mail_server) },
+      ],
+    },
+    {
+      title: "DKIM Record",
+      rows: [
+        { item: "Record", value: recordValues(dkimRecords, (record) => record.record) },
+        { item: "Selector", value: "N/A" },
+        { item: "Headers", value: recordValues(dkimRecords, (record) => parseTags(record.record).headers) },
+        { item: "Hash", value: recordValues(dkimRecords, (record) => parseTags(record.record).h) },
+        { item: "Version", value: recordValues(dkimRecords, (record) => parseTags(record.record).v) },
+        { item: "Algorithm", value: recordValues(dkimRecords, (record) => parseTags(record.record).k) },
+        { item: "Signature", value: recordValues(dkimRecords, (record) => parseTags(record.record).p) },
+      ],
+    },
+    {
+      title: "AAAA Record",
+      rows: [
+        { item: "IPv6 Address", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ipv6_address) },
+        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ttl) },
+      ],
+    },
+    {
+      title: "A Record",
+      rows: [
+        { item: "IPv4 Address", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ipv4_address) },
+        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ttl) },
+      ],
+    },
+    {
+      title: "SPF Record",
+      rows: [
+        { item: "Record", value: spfValues(spfRecords, (record) => record) },
+        { item: "Fail Policy", value: spfValues(spfRecords, spfFailPolicy) },
+        { item: "Authorized Senders", value: spfValues(spfRecords, spfSenders) },
+        { item: "Version", value: spfValues(spfRecords, spfVersion) },
+      ],
+    },
+    {
+      title: "DMARC Record",
+      rows: [
+        { item: "Record", value: recordValues(dmarcRecords, (record) => record.record) },
+        { item: "Version", value: recordValues(dmarcRecords, (record) => parseTags(record.record).v) },
+        { item: "Policy", value: recordValues(dmarcRecords, (record) => parseTags(record.record).p) },
+        { item: "Percentage", value: recordValues(dmarcRecords, (record) => parseTags(record.record).pct) },
+        { item: "RUA Report Email", value: recordValues(dmarcRecords, (record) => parseTags(record.record).rua) },
+        { item: "Forensic Reporting Options", value: recordValues(dmarcRecords, (record) => parseTags(record.record).fo) },
+        { item: "Subdomain Policy", value: recordValues(dmarcRecords, (record) => parseTags(record.record).sp) },
+        { item: "ASPF Tag", value: recordValues(dmarcRecords, (record) => parseTags(record.record).aspf) },
+        { item: "ADKIM Tag", value: recordValues(dmarcRecords, (record) => parseTags(record.record).adkim) },
+        { item: "Report Format", value: recordValues(dmarcRecords, (record) => parseTags(record.record).rf) },
+        { item: "Report Interval", value: recordValues(dmarcRecords, (record) => parseTags(record.record).ri) },
+      ],
+    },
+  ];
+
   return (
-    <Document>
+    <Document
+      title={getReportFileName(report).replace(/\.pdf$/i, "")}
+    >
       <Page size="A4" style={styles.page}>
         <View style={styles.table}>
-          
-          <View  /*Document title and basic info*/>
-            <Text style={[styles.title]}>
-              OSINT Tool Report
+          <Text style={styles.title}>OSINT Tool Report</Text>
+          <Text style={styles.text}>
+            Domain: {formatValue(domainInformation.website_name)}
+            {"\n\n"}
+            Date generated: {formatValue(report.date_time_created)}
+          </Text>
+          {lookupWarningText && (
+            <Text style={styles.text}>
+              Lookup warnings: {lookupWarningText}
             </Text>
-            <Text style={[styles.text]}>
-              Requested by: Name{'\n'}{'\n'}
-              Date generated: 01.01.2026{'\n'}{'\n'}
-            </Text>
-          </View>
-          
-          <TableHeader header="Domain Information"/>
-          <TableRow item="Website Name" value="--"/>
-          <TableRow item="Expiration Date" value="--"/>
-          <TableRow item="Registration Date" value="--"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="Status Code" value="--"/>
-          <TableRow item="Domain Information ID" value="--"/>
-          <TableRow item="Server" value="--"/>
+          )}
 
-          <TableHeader header="Latency"/>
-          <TableRow item="Average Ping" value="--"/>
-          <TableRow item="Report ID" value="--"/>
-
-          <TableHeader header="SSL Certificate"/>
-          <TableRow item="Serial Hex" value="--"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="Match" value="--"/>
-          <TableRow item="ID" value="--"/>
-          <TableRow item="Not After" value="--"/>
-          <TableRow item="Not Before" value="--"/>
-          <TableRow item="Key Algorithm" value="--"/>
-          <TableRow item="Issuer" value="--"/>
-
-          <TableHeader header="NS Record"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="Server" value="--"/>
-          <TableRow item="TTL" value="--"/>
-
-          <TableHeader header="Registrar Information"/>
-          <TableRow item="Name" value="--"/>
-          <TableRow item="IANA ID" value="--"/>
-          <TableRow item="Abuse Email" value="--"/>
-          <TableRow item="Abuse Phone" value="--"/>
-          <TableRow item="Report ID" value="--"/>
-
-          <TableHeader header="Subdomain"/>
-          <TableRow item="IP Address" value="--"/>
-          <TableRow item="Domain" value="--"/>
-          <TableRow item="Report ID" value="--"/>
-
-          <TableHeader header="MX Record"/>
-          <TableRow item="Priority" value="--"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="TTL" value="--"/>
-          <TableRow item="Mail Server" value="--"/>
-
-          <TableHeader header="DKIM Record"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="Record" value="--"/>
-          <TableRow item="Selector" value="--"/>
-          <TableRow item="Headers" value="--"/>
-          <TableRow item="Hash" value="--"/>
-          <TableRow item="Version" value="--"/>
-          <TableRow item="Algorithm" value="--"/>
-          <TableRow item="Signature" value="--"/>
-
-          <TableHeader header="AAAA Record"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="IPv6 Address" value="--"/>
-          <TableRow item="TTL" value="--"/>
-
-          <TableHeader header="A Record"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="IPv4 Address" value="--"/>
-          <TableRow item="TTL" value="--"/>
-
-          <TableHeader header="SPF Record"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="Record" value="--"/>
-          <TableRow item="Fail Policy" value="--"/>
-          <TableRow item="Authorized Senders" value="--"/>
-          <TableRow item="Version" value="--"/>
-
-          <TableHeader header="DMARC Record"/>
-          <TableRow item="Report ID" value="--"/>
-          <TableRow item="Record" value="--"/>
-          <TableRow item="Version" value="--"/>
-          <TableRow item="Policy" value="--"/>
-          <TableRow item="Percentage" value="--"/>
-          <TableRow item="RUA Report Email" value="--"/>
-          <TableRow item="Forensic Reporting
-          Options" value="--"/>
-          <TableRow item="Subdomain Policy" value="--"/>
-          <TableRow item="ASPF Tag" value="--"/>
-          <TableRow item="ADKIM Tag" value="--"/>
-          <TableRow item="Report Format" value="--"/>
-          <TableRow item="Report Interval" value="--"/>
-          
+          {sections.map(({ title, rows }) => (
+            <Fragment key={title}>
+              <TableHeader header={title} />
+              {rows.map(({ item, value }, index) => (
+                <TableRow
+                  key={`${title}-${item}-${index}`}
+                  item={item}
+                  value={value}
+                />
+              ))}
+            </Fragment>
+          ))}
         </View>
       </Page>
     </Document>
   );
 }
 
-
-export default function PDFGenerator() { //contains information about the actual viewer itself
+export default function PDFGenerator({ report, lookupWarnings }) {
   return (
     <div className="w-full flex justify-center py-8">
       <div className="w-full max-w-[800px] h-[1170px]">
-        <PDFViewer width="100%" height="100%" style={{ border: "none" }}>
-          <MyDocument />
-        </PDFViewer>
+        <ReactPDFViewer
+          title={getReportFileName(report)}
+          width="100%"
+          height="100%"
+          style={{ border: "none" }}
+        >
+          <ReportDocument
+            report={report}
+            lookupWarnings={lookupWarnings}
+          />
+        </ReactPDFViewer>
       </div>
     </div>
   );

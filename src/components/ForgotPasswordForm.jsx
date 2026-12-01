@@ -1,12 +1,51 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
+import { getAppBaseUrl } from "../utils/appBaseUrl.js";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
-  const [showAlert, setShowAlert] = useState(false);
+  const [requestState, setRequestState] = useState("idle");
+  const [requestMessage, setRequestMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Check whether email is in an appropriate format.
-  const emailValid = email.includes("@") && email.includes(".");
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  async function requestPasswordReset(event) {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setRequestState("idle");
+
+    try {
+      const response = await fetch(
+        `${getAppBaseUrl()}/src/pages/private/forgot_password.php`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email }),
+        },
+      );
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Password reset request failed.");
+      }
+
+      setRequestMessage(
+        "If an account exists with this email address, further instructions have been sent.",
+      );
+      setRequestState("success");
+    } catch (error) {
+      console.error("Password reset request error:", error);
+      setRequestMessage(
+        "Unable to process the request right now. Please try again later.",
+      );
+      setRequestState("error");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <div
@@ -19,9 +58,10 @@ export function ForgotPasswordForm() {
       </h1>
 
       {/* Form container */}
-      <div
+      <form
         id="search"
         className="flex flex-col gap-3 border-2 border-[#55c5dd] rounded-lg w-full max-w-[334px] min-h-[179px] p-8"
+        onSubmit={requestPasswordReset}
       >
         {/* Email label */}
         <label
@@ -36,41 +76,40 @@ export function ForgotPasswordForm() {
         <input
           data-testid="email"
           id="email"
-          type="text"
+          type="email"
           placeholder="Enter your email"
+          autoComplete="email"
+          required
           value={email}
           className="border border-[#55c5dd] rounded-md px-2 h-[42px] w-full text-center text-gray-500 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0099cb]"
           onChange={(event) => {
             setEmail(event.target.value);
-            setShowAlert(false);
+            setRequestState("idle");
           }}
         />
 
         {/* Submit button */}
         <button
-          type="button"
-          disabled={!emailValid}
-          onClick={() => {
-            setShowAlert(true);
-          }}
+          type="submit"
+          disabled={!emailValid || isSubmitting}
           className={`border rounded-lg px-8 py-2 mx-auto font-semibold text-white ${
-            emailValid
+            emailValid && !isSubmitting
               ? "bg-[#0099cb] hover:bg-[#0085b3] cursor-pointer"
               : "bg-gray-400 cursor-not-allowed"
           }`}
         >
-          Enter
+          {isSubmitting ? "Sending..." : "Enter"}
         </button>
 
         {/* Success alert */}
-        {showAlert && (
+        {requestState !== "idle" && (
           <Alert
-            type="success"
+            type={requestState === "success" ? "success" : "error"}
             name="Forgot Password"
-            description="If an account exists with this email address, further instructions have been sent."
+            description={requestMessage}
           />
         )}
-      </div>
+      </form>
     </div>
   );
 }
