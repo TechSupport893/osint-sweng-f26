@@ -1,8 +1,16 @@
 <?php
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
     require_once __DIR__ . "/connect.php";
     require_once __DIR__ ."/find_latency.php";
 
     header("Content-Type: application/json");
+
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     // Helper function to insert standard DNS records
     function insertDnsRecords($conn, $records, $sql, $reportId, $values) {
@@ -26,8 +34,19 @@
     }
 
     try {
+        $userId = $_SESSION["user_id"] ?? null;
+        if (!is_numeric($userId) || (int) $userId <= 0) {
+            http_response_code(401);
+            echo json_encode([
+                "success" => false,
+                "message" => "You must be logged in to save a report."
+            ]);
+            exit;
+        }
+
         // Receive React request
-        $data = json_decode(file_get_contents("php://input"), true);
+        $data = json_decode(
+            file_get_contents("php://input"), true);
 
         if (!$data || empty($data["domain"])) {
             throw new Exception("Invalid report data.");
@@ -35,15 +54,18 @@
 
         $dns = $data["dns_results"] ?? [];
 
+        $currentUser = $_SESSION["user_id"];
         $conn = connect();
         $conn->beginTransaction();
 
         // 1. Create report
         $stmt = $conn->prepare(
-            "INSERT INTO report (date_time_created)
-            VALUES (NOW())"
+            "INSERT INTO report (date_time_created, user_id)
+            VALUES (NOW(), :user_id)"
         );
-        $stmt->execute();
+        $stmt->execute([
+            ":user_id" => (int) $userId
+        ]);
 
         $reportId = $conn->lastInsertId();
 
@@ -187,23 +209,21 @@
 
         foreach ($statuses as $status) {
 
-            // Find the domain_status_id
-            $stmt = $conn->prepare(
-                "SELECT domain_status_id
-                FROM domain_status
-                WHERE status_code = :status"
-            );
+            $status = trim((string) $status);
+            if ($status === "") {
+                continue;
+            }
 
+            $stmt = $conn->prepare(
+                "INSERT INTO domain_status (status_code)
+                VALUES (:status)
+                ON DUPLICATE KEY UPDATE
+                    domain_status_id = LAST_INSERT_ID(domain_status_id)"
+            );
             $stmt->execute([
                 ":status" => $status
             ]);
-
-            $statusId = $stmt->fetchColumn();
-
-            // Skip statuses that don't exist in the database
-            if ($statusId === false) {
-                continue;
-            }
+            $statusId = $conn->lastInsertId();
 
             // Connect the status to the domain information
             $stmt = $conn->prepare(

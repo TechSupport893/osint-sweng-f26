@@ -2,6 +2,7 @@
     header("Content-Type: application/json");
 
     require_once __DIR__ . "/connect.php";
+    require('generate_code.php');
 
     try {
         // Read the JSON sent by React.
@@ -90,7 +91,30 @@
 
         // Store the user's ID in the session.
         $_SESSION["user_id"] = $user["user_id"];
+        // Initialize session log array if not already set
+        if (!isset($_SESSION["session_log"])) {
+            $_SESSION["session_log"] = array([
+                "timestamp" => time(),
+                "action" => "user login"
+            ]);
+        } else {
+            // Log the login action in the session log
+            $_SESSION["session_log"][] = [
+                "timestamp" => time(),
+                "action" => "user login"
+            ];
+        }
         $_SESSION["last_active"] = time();
+        $_SESSION["session_start"] = time();
+        $_SESSION["duration"] = 0; // Initialize session duration to 0
+        
+        if (!$user["is_verified"]) {
+            $passcode = generateCode( $user["user_id"]);
+            // Include generated passcode in session
+            $_SESSION["verification_code"] = $passcode;
+            $_SESSION["verification_expiration_time"] = time() + 300; // Set expiration time for 5 minutes from now
+            
+        }
 
         // Store the Remember Me preference.
         $_SESSION["remember_me"] = $rememberMe;
@@ -104,8 +128,9 @@
                 "first_name" => $user["first_name"],
                 "last_name" => $user["last_name"],
                 "email" => $user["email"],
-                "is_verified" => (bool) $user["is_verified"]
-            ]
+                "is_verified" =>  $user["is_verified"]
+            ],
+            "passcode" => $passcode ?? null
         ]);
 
     } catch (Throwable $e) {

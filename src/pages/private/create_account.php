@@ -7,10 +7,11 @@
     header("Access-Control-Allow-Headers: Content-Type");
 
 
-    require_once('connect.php');
-    require('generate_code.php');
+    require_once __DIR__ . '/connect.php';
+    require_once __DIR__ . '/generate_code.php';
+    $accountCreated = false;
 
-    //Accept preflight OPTIONS request
+    // Accept preflight OPTIONS request
     if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
         http_response_code(200);
         exit;
@@ -63,38 +64,28 @@
             ":email" => $email,
             ":passwordHash" => $passwordHash
         ]);
+        $accountCreated = true;
 
-        //Gather user ID from database
-        
-
+        // Gather user ID from database
+        $userId = $conn->lastInsertId();
         // Start the session and prevent session fixation.
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-
         session_regenerate_id(true);
         
-        //Generate Verification Code
-        $userId = $conn->lastInsertId();
+        // Generate Verification Code
         $_SESSION["user_id"] = $userId;
-        $verificationCode = generateCode($userId);
-        $_SESSION["verification_expiration_time"] = time() + 300;
-        $_SESSION["verification_code"] = $verificationCode;
-        // Initialize session log array if not already set
-        $_SESSION["session_log"] = array();
-        // Log the account creation action in the session log
-        $_SESSION["session_log"][] = json_encode([
-            "timestamp" => time(),
-            "action" => "account_created"
-        ]);
+        $passcode = generateCode($userId);
 
+        require_once __DIR__ . '/send_verification_email.php';
+        sendVerificationEmail($email, (string) $passcode);
+        $_SESSION["verification_email_sent_at"] = time();
 
-
-        
         http_response_code(200);
         echo json_encode([
             "success" => true,
-            "message" => "Account created successfully.",
+            "message" => "Account created successfully. Check your email for the verification code.",
         ]);
         
 
@@ -113,5 +104,14 @@
                 "message" => "Database error."
             ]);
         }
+    }
+    catch(Throwable $e) {
+        error_log("Account creation or verification email error: " . $e->getMessage());
+        http_response_code(500);
+        echo json_encode([
+            "success" => false,
+            "accountCreated" => $accountCreated,
+            "message" => "Account created, but the verification email could not be sent. Use Resend Code to try again."
+        ]);
     }
 ?>
