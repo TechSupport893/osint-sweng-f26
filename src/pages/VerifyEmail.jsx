@@ -1,4 +1,5 @@
 import { Title } from "../components/Title.jsx";
+import { Link } from "react-router";
 import { VerifyEmailForm } from "../components/VerifyEmailForm.jsx";
 import { Pressable } from "../components/Pressable.jsx";
 import { useState } from "react";
@@ -99,7 +100,7 @@ export default function VerifyEmail() {
             {isResending ? "Sending..." : "Resend Code"}
           </Pressable>
         </div>
-        <div>
+        <div className="w-100">
           {showAlert === true && (
             <Alert
               type={alertType}
@@ -108,6 +109,12 @@ export default function VerifyEmail() {
             />
           )}
         </div>
+        {alertType === "success" && (
+          <div>
+            Click <Link to="/" className="underline text-background-2">here</Link> for manual redirection:
+            
+          </div>
+        )}
       </div>
     </>
   );

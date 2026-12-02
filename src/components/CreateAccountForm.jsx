@@ -34,7 +34,6 @@ export function CreateAccountForm() {
   const passwordValid = passwordCriteria.every((criterion) => criterion.valid);
 
   async function createAccount() {
-
     const response = await fetch(
       `${BASE_URL}/src/pages/private/create_account.php`,
       {
@@ -48,7 +47,7 @@ export function CreateAccountForm() {
           email,
           password,
         }),
-      }
+      },
     );
 
     const result = await response.json();
@@ -157,7 +156,7 @@ export function CreateAccountForm() {
         disabled={!passwordValid}
         onClick={async () => {
           setShowAlert(false);
-          console.log("Account creation initiated.")
+          console.log("Account creation initiated.");
           try {
             const result = await createAccount();
             if (result?.success || result?.accountCreated) {

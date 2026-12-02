@@ -25,7 +25,6 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
 
   const onPress = async (e) => {
     e.preventDefault();
-    console.log(`current pathname: ${pathname}`);
     const response = await fetch(
       `${BASE_URL}/src/pages/private/check_inactive.php`,
       {
