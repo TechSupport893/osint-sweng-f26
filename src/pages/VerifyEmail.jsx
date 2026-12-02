@@ -4,10 +4,9 @@ import { VerifyEmailForm } from "../components/VerifyEmailForm.jsx";
 import { Pressable } from "../components/Pressable.jsx";
 import { useState } from "react";
 import Alert from "../components/Alert.jsx";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 export default function VerifyEmail() {
-  const location = useLocation();
   const [showAlert, setShowAlert] = useState(false);
   const [alertType, setAlertType] = useState(null);
   const [alertMessage, setAlertMessage] = useState("");
@@ -38,7 +37,7 @@ export default function VerifyEmail() {
       const result = await response.json();
 
       setAlertType(response.ok && result.success ? "success" : "error");
-      setAlertMessage(result.message || "Unable to send a verification email.");
+      setAlertMessage(result.success ? "Verification email sent successfully. Please check your inbox." : "Unable to send a verification email.");
       setShowAlert(true);
     } catch (error) {
       console.error("Verification email resend error:", error);
@@ -69,7 +68,7 @@ export default function VerifyEmail() {
         setShowAlert(true);
         setAlertMessage("Verification Failed. Please Try again.");
         return;
-      } else if (response.ok && result.success) {
+      } else {
         setAlertType("success");
         setShowAlert(true);
         setAlertMessage(
@@ -99,7 +98,7 @@ export default function VerifyEmail() {
           </Pressable>
         </div>
         <div className="w-100 self-center">
-          {showAlert === true && (
+          {showAlert && (
             <>
               <Alert
                 type={alertType}

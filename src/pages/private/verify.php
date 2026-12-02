@@ -66,7 +66,7 @@ try {
 
     //Compare codes
     if ((string) $code !== (string) $codeToCompare) {
-        http_response_code(400);
+        http_response_code(401);
         echo json_encode([
             "success" => false,
             "message"=> "Invalid code entered. Please try again."
