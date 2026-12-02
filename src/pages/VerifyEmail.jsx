@@ -9,8 +9,12 @@ import { useLocation, useNavigate } from "react-router";
 export default function VerifyEmail() {
   const location = useLocation();
   const [showAlert, setShowAlert] = useState(Boolean(location.state?.message));
-  const [alertType, setAlertType] = useState(location.state?.alertType || "error");
-  const [alertMessage, setAlertMessage] = useState(location.state?.message || "");
+  const [alertType, setAlertType] = useState(
+    location.state?.alertType || "error",
+  );
+  const [alertMessage, setAlertMessage] = useState(
+    location.state?.message || "",
+  );
   const [isResending, setIsResending] = useState(false);
   const navigate = useNavigate();
 
@@ -52,9 +56,7 @@ export default function VerifyEmail() {
 
   const handleSubmit = async (code) => {
     try {
-      const response = await fetch(
-        `${BASE_URL}/src/pages/private/verify.php`, 
-        {
+      const response = await fetch(`${BASE_URL}/src/pages/private/verify.php`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -100,8 +102,8 @@ export default function VerifyEmail() {
             {isResending ? "Sending..." : "Resend Code"}
           </Pressable>
         </div>
-        <div className="w-100">
-          {showAlert === true && (
+        <div className="w-100 self-center">
+          {showAlert !== true && (
             <Alert
               type={alertType}
               name={alertType !== "success" ? "Error" : "Success"}
@@ -111,8 +113,11 @@ export default function VerifyEmail() {
         </div>
         {alertType === "success" && (
           <div>
-            Click <Link to="/" className="underline text-background-2">here</Link> for manual redirection:
-            
+            Click{" "}
+            <Link to="/" className="underline text-background-2">
+              here
+            </Link>{" "}
+            for manual redirection:
           </div>
         )}
       </div>
