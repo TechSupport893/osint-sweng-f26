@@ -11,7 +11,7 @@
 
         // Check whether a user ID exists in the session.
         if (!isset($_SESSION["user_id"])) {
-            http_response_code(401);
+            http_response_code(200);
 
             echo json_encode([
                 "success" => false,
