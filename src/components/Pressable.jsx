@@ -44,7 +44,7 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
     }
     console.log(result.message);
 
-    if(result.inactive && pathExceptions.filter((path) => path === pathname).length === 0) {
+    if(result.inactive && pathExceptions.filter((path) => path === pathname).length !== 0) {
       console.warn("Account is inactive. Ending session");
       localStorage.clear();
       await logout("Session inactive");
