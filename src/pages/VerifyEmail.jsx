@@ -111,10 +111,10 @@ export default function VerifyEmail() {
             />
           )}
         </div>
-        {alertType === "success" && (
+        {alertType === "success"  && showAlert === true && (
           <div>
             Click{" "}
-            <Link to="/" className="underline text-background-2">
+            <Link to="/login" className="underline text-background-2">
               here
             </Link>{" "}
             for manual redirection:
