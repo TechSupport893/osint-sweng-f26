@@ -7,6 +7,13 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
   const navigate = useNavigate();
 
   const resolvedDisabled = disabled ?? false;
+  const className =
+    styles ??
+    `border bg-background-2 rounded-2xl px-4 text-lg font-bold ${
+      resolvedDisabled
+        ? "opacity-50 cursor-not-allowed"
+        : "cursor-pointer"
+    }`;
 
   // Creates the base URL using the current host and branch.
   const host = window.location.host;
@@ -51,7 +58,7 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
       data-testid="pressable-button"
       onClick={(e) => onPress(e)}
       disabled={resolvedDisabled}
-      className={styles}
+      className={className}
     >
       {children}
     </button>
