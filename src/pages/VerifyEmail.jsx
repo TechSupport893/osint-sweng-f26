@@ -112,7 +112,7 @@ export default function VerifyEmail() {
                     <Link to="/login" className="underline text-background-2">
                       here
                     </Link>{" "}
-                    for manual redirection:
+                    for manual redirection
                   </>
                 )}
               </div>
