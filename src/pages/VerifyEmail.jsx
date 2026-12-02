@@ -8,13 +8,9 @@ import { useLocation, useNavigate } from "react-router";
 
 export default function VerifyEmail() {
   const location = useLocation();
-  const [showAlert, setShowAlert] = useState(Boolean(location.state?.message));
-  const [alertType, setAlertType] = useState(
-    location.state?.alertType || "error",
-  );
-  const [alertMessage, setAlertMessage] = useState(
-    location.state?.message || "",
-  );
+  const [showAlert, setShowAlert] = useState(false);
+  const [alertType, setAlertType] = useState(null);
+  const [alertMessage, setAlertMessage] = useState("");
   const [isResending, setIsResending] = useState(false);
   const navigate = useNavigate();
 
@@ -103,23 +99,27 @@ export default function VerifyEmail() {
           </Pressable>
         </div>
         <div className="w-100 self-center">
-          {showAlert !== true && (
-            <Alert
-              type={alertType}
-              name={alertType !== "success" ? "Error" : "Success"}
-              description={alertMessage}
-            />
+          {showAlert === true && (
+            <>
+              <Alert
+                type={alertType}
+                name={alertType !== "success" ? "Error" : "Success"}
+                description={alertMessage}
+              />
+              <div>
+                {alertType === "success" && (
+                  <>
+                    Click{" "}
+                    <Link to="/login" className="underline text-background-2">
+                      here
+                    </Link>{" "}
+                    for manual redirection:
+                  </>
+                )}
+              </div>
+            </>
           )}
         </div>
-        {alertType === "success"  && showAlert === true && (
-          <div>
-            Click{" "}
-            <Link to="/login" className="underline text-background-2">
-              here
-            </Link>{" "}
-            for manual redirection:
-          </div>
-        )}
       </div>
     </>
   );
