@@ -1,13 +1,15 @@
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 
 export const Pressable = ({ onClick, children, disabled, styles }) => {
 
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const pathExceptions = ["/login", "/register","/forgot-password", "/verify-email"];
 
   const resolvedDisabled = disabled ?? false;
-  const className =
+  const resolvedStyles =
     styles ??
     `border bg-background-2 rounded-2xl px-4 text-lg font-bold ${
       resolvedDisabled
@@ -42,7 +44,7 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
     }
     console.log(result.message);
 
-    if(result.inactive) {
+    if(result.inactive && pathExceptions.filter((path) => path === pathname).length === 0) {
       console.warn("Account is inactive. Ending session");
       localStorage.clear();
       await logout("Session inactive");
@@ -58,7 +60,7 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
       data-testid="pressable-button"
       onClick={(e) => onPress(e)}
       disabled={resolvedDisabled}
-      className={className}
+      className={resolvedStyles}
     >
       {children}
     </button>
