@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth";
 import Alert from "../components/Alert.jsx";
 import { getAppBaseUrl } from "../utils/appBaseUrl.js";
 

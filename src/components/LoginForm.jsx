@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
 import { useNavigate } from "react-router";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth";
 import { Link } from "react-router";
 import { PasswordInput } from "./PasswordInput.jsx";
 

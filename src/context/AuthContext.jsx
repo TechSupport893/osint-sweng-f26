@@ -1,18 +1,14 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect
-} from "react";
+import { useState, useEffect } from "react";
+import { AuthContext } from "./AuthContext";
 
 // Shared authentication context.
-const AuthContext = createContext({
-  user: null,
-  isLoggedIn: false,
-  loading: true,
-  login: () => { },
-  logout: () => { }
-});
+// export const AuthContext = createContext({
+//   user: null,
+//   isLoggedIn: false,
+//   loading: true,
+//   login: () => {},
+//   logout: () => {},
+// });
 
 /**
  * Wraps the app and maintains authentication state.
@@ -37,9 +33,9 @@ export function AuthProvider({ children }) {
             method: "GET",
             credentials: "same-origin",
             headers: {
-              "Accept": "application/json"
-            }
-          }
+              Accept: "application/json",
+            },
+          },
         );
 
         const result = await response.json();
@@ -49,18 +45,16 @@ export function AuthProvider({ children }) {
         } else {
           setUser(null);
         }
-
       } catch (error) {
         console.error("Session restoration error:", error);
         setUser(null);
-
       } finally {
         setLoading(false);
       }
     };
 
     checkSession();
-  }, []);
+  }, [BASE_URL]);
 
   // Call after a successful login.
   const login = (userData) => {
@@ -71,23 +65,19 @@ export function AuthProvider({ children }) {
   // Log out of the PHP session and clear React authentication.
   const logout = async () => {
     try {
-      const response = await fetch(
-        `${BASE_URL}/src/pages/private/logout.php`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Accept": "application/json"
-          }
-        }
-      );
+      const response = await fetch(`${BASE_URL}/src/pages/private/logout.php`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      });
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Logout failed.");
       }
-
     } finally {
       // Clear the React authentication state.
       setUser(null);
@@ -101,7 +91,7 @@ export function AuthProvider({ children }) {
         isLoggedIn: !!user,
         loading,
         login,
-        logout
+        logout,
       }}
     >
       {children}
@@ -110,6 +100,6 @@ export function AuthProvider({ children }) {
 }
 
 // Shortcut for accessing authentication context.
-export function useAuth() {
-  return useContext(AuthContext);
-}
+// export function useAuth() {
+//   return useContext(AuthContext);
+// }

@@ -39,22 +39,17 @@ function MainSearch() {
     setError("");
 
     try {
-
       const [dnsLookup, rdapLookup, subdomainLookup, certificateLookup] =
         await Promise.all([
           lookupWithFallback("DNS", () => fetchAllDnsRecords(domain), {}),
           lookupWithFallback("RDAP", () => fetchRdapData(domain), {}),
-          lookupWithFallback(
-            "Subdomains",
-            () => fetchSubdomains(domain),
-            [],
-          ),
+          lookupWithFallback("Subdomains", () => fetchSubdomains(domain), []),
           lookupWithFallback(
             "Certificates",
             () => fetchCertificates(domain),
             [],
           ),
-      ]);
+        ]);
 
       const reportData = {
         domain,
@@ -108,6 +103,7 @@ function MainSearch() {
       } catch (error) {
         throw new Error(
           `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`,
+          { cause: error },
         );
       }
 
@@ -121,10 +117,7 @@ function MainSearch() {
       });
     } catch (searchError) {
       console.error("Search or report saving failed:", searchError);
-      setError(
-        searchError.message ||
-          "The search failed. Please try again.",
-      );
+      setError(searchError.message || "The search failed. Please try again.");
     }
   };
 

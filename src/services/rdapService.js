@@ -9,6 +9,6 @@ export const fetchRdapData = async (domain) => {
     });
     return response.data || {}; //return retrieved RDAP data or an empty object if none is found
   } catch (err) {
-    throw new Error(`RDAP lookup failed: ${err.message}`);
+    throw new Error(`RDAP lookup failed: ${err.message}`, { cause: err });
   }
 };
