@@ -25,3 +25,7 @@ dist/
 *.sw?
 package-lock.json
 package-lock.json
+
+.env
+.env.*
+!.env.example

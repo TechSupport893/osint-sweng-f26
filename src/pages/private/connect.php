@@ -1,10 +1,12 @@
 <?php
     function connect(): PDO {
-        $host = '172.17.0.1';
-        $db   = 'kognosint_db';
-        $user = 'kognosint';
-        $pass = 'Kognosint2026';
-        $port = 3306;
+        // Read database settings from environment variables.
+        // Defaults preserve the current development server configuration.
+        $host = getenv('DB_HOST') ?: '172.17.0.1';
+        $db   = getenv('DB_NAME') ?: 'kognosint_db';
+        $user = getenv('DB_USER') ?: 'kognosint';
+        $pass = getenv('DB_PASSWORD') ?: 'password';
+        $port = getenv('DB_PORT') ?: '3306';
 
         $dsn = "mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4";
 
@@ -13,7 +15,8 @@
             $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             return $conn;
         } catch (PDOException $e) {
-            die("Connection failed: " . $e->getMessage());
+            error_log("Database connection failed: " . $e->getMessage());
+            die("Unable to connect to the database.");
         }
     }
 ?>
