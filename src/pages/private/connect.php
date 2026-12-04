@@ -5,7 +5,7 @@
         $host = getenv('DB_HOST') ?: '172.17.0.1';
         $db   = getenv('DB_NAME') ?: 'kognosint_db';
         $user = getenv('DB_USER') ?: 'kognosint';
-        $pass = getenv('DB_PASSWORD') ?: 'password';
+        $pass = getenv('DB_PASSWORD') ?: 'Kognosint2026';
         $port = getenv('DB_PORT') ?: '3306';
 
         $dsn = "mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4";
