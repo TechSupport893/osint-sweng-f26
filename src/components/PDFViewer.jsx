@@ -36,6 +36,11 @@ const styles = StyleSheet.create({
     minHeight: 35,
     alignItems: "flex-start",
   },
+  registrationWarning: {
+    color: "#CC1818",
+    fontSize: 10,
+    marginTop: 3,
+  },
   recordRow: {
     minHeight: 0,
   },
@@ -118,6 +123,14 @@ const formatReportDateTime = (value) => {
   });
 };
 
+const isRegisteredInPastWeek = (registrationDate) => {
+  const registrationTime = Date.parse(registrationDate);
+  const age = Date.now() - registrationTime;
+  const oneWeekInMilliseconds = 7 * 24 * 60 * 60 * 1000;
+
+  return Number.isFinite(registrationTime) && age >= 0 && age <= oneWeekInMilliseconds;
+};
+
 const recordsFrom = (data) => (Array.isArray(data) ? data : []);
 const MAX_DISPLAYED_RECORDS = 30;
 
@@ -187,7 +200,7 @@ const spfSenders = (record) =>
     )
     .join(" ") || null;
 
-const TableRow = ({ item, value }) => {
+const TableRow = ({ item, value, notice }) => {
   const displayValue =
     Array.isArray(value) && value.length > MAX_DISPLAYED_RECORDS
       ? recordValues(value, (record) => record)
@@ -223,6 +236,9 @@ const TableRow = ({ item, value }) => {
       </View>
       <View style={styles.valueColumn}>
         <Text style={styles.cell}>{recordValue}</Text>
+        {!isRecordList && notice && (
+          <Text style={styles.registrationWarning}>{notice}</Text>
+        )}
       </View>
     </View>
   ));
@@ -257,7 +273,13 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
       rows: [
         { item: "Website Name", value: domainInformation.website_name },
         { item: "Expiration Date", value: domainInformation.expiration_date },
-        { item: "Registration Date", value: domainInformation.registration_date },
+        {
+          item: "Registration Date",
+          value: domainInformation.registration_date,
+          notice: isRegisteredInPastWeek(domainInformation.registration_date)
+            ? "Domain registered in the past week"
+            : null,
+        },
         { item: "Status Code", value: domainInformation.statuses },
         //{ item: "Domain Information ID", value: domainInformation.domain_information_id },
         { item: "Server", value: domainInformation.name_servers },
@@ -387,11 +409,12 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
           {sections.map(({ title, rows }) => (
             <Fragment key={title}>
               <TableHeader header={title} />
-              {rows.map(({ item, value }, index) => (
+              {rows.map(({ item, value, notice }, index) => (
                 <TableRow
                   key={`${title}-${item}-${index}`}
                   item={item}
                   value={value}
+                  notice={notice}
                 />
               ))}
             </Fragment>

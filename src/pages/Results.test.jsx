@@ -7,7 +7,9 @@ import { getReportFileName } from "../utils/reportFileName.js";
 vi.mock("@react-pdf/renderer", () => ({
   Document: ({ children }) => <div>{children}</div>,
   Page: ({ children }) => <div>{children}</div>,
-  Text: ({ children }) => <span>{children}</span>,
+  Text: ({ children, style }) => (
+    <span data-pdf-style={JSON.stringify(style)}>{children}</span>
+  ),
   View: ({ children }) => <div>{children}</div>,
   PDFViewer: ({ children, title, style }) => (
     <div data-testid="pdf-viewer" title={title} style={style}>
@@ -96,6 +98,44 @@ describe("Results Integration Tests", () => {
     expect(
       screen.getAllByText("(more records hidden for readability)"),
     ).toHaveLength(3);
+
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a red notice for domains registered within the past week", async () => {
+    const report = {
+      report_id: 9,
+      domain_information: {
+        website_name: "recent.example",
+        registration_date: new Date(
+          Date.now() - 3 * 24 * 60 * 60 * 1000,
+        ).toISOString(),
+      },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true, report }),
+      }),
+    );
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          { pathname: "/results", state: { reportId: 9 } },
+        ]}
+      >
+        <Results />
+      </MemoryRouter>,
+    );
+
+    const notice = await screen.findByText(
+      "Domain registered in the past week",
+    );
+    expect(JSON.parse(notice.getAttribute("data-pdf-style"))).toMatchObject({
+      color: "#CC1818",
+    });
 
     vi.unstubAllGlobals();
   });
@@ -196,6 +236,9 @@ describe("Results Integration Tests", () => {
     expect(screen.getAllByText("IPv4 Address")).toHaveLength(1);
     expect(screen.getByText("smtp.example.com")).toBeInTheDocument();
     expect(screen.queryByText("Record 1: smtp.example.com")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Domain registered in the past week"),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("Record 1: api.example.com")).toBeInTheDocument();
     expect(screen.getByText("Record 2: www.example.com")).toBeInTheDocument();
     expect(
