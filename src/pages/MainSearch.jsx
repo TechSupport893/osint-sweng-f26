@@ -73,7 +73,10 @@ function MainSearch() {
           lookupWarnings[name] = lookup.error;
         }
       }
-
+        if (Object.values(lookupWarnings).filter((warning) => warning != null).length == 4) {
+          setError("Domain does not exist.");
+          return;
+        }
       // Send report data to PHP
       const response = await fetch(
         `${BASE_URL}/src/pages/private/save_report.php`,
