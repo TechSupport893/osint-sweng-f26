@@ -93,7 +93,33 @@ const formatValue = (value) => {
   return String(value);
 };
 
+const formatReportDateTime = (value) => {
+  if (value == null || value === "" || value === "N/A") {
+    return formatValue(value);
+  }
+
+  const timestamp = String(value).trim().replace(" ", "T");
+  const utcTimestamp = /(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp)
+    ? timestamp
+    : `${timestamp}Z`;
+  const date = new Date(utcTimestamp);
+
+  if (Number.isNaN(date.getTime())) {
+    return formatValue(value);
+  }
+
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+};
+
 const recordsFrom = (data) => (Array.isArray(data) ? data : []);
+const MAX_DISPLAYED_SUBDOMAINS = 30;
 
 const recordValues = (records, getValue) => {
   const values = records
@@ -226,6 +252,36 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
       ],
     },
     {
+      title: "NS Record",
+      rows: [
+        { item: "Server", value: recordValues(nsRecords, (record) => record.server) },
+        { item: "TTL", value: recordValues(nsRecords, (record) => record.tts) },
+      ],
+    },
+    {
+      title: "A Record",
+      rows: [
+        { item: "IPv4 Address", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ipv4_address) },
+        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ttl) },
+      ],
+    },
+    {
+      title: "AAAA Record",
+      rows: [
+        { item: "IPv6 Address", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ipv6_address) },
+        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ttl) },
+      ],
+    },
+    {
+      title: "Registrar Information",
+      rows: [
+        { item: "Name", value: report.registrar_information?.name },
+        { item: "IANA ID", value: report.registrar_information?.iana_id },
+        { item: "Abuse Email", value: report.registrar_information?.abuse_email },
+        { item: "Abuse Phone", value: report.registrar_information?.abuse_phone },
+      ],
+    },
+    {
       title: "Latency",
       rows: [{ item: "Average Ping", value: report.latency?.average_ping }],
     },
@@ -242,28 +298,15 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
       ],
     },
     {
-      title: "NS Record",
-      rows: [
-        { item: "Server", value: recordValues(nsRecords, (record) => record.server) },
-        { item: "TTL", value: recordValues(nsRecords, (record) => record.tts) },
-      ],
-    },
-    {
-      title: "Registrar Information",
-      rows: [
-        { item: "Name", value: report.registrar_information?.name },
-        { item: "IANA ID", value: report.registrar_information?.iana_id },
-        { item: "Abuse Email", value: report.registrar_information?.abuse_email },
-        { item: "Abuse Phone", value: report.registrar_information?.abuse_phone },
-      ],
-    },
-    {
       title: "Subdomain",
       rows: [
         //{ item: "IP Address", value: "N/A" },
         {
           item: "Domain",
-          value: recordValues(recordsFrom(report.subdomains), (subdomain) => subdomain),
+          value: recordValues(
+            recordsFrom(report.subdomains).slice(0, MAX_DISPLAYED_SUBDOMAINS),
+            (subdomain) => subdomain,
+          ),
         },
       ],
     },
@@ -285,20 +328,6 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
         { item: "Version", value: recordValues(dkimRecords, (record) => parseTags(record.record).v) },
         { item: "Algorithm", value: recordValues(dkimRecords, (record) => parseTags(record.record).k) },
         { item: "Signature", value: recordValues(dkimRecords, (record) => parseTags(record.record).p) },
-      ],
-    },
-    {
-      title: "AAAA Record",
-      rows: [
-        { item: "IPv6 Address", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ipv6_address) },
-        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ttl) },
-      ],
-    },
-    {
-      title: "A Record",
-      rows: [
-        { item: "IPv4 Address", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ipv4_address) },
-        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ttl) },
       ],
     },
     {
@@ -338,7 +367,7 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
           <Text style={styles.text}>
             Domain: {formatValue(domainInformation.website_name)}
             {"\n\n"}
-            Date generated: {formatValue(report.date_time_created)}
+            Date generated: {formatReportDateTime(report.date_time_created)}
           </Text>
           {lookupWarningText && (
             <Text style={styles.text}>
@@ -367,7 +396,7 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
 export default function PDFGenerator({ report, lookupWarnings }) {
   return (
     <div className="w-full flex justify-center py-8">
-      <div className="w-full max-w-[800px] h-[1170px]">
+      <div className="w-full max-w-[1000px] h-[2000px]">
         <ReactPDFViewer
           title={getReportFileName(report)}
           width="100%"

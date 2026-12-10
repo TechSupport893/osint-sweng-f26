@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import Results from "./Results";
 import { getReportFileName } from "../utils/reportFileName.js";
@@ -25,6 +25,10 @@ vi.mock("@react-pdf/renderer", () => ({
   },
 }));
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe("Results Integration Tests", () => {
   it("creates a safe report filename from the website name", () => {
     expect(
@@ -44,7 +48,45 @@ describe("Results Integration Tests", () => {
     expect(screen.getByText("No report selected. Run a search first.")).toBeInTheDocument();
   });
 
+  it("limits the displayed subdomains to 30", async () => {
+    const report = {
+      report_id: 8,
+      domain_information: { website_name: "example.com" },
+      subdomains: Array.from(
+        { length: 31 },
+        (_, index) => `subdomain-${index + 1}.example.com`,
+      ),
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true, report }),
+      }),
+    );
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          { pathname: "/results", state: { reportId: 8 } },
+        ]}
+      >
+        <Results />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText("Record 30: subdomain-30.example.com"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Record 31: subdomain-31.example.com"),
+    ).not.toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
+
   it("loads the selected report and renders its values in the PDF viewer", async () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
     const report = {
       report_id: 7,
       date_time_created: "2026-11-17 20:00:00",
@@ -59,7 +101,14 @@ describe("Results Integration Tests", () => {
       latency: { average_ping: 12 },
       registrar_information: { name: "Example Registrar" },
       ssl_certificates: [],
-      subdomains: ["api.example.com", "www.example.com"],
+      subdomains: [
+        "api.example.com",
+        "www.example.com",
+        ...Array.from({ length: 29 }, (_, index) =>
+          `subdomain-${index + 3}.example.com`,
+        ),
+        "subdomain-32.example.com",
+      ],
       dns_records: {
         A: [
           { ipv4_address: "93.184.216.34", ttl: 300 },
@@ -108,6 +157,17 @@ describe("Results Integration Tests", () => {
       "osint_report_example_com.pdf",
     );
     expect(screen.getByText("example.com")).toBeInTheDocument();
+    const expectedLocalDate = new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    }).format(new Date("2026-11-17T20:00:00Z"));
+    expect(screen.getByText(/Date generated:/)).toHaveTextContent(
+      `Date generated: ${expectedLocalDate}`,
+    );
     expect(screen.getByText("Record 1: 93.184.216.34")).toBeInTheDocument();
     expect(screen.getByText("Record 2: 203.0.113.1")).toBeInTheDocument();
     expect(screen.getAllByText("IPv4 Address")).toHaveLength(1);
@@ -115,6 +175,12 @@ describe("Results Integration Tests", () => {
     expect(screen.queryByText("Record 1: smtp.example.com")).not.toBeInTheDocument();
     expect(screen.getByText("Record 1: api.example.com")).toBeInTheDocument();
     expect(screen.getByText("Record 2: www.example.com")).toBeInTheDocument();
+    expect(
+      screen.getByText("Record 30: subdomain-30.example.com"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Record 31: subdomain-31.example.com"),
+    ).not.toBeInTheDocument();
     expect(screen.getAllByText("Domain")).toHaveLength(1);
     expect(
       screen.getByText("Lookup warnings: DMARC: DNS lookup failed with code: 2"),
@@ -133,20 +199,24 @@ describe("Results Integration Tests", () => {
     expect(pdfText).not.toContain("Domain Information ID");
     const sectionOrder = [
       "Domain Information",
+      "NS Record",
+      "A Record",
+      "AAAA Record",
+      "Registrar Information",
       "Latency",
       "SSL Certificate",
-      "NS Record",
-      "Registrar Information",
       "Subdomain",
       "MX Record",
       "DKIM Record",
-      "AAAA Record",
-      "A Record",
       "SPF Record",
       "DMARC Record",
     ];
+    const renderedText = Array.from(
+      screen.getByTestId("pdf-viewer").querySelectorAll("span"),
+      (element) => element.textContent,
+    );
     const sectionPositions = sectionOrder.map((section) =>
-      pdfText.indexOf(section),
+      renderedText.indexOf(section),
     );
     expect(
       sectionPositions.every(

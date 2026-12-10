@@ -37,7 +37,12 @@ export default function VerifyEmail() {
       const result = await response.json();
 
       setAlertType(response.ok && result.success ? "success" : "error");
-      setAlertMessage(result.success ? "Verification email sent successfully. Please check your inbox." : "Unable to send a verification email.");
+      setAlertMessage(
+        result.message ||
+          (result.success
+            ? "Verification email sent successfully. Please check your inbox."
+            : "Unable to send a verification email."),
+      );
       setShowAlert(true);
     } catch (error) {
       console.error("Verification email resend error:", error);

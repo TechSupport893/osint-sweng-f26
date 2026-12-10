@@ -1,59 +1,39 @@
-import { render, screen, act } from "@testing-library/react";
-import { CreateAccountForm } from "./CreateAccountForm";
-import userEvent from "@testing-library/user-event";
-import { describe, it, expect } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { MemoryRouter } from "react-router";
+import { CreateAccountForm } from "./CreateAccountForm.jsx";
 
-// describe("CreateAccountForm Component", () => {
-//   it("renders CreateAccountForm component", () => {
-//     render(<CreateAccountForm />);
-//     const form = screen.getByTestId("create-account-form");
-//     expect(form).toBeInTheDocument();
-//   });
-//   it("renders input fields for first name, last name, email, and password", () => {
-//     render(<CreateAccountForm />);
-//     const firstNameLabel = screen.getByTestId("first-name-label");
-//     const lastNameLabel = screen.getByTestId("last-name-label");
-//     const emailLabel = screen.getByTestId("email-label");
-//     const passwordLabel = screen.getByTestId("password-label");
-//     expect(firstNameLabel).toBeInTheDocument();
-//     expect(lastNameLabel).toBeInTheDocument();
-//     expect(passwordLabel).toBeInTheDocument();
-//     expect(emailLabel).toBeInTheDocument();
-//     const firstNameInput = screen.getByTestId("first-name");
-//     const lastNameInput = screen.getByTestId("last-name");
-//     const emailInput = screen.getByTestId("email");
-//     const passwordInput = screen.getByTestId("password");
-//     expect(firstNameInput).toBeInTheDocument();
-//     expect(lastNameInput).toBeInTheDocument();
-//     expect(emailInput).toBeInTheDocument();
-//     expect(passwordInput).toBeInTheDocument();
-//   });
+const renderCreateAccountForm = () =>
+  render(
+    <MemoryRouter>
+      <CreateAccountForm />
+    </MemoryRouter>,
+  );
 
-//   it("renders the password requirements section", () => {
-//     render(<CreateAccountForm />);
-//     const passwordRequirements = screen.getByText("Password Requirements:");
-//     expect(passwordRequirements).toBeInTheDocument();
-//   });
+describe("CreateAccountForm component", () => {
+  it("renders the account fields and password requirements", () => {
+    renderCreateAccountForm();
 
-//   it("enables the create account button when all password requirements are met", async () => {
-//     render(<CreateAccountForm />);
-//     const firstNameInput = screen.getByTestId("first-name");
-//     const lastNameInput = screen.getByTestId("last-name");
-//     const emailInput = screen.getByTestId("email");
-//     const passwordInput = screen.getByTestId("password");
-//     await act(async () => {
-//       await userEvent.type(firstNameInput, "John");
-//       await userEvent.type(lastNameInput, "Doe");
-//       await userEvent.type(emailInput, "john.doe@example.com");
-//       await userEvent.type(passwordInput, "Password123!");
-//     });
-//     const submitButton = screen.getByText("Create Account");
-//     expect(submitButton).not.toBeDisabled();
-//   });
-//   it("renders the create account button and it is disabled initially", () => {
-//     render(<CreateAccountForm />);
-//     const submitButton = screen.getByText("Create Account");
-//     expect(submitButton).toBeInTheDocument();
-//     expect(submitButton).toBeDisabled();
-//   });
-// });
+    expect(screen.getByTestId("create-account-form")).toBeInTheDocument();
+    expect(screen.getByTestId("first-name")).toBeInTheDocument();
+    expect(screen.getByTestId("last-name")).toBeInTheDocument();
+    expect(screen.getByTestId("email")).toBeInTheDocument();
+    expect(screen.getByTestId("password")).toBeInTheDocument();
+    expect(screen.getByText("Password Requirements:")).toBeInTheDocument();
+  });
+
+  it("keeps account creation disabled until the password meets requirements", () => {
+    renderCreateAccountForm();
+
+    const createAccountButton = screen.getByRole("button", {
+      name: "Create Account",
+    });
+    expect(createAccountButton).toBeDisabled();
+
+    fireEvent.change(screen.getByTestId("password"), {
+      target: { value: "Password123!" },
+    });
+
+    expect(createAccountButton).not.toBeDisabled();
+  });
+});

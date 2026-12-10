@@ -48,13 +48,19 @@ describe("VerifyEmail Integration Tests", () => {
 
   it("requests a new verification code when resend is clicked", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        success: true,
-        message: "A new verification code has been sent to your email.",
-      }),
-    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ inactive: false }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          message: "A new verification code has been sent to your email.",
+        }),
+      });
     vi.stubGlobal("fetch", fetchMock);
 
     render(
@@ -65,7 +71,8 @@ describe("VerifyEmail Integration Tests", () => {
 
     await user.click(screen.getByRole("button", { name: "Resend Code" }));
 
-    expect(fetchMock).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
       expect.stringContaining("/src/pages/private/resend_verification.php"),
       expect.objectContaining({ method: "POST" })
     );
