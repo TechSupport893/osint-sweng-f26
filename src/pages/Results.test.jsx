@@ -48,14 +48,22 @@ describe("Results Integration Tests", () => {
     expect(screen.getByText("No report selected. Run a search first.")).toBeInTheDocument();
   });
 
-  it("limits the displayed subdomains to 30", async () => {
+  it("caps report record lists at 30 and marks hidden records", async () => {
     const report = {
       report_id: 8,
-      domain_information: { website_name: "example.com" },
+      domain_information: {
+        website_name: "example.com",
+        statuses: Array.from({ length: 31 }, (_, index) => `status-${index + 1}`),
+      },
       subdomains: Array.from(
         { length: 31 },
         (_, index) => `subdomain-${index + 1}.example.com`,
       ),
+      dns_records: {
+        A: Array.from({ length: 31 }, (_, index) => ({
+          ipv4_address: `192.0.2.${index + 1}`,
+        })),
+      },
     };
     vi.stubGlobal(
       "fetch",
@@ -81,6 +89,13 @@ describe("Results Integration Tests", () => {
     expect(
       screen.queryByText("Record 31: subdomain-31.example.com"),
     ).not.toBeInTheDocument();
+    expect(screen.getByText("Record 30: 192.0.2.30")).toBeInTheDocument();
+    expect(screen.queryByText("Record 31: 192.0.2.31")).not.toBeInTheDocument();
+    expect(screen.getByText("Record 30: status-30")).toBeInTheDocument();
+    expect(screen.queryByText("Record 31: status-31")).not.toBeInTheDocument();
+    expect(
+      screen.getAllByText("(more records hidden for readability)"),
+    ).toHaveLength(3);
 
     vi.unstubAllGlobals();
   });
@@ -181,6 +196,9 @@ describe("Results Integration Tests", () => {
     expect(
       screen.queryByText("Record 31: subdomain-31.example.com"),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("(more records hidden for readability)"),
+    ).toBeInTheDocument();
     expect(screen.getAllByText("Domain")).toHaveLength(1);
     expect(
       screen.getByText("Lookup warnings: DMARC: DNS lookup failed with code: 2"),

@@ -119,7 +119,7 @@ const formatReportDateTime = (value) => {
 };
 
 const recordsFrom = (data) => (Array.isArray(data) ? data : []);
-const MAX_DISPLAYED_SUBDOMAINS = 30;
+const MAX_DISPLAYED_RECORDS = 30;
 
 const recordValues = (records, getValue) => {
   const values = records
@@ -130,14 +130,18 @@ const recordValues = (records, getValue) => {
         : formatValue(value);
     })
     .filter(Boolean);
+  const hasHiddenRecords = values.length > MAX_DISPLAYED_RECORDS;
+  const visibleValues = values.slice(0, MAX_DISPLAYED_RECORDS);
+  const formattedValues =
+    visibleValues.length > 1
+      ? visibleValues.map((value, index) => `Record ${index + 1}: ${value}`)
+      : visibleValues;
 
-  if (values.length > 1) {
-    return {
-      records: values.map((value, index) => `Record ${index + 1}: ${value}`),
-    };
+  if (hasHiddenRecords) {
+    formattedValues.push("(more records hidden for readability)");
   }
 
-  return { records: values.length ? values : ["N/A"] };
+  return { records: formattedValues.length ? formattedValues : ["N/A"] };
 };
 
 const parseTags = (record) =>
@@ -184,9 +188,17 @@ const spfSenders = (record) =>
     .join(" ") || null;
 
 const TableRow = ({ item, value }) => {
+  const displayValue =
+    Array.isArray(value) && value.length > MAX_DISPLAYED_RECORDS
+      ? recordValues(value, (record) => record)
+      : value;
   const isRecordList =
-    value && typeof value === "object" && Array.isArray(value.records);
-  const values = isRecordList ? value.records : [formatValue(value)];
+    displayValue &&
+    typeof displayValue === "object" &&
+    Array.isArray(displayValue.records);
+  const values = isRecordList
+    ? displayValue.records
+    : [formatValue(displayValue)];
   const isMultiRecordList = isRecordList && values.length > 1;
 
   return values.map((recordValue, index) => (
@@ -303,10 +315,7 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
         //{ item: "IP Address", value: "N/A" },
         {
           item: "Domain",
-          value: recordValues(
-            recordsFrom(report.subdomains).slice(0, MAX_DISPLAYED_SUBDOMAINS),
-            (subdomain) => subdomain,
-          ),
+          value: recordValues(recordsFrom(report.subdomains), (subdomain) => subdomain),
         },
       ],
     },
