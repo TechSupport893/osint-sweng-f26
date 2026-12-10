@@ -9,8 +9,8 @@ vi.mock("@react-pdf/renderer", () => ({
   Page: ({ children }) => <div>{children}</div>,
   Text: ({ children }) => <span>{children}</span>,
   View: ({ children }) => <div>{children}</div>,
-  PDFViewer: ({ children, title }) => (
-    <div data-testid="pdf-viewer" title={title}>
+  PDFViewer: ({ children, title, style }) => (
+    <div data-testid="pdf-viewer" title={title} style={style}>
       {children}
     </div>
   ),
@@ -170,6 +170,14 @@ describe("Results Integration Tests", () => {
     expect(screen.getByTestId("pdf-viewer")).toHaveAttribute(
       "title",
       "osint_report_example_com.pdf",
+    );
+    expect(screen.getByTestId("pdf-viewer")).toHaveStyle({
+      width: "100%",
+      height: "100%",
+    });
+    expect(screen.getByTestId("pdf-viewer").parentElement).toHaveClass(
+      "max-w-[75vw]",
+      "portrait:max-w-[100vw]",
     );
     expect(screen.getByText("example.com")).toBeInTheDocument();
     const expectedLocalDate = new Intl.DateTimeFormat(undefined, {
