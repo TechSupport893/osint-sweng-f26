@@ -1,369 +1,369 @@
 <?php
-session_start();
-require_once __DIR__ . "/connect.php";
+    session_start();
+    require_once __DIR__ . "/connect.php";
 
-header("Content-Type: application/json; charset=UTF-8");
+    header("Content-Type: application/json; charset=UTF-8");
 
-// Retrieve multiple records
-function getRecords($conn, $sql, $params = []) {
+    // Retrieve multiple records
+    function getRecords($conn, $sql, $params = []) {
 
-    $stmt = $conn->prepare($sql);
-    $stmt->execute($params);
+        $stmt = $conn->prepare($sql);
+        $stmt->execute($params);
 
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
-
-// Retrieve one record
-function getSingleRecord($conn, $sql, $params = []) {
-
-    $stmt = $conn->prepare($sql);
-    $stmt->execute($params);
-
-    $result = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    return $result ?: null;
-}
-
-// Replace missing individual values with N/A
-function formatValues($data) {
-
-    if ($data === null) {
-        return "N/A";
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    foreach ($data as $key => $value) {
+    // Retrieve one record
+    function getSingleRecord($conn, $sql, $params = []) {
 
-        if ($value === null || $value === "") {
-            $data[$key] = "N/A";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute($params);
+
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $result ?: null;
+    }
+
+    // Replace missing individual values with N/A
+    function formatValues($data) {
+
+        if ($data === null) {
+            return "N/A";
         }
+
+        foreach ($data as $key => $value) {
+
+            if ($value === null || $value === "") {
+                $data[$key] = "N/A";
+            }
+        }
+
+        return $data;
     }
 
-    return $data;
-}
+    // Replace empty record collections with N/A
+    function formatRecords($records) {
 
-// Replace empty record collections with N/A
-function formatRecords($records) {
+        if (empty($records)) {
+            return "N/A";
+        }
 
-    if (empty($records)) {
-        return "N/A";
+        return array_map("formatValues", $records);
     }
 
-    return array_map("formatValues", $records);
-}
+    try {
+        $userId = $_SESSION["user_id"] ?? null;
+        if (!is_numeric($userId) || (int) $userId <= 0) {
+            http_response_code(401);
+            throw new Exception("You must be logged in to view this report.");
+        }
 
-try {
-    $userId = $_SESSION["user_id"] ?? null;
-    if (!is_numeric($userId) || (int) $userId <= 0) {
-        http_response_code(401);
-        throw new Exception("You must be logged in to view this report.");
-    }
+        // 1. Validate report ID
 
-    // 1. Validate report ID
+        $reportId = $_GET["report_id"] ?? null;
 
-    $reportId = $_GET["report_id"] ?? null;
+        if (
+            !is_string($reportId) ||
+            !ctype_digit($reportId) ||
+            (int) $reportId <= 0
+        ) {
+            http_response_code(400);
+            throw new Exception("Invalid report ID.");
+        }
 
-    if (
-        !is_string($reportId) ||
-        !ctype_digit($reportId) ||
-        (int) $reportId <= 0
-    ) {
-        http_response_code(400);
-        throw new Exception("Invalid report ID.");
-    }
+        $reportId = (int) $reportId;
 
-    $reportId = (int) $reportId;
+        $conn = connect();
 
-    $conn = connect();
+        // 2. Retrieve main report
 
-    // 2. Retrieve main report
-
-    $report = getSingleRecord(
-        $conn,
-        "SELECT report_id, date_time_created
-         FROM report
-         WHERE report_id = :report_id AND user_id = :user_id",
-        [
-            ":report_id" => $reportId,
-            ":user_id" => (int) $userId
-        ]
-    );
-
-    if ($report === null) {
-        http_response_code(404);
-        throw new Exception("Report not found.");
-    }
-
-    // 3. Domain Information
-
-    $domainInformation = getSingleRecord(
-        $conn,
-        "SELECT
-            domain_information_id,
-            website_name,
-            registration_date,
-            expiration_date
-         FROM domain_information
-         WHERE report_id = :report_id",
-        [":report_id" => $reportId]
-    );
-
-    $domainInformationId =
-        $domainInformation["domain_information_id"] ?? null;
-
-    $statuses = [];
-    $nameServers = [];
-
-    if ($domainInformationId !== null) {
-
-        // Retrieve domain statuses
-
-        $statuses = getRecords(
+        $report = getSingleRecord(
             $conn,
-            "SELECT ds.status_code
-             FROM domain_information_domain_status dids
-             JOIN domain_status ds
-                ON dids.domain_status_id = ds.domain_status_id
-             WHERE dids.domain_information_id = :domain_information_id",
-            [":domain_information_id" => $domainInformationId]
+            "SELECT report_id, date_time_created
+            FROM report
+            WHERE report_id = :report_id AND user_id = :user_id",
+            [
+                ":report_id" => $reportId,
+                ":user_id" => (int) $userId
+            ]
         );
 
-        $statuses = array_column($statuses, "status_code");
+        if ($report === null) {
+            http_response_code(404);
+            throw new Exception("Report not found.");
+        }
 
-        // Retrieve name servers
+        // 3. Domain Information
 
-        $nameServers = getRecords(
+        $domainInformation = getSingleRecord(
             $conn,
-            "SELECT server
-             FROM name_server
-             WHERE domain_information_id = :domain_information_id",
-            [":domain_information_id" => $domainInformationId]
+            "SELECT
+                domain_information_id,
+                website_name,
+                registration_date,
+                expiration_date
+            FROM domain_information
+            WHERE report_id = :report_id",
+            [":report_id" => $reportId]
         );
 
-        $nameServers = array_column($nameServers, "server");
-    }
+        $domainInformationId =
+            $domainInformation["domain_information_id"] ?? null;
 
-    // 4. Registrar Information
+        $statuses = [];
+        $nameServers = [];
 
-    $registrar = getSingleRecord(
-        $conn,
-        "SELECT
-            name,
-            iana_id,
-            abuse_email,
-            abuse_phone
-         FROM registrar_information
-         WHERE report_id = :report_id",
-        [":report_id" => $reportId]
-    );
+        if ($domainInformationId !== null) {
 
-    // 5. SSL Certificates
+            // Retrieve domain statuses
 
-    $certificates = getRecords(
-        $conn,
-        "SELECT
-            serial_hex,
-            `match`,
-            id,
-            not_after,
-            not_before,
-            key_algorithm,
-            issuer
-         FROM ssl_certificate
-         WHERE report_id = :report_id",
-        [":report_id" => $reportId]
-    );
+            $statuses = getRecords(
+                $conn,
+                "SELECT ds.status_code
+                FROM domain_information_domain_status dids
+                JOIN domain_status ds
+                    ON dids.domain_status_id = ds.domain_status_id
+                WHERE dids.domain_information_id = :domain_information_id",
+                [":domain_information_id" => $domainInformationId]
+            );
 
-    // 6. Subdomains
+            $statuses = array_column($statuses, "status_code");
 
-    $subdomains = getRecords(
-        $conn,
-        "SELECT domain
-         FROM subdomain
-         WHERE report_id = :report_id",
-        [":report_id" => $reportId]
-    );
+            // Retrieve name servers
 
-    $subdomains = array_column($subdomains, "domain");
+            $nameServers = getRecords(
+                $conn,
+                "SELECT server
+                FROM name_server
+                WHERE domain_information_id = :domain_information_id",
+                [":domain_information_id" => $domainInformationId]
+            );
 
-    // 7. Latency
+            $nameServers = array_column($nameServers, "server");
+        }
 
-    $latency = getSingleRecord(
-        $conn,
-        "SELECT average_ping
-         FROM latency
-         WHERE report_id = :report_id",
-        [":report_id" => $reportId]
-    );
+        // 4. Registrar Information
 
-    // 8. DNS Records
-
-    $dnsRecords = [
-
-        "A" => getRecords(
+        $registrar = getSingleRecord(
             $conn,
-            "SELECT ipv4_address, ttl
-             FROM a_record
-             WHERE report_id = :report_id",
+            "SELECT
+                name,
+                iana_id,
+                abuse_email,
+                abuse_phone
+            FROM registrar_information
+            WHERE report_id = :report_id",
             [":report_id" => $reportId]
-        ),
+        );
 
-        "AAAA" => getRecords(
+        // 5. SSL Certificates
+
+        $certificates = getRecords(
             $conn,
-            "SELECT ipv6_address, ttl
-             FROM aaaa_record
-             WHERE report_id = :report_id",
+            "SELECT
+                serial_hex,
+                `match`,
+                id,
+                not_after,
+                not_before,
+                key_algorithm,
+                issuer
+            FROM ssl_certificate
+            WHERE report_id = :report_id",
             [":report_id" => $reportId]
-        ),
+        );
 
-        "NS" => getRecords(
+        // 6. Subdomains
+
+        $subdomains = getRecords(
             $conn,
-            "SELECT server, tts
-             FROM ns_record
-             WHERE report_id = :report_id",
+            "SELECT domain
+            FROM subdomain
+            WHERE report_id = :report_id",
             [":report_id" => $reportId]
-        ),
+        );
 
-        "MX" => getRecords(
+        $subdomains = array_column($subdomains, "domain");
+
+        // 7. Latency
+
+        $latency = getSingleRecord(
             $conn,
-            "SELECT priority, ttl, mail_server
-             FROM mx_record
-             WHERE report_id = :report_id",
+            "SELECT average_ping
+            FROM latency
+            WHERE report_id = :report_id",
             [":report_id" => $reportId]
-        ),
+        );
 
-        "TXT" => getRecords(
-            $conn,
-            "SELECT record
-             FROM txt_record
-             WHERE report_id = :report_id",
-            [":report_id" => $reportId]
-        ),
+        // 8. DNS Records
 
-        "CNAME" => getRecords(
-            $conn,
-            "SELECT hostname, canonical_name, ttl
-             FROM cname_record
-             WHERE report_id = :report_id",
-            [":report_id" => $reportId]
-        ),
+        $dnsRecords = [
 
-        "SPF" => getRecords(
-            $conn,
-            "SELECT record
-             FROM spf_record
-             WHERE report_id = :report_id",
-            [":report_id" => $reportId]
-        ),
+            "A" => getRecords(
+                $conn,
+                "SELECT ipv4_address, ttl
+                FROM a_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-        "DMARC" => getRecords(
-            $conn,
-            "SELECT record
-             FROM dmarc_record
-             WHERE report_id = :report_id",
-            [":report_id" => $reportId]
-        ),
+            "AAAA" => getRecords(
+                $conn,
+                "SELECT ipv6_address, ttl
+                FROM aaaa_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-        "DKIM" => getRecords(
-            $conn,
-            "SELECT record
-             FROM dkim_record
-             WHERE report_id = :report_id",
-            [":report_id" => $reportId]
-        )
-    ];
+            "NS" => getRecords(
+                $conn,
+                "SELECT server, tts
+                FROM ns_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-    // 9. Construct final response
+            "MX" => getRecords(
+                $conn,
+                "SELECT priority, ttl, mail_server
+                FROM mx_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-    $response = [
+            "TXT" => getRecords(
+                $conn,
+                "SELECT record
+                FROM txt_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-        "success" => true,
+            "CNAME" => getRecords(
+                $conn,
+                "SELECT hostname, canonical_name, ttl
+                FROM cname_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-        "report" => [
+            "SPF" => getRecords(
+                $conn,
+                "SELECT record
+                FROM spf_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-            "report_id" => $reportId,
+            "DMARC" => getRecords(
+                $conn,
+                "SELECT record
+                FROM dmarc_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            ),
 
-            "date_time_created" =>
-                $report["date_time_created"] ?? "N/A",
+            "DKIM" => getRecords(
+                $conn,
+                "SELECT record
+                FROM dkim_record
+                WHERE report_id = :report_id",
+                [":report_id" => $reportId]
+            )
+        ];
 
-            "domain_information" => [
+        // 9. Construct final response
 
-                "domain_information_id" =>
-                    $domainInformation["domain_information_id"] ?? "N/A",
+        $response = [
 
-                "website_name" =>
-                    $domainInformation["website_name"] ?? "N/A",
+            "success" => true,
 
-                "registration_date" =>
-                    $domainInformation["registration_date"] ?? "N/A",
+            "report" => [
 
-                "expiration_date" =>
-                    $domainInformation["expiration_date"] ?? "N/A",
+                "report_id" => $reportId,
 
-                "statuses" => !empty($statuses)
-                    ? $statuses
+                "date_time_created" =>
+                    $report["date_time_created"] ?? "N/A",
+
+                "domain_information" => [
+
+                    "domain_information_id" =>
+                        $domainInformation["domain_information_id"] ?? "N/A",
+
+                    "website_name" =>
+                        $domainInformation["website_name"] ?? "N/A",
+
+                    "registration_date" =>
+                        $domainInformation["registration_date"] ?? "N/A",
+
+                    "expiration_date" =>
+                        $domainInformation["expiration_date"] ?? "N/A",
+
+                    "statuses" => !empty($statuses)
+                        ? $statuses
+                        : "N/A",
+
+                    "name_servers" => !empty($nameServers)
+                        ? $nameServers
+                        : "N/A"
+                ],
+
+                "registrar_information" =>
+                    formatValues($registrar),
+
+                "ssl_certificates" =>
+                    formatRecords($certificates),
+
+                "subdomains" => !empty($subdomains)
+                    ? $subdomains
                     : "N/A",
 
-                "name_servers" => !empty($nameServers)
-                    ? $nameServers
-                    : "N/A"
-            ],
+                "latency" => formatValues($latency),
 
-            "registrar_information" =>
-                formatValues($registrar),
+                "dns_records" => [
 
-            "ssl_certificates" =>
-                formatRecords($certificates),
+                    "A" => formatRecords($dnsRecords["A"]),
 
-            "subdomains" => !empty($subdomains)
-                ? $subdomains
-                : "N/A",
+                    "AAAA" => formatRecords($dnsRecords["AAAA"]),
 
-            "latency" => formatValues($latency),
+                    "NS" => formatRecords($dnsRecords["NS"]),
 
-            "dns_records" => [
+                    "MX" => formatRecords($dnsRecords["MX"]),
 
-                "A" => formatRecords($dnsRecords["A"]),
+                    "TXT" => formatRecords($dnsRecords["TXT"]),
 
-                "AAAA" => formatRecords($dnsRecords["AAAA"]),
+                    "CNAME" => formatRecords($dnsRecords["CNAME"]),
 
-                "NS" => formatRecords($dnsRecords["NS"]),
+                    "SPF" => formatRecords($dnsRecords["SPF"]),
 
-                "MX" => formatRecords($dnsRecords["MX"]),
+                    "DMARC" => formatRecords($dnsRecords["DMARC"]),
 
-                "TXT" => formatRecords($dnsRecords["TXT"]),
-
-                "CNAME" => formatRecords($dnsRecords["CNAME"]),
-
-                "SPF" => formatRecords($dnsRecords["SPF"]),
-
-                "DMARC" => formatRecords($dnsRecords["DMARC"]),
-
-                "DKIM" => formatRecords($dnsRecords["DKIM"])
+                    "DKIM" => formatRecords($dnsRecords["DKIM"])
+                ]
             ]
-        ]
-    ];
+        ];
 
-    // 10. Return JSON
+        // 10. Return JSON
 
-    echo json_encode(
-        $response,
-        JSON_PRETTY_PRINT |
-        JSON_UNESCAPED_SLASHES |
-        JSON_INVALID_UTF8_SUBSTITUTE
-    );
+        echo json_encode(
+            $response,
+            JSON_PRETTY_PRINT |
+            JSON_UNESCAPED_SLASHES |
+            JSON_INVALID_UTF8_SUBSTITUTE
+        );
 
-} catch (Throwable $e) {
+    } catch (Throwable $e) {
 
-    if (http_response_code() < 400) {
-        http_response_code(500);
+        if (http_response_code() < 400) {
+            http_response_code(500);
+        }
+
+        error_log("GET REPORT ERROR: " . $e->getMessage());
+
+        echo json_encode([
+            "success" => false,
+            "message" => $e->getMessage()
+        ]);
     }
-
-    error_log("GET REPORT ERROR: " . $e->getMessage());
-
-    echo json_encode([
-        "success" => false,
-        "message" => $e->getMessage()
-    ]);
-}
 
 ?>

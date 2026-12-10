@@ -2,7 +2,7 @@
     header("Content-Type: application/json");
 
     require_once __DIR__ . "/connect.php";
-    require('generate_code.php');
+    require_once ('generate_code.php');
 
     try {
         // Read the JSON sent by React.
