@@ -405,7 +405,7 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
 export default function PDFGenerator({ report, lookupWarnings }) {
   return (
     <div className="w-full flex justify-center py-8">
-      <div className="w-full max-w-[1000px] h-[2000px]">
+      <div className="w-full max-w-[75vw] h-[2000px]">
         <ReactPDFViewer
           title={getReportFileName(report)}
           width="100%"
