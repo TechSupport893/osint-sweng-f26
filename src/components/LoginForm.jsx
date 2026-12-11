@@ -36,7 +36,7 @@ export function LoginForm() {
 
     try {
       const response = await fetch(
-        `${BASE_URL}/src/pages/private/login.php`,
+        `${BASE_URL}/private/login.php`,
         {
           method: "POST",
           headers: {

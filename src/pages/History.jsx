@@ -15,7 +15,7 @@ function History() {
     const fetchReports = async () => {
       try {
         const response = await fetch(
-          `${baseUrl}/src/pages/private/get_reports.php`,
+          `${baseUrl}/private/get_reports.php`,
           {
             headers: { Accept: "application/json" },
             credentials: "same-origin",

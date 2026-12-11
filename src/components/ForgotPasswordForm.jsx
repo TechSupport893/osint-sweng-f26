@@ -17,7 +17,7 @@ export function ForgotPasswordForm() {
 
     try {
       const response = await fetch(
-        `${getAppBaseUrl()}/src/pages/private/forgot_password.php`,
+        `${getAppBaseUrl()}/private/forgot_password.php`,
         {
           method: "POST",
           headers: {

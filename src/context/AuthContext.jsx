@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
     const checkSession = async () => {
       try {
         const response = await fetch(
-          `${BASE_URL}/src/pages/private/check_session.php`,
+          `${BASE_URL}/private/check_session.php`,
           {
             method: "GET",
             credentials: "same-origin",
@@ -65,13 +65,16 @@ export function AuthProvider({ children }) {
   // Log out of the PHP session and clear React authentication.
   const logout = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/src/pages/private/logout.php`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          Accept: "application/json",
-        },
-      });
+      const response = await fetch(
+        `${BASE_URL}/private/logout.php`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Accept": "application/json"
+          }
+        }
+      );
 
       const result = await response.json();
 

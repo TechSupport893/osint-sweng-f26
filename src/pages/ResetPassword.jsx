@@ -8,7 +8,7 @@ import { getAppBaseUrl } from "../utils/appBaseUrl.js";
 export function ResetPassword() {
   const location = useLocation();
   const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
-  const apiUrl = `${getAppBaseUrl()}/src/pages/private/reset_password.php`;
+  const apiUrl = `${getAppBaseUrl()}/private/reset_password.php`;
   const [status, setStatus] = useState(token ? "checking" : "invalid");
   const [validatedToken, setValidatedToken] = useState("");
   const [password, setPassword] = useState("");
