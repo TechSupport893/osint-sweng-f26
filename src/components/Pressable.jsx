@@ -26,7 +26,7 @@ export const Pressable = ({ onClick, children, disabled, styles }) => {
   const onPress = async (e) => {
     e.preventDefault();
     const response = await fetch(
-      `${BASE_URL}/src/pages/private/check_inactive.php`,
+      `${BASE_URL}/private/check_inactive.php`,
       {
         method: "POST",
         headers: {
