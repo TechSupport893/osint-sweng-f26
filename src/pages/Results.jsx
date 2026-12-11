@@ -36,7 +36,7 @@ export default function Results() {
 
       try {
         const response = await fetch(
-          `${baseUrl}/src/pages/private/get_report.php?report_id=${encodeURIComponent(reportId)}`,
+          `${baseUrl}/private/get_report.php?report_id=${encodeURIComponent(reportId)}`,
           {
             headers: { Accept: "application/json" },
             signal: controller.signal,
