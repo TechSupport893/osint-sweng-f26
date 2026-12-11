@@ -58,6 +58,16 @@ function MainSearch() {
         subdomain_results: subdomainLookup.data,
         certificate_results: certificateLookup.data,
       };
+      //DoH (DNS over HTTPS) check: if all DNS record types returned empty arrays, the domain does not exist.
+      if (
+        reportData.dns_results &&
+        Object.values(reportData.dns_results).every(
+          (result) => Array.isArray(result.data) && result.data.length === 0,
+        )
+      ) {
+        setError("Domain does not exist.");
+        return;
+      }
       const lookupWarnings = Object.fromEntries(
         Object.entries(reportData.dns_results)
           .filter(([, result]) => result.error)
@@ -73,29 +83,19 @@ function MainSearch() {
           lookupWarnings[name] = lookup.error;
         }
       }
-        if (Object.values(lookupWarnings).filter((warning) => warning != null).length == 4) {
-          setError("Domain does not exist.");
-          return;
-        }
       // Send report data to PHP
-      const response = await fetch(
-        `${BASE_URL}/private/save_report.php`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "same-origin",
-          body: JSON.stringify(reportData),
+      const response = await fetch(`${BASE_URL}/private/save_report.php`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        credentials: "same-origin",
+        body: JSON.stringify(reportData),
+      });
 
       const responseText = await response.text();
 
-      console.log(
-        "Save report URL:",
-        `${BASE_URL}/private/save_report.php`,
-      );
+      console.log("Save report URL:", `${BASE_URL}/private/save_report.php`);
       console.log("HTTP status:", response.status);
       console.log("Raw PHP response:", responseText);
 
