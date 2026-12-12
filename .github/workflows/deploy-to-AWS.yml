@@ -257,11 +257,18 @@ jobs:
       # Export Docker image
       # --------------------------------------------------
       - name: Export Docker image
+        shell: bash
         run: |
           docker save \
-            -o osint-sweng-f26.tar \
+            -o "$GITHUB_WORKSPACE/osint-sweng-f26.tar" \
             osint-sweng-f26:latest
 
+          chmod 644 "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+
+          echo "Docker image exported:"
+          ls -lh "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+          stat "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+          
       # --------------------------------------------------
       # Transfer Docker image to EC2
       # --------------------------------------------------
