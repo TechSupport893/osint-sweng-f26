@@ -303,39 +303,29 @@ jobs:
             set -Eeuo pipefail
 
             ARCHIVE="/tmp/osint-sweng-f26.tar"
-            DEPLOY_ARCHIVE="/var/tmp/osint-sweng-f26.tar"
-
+            DOCKER_ARCHIVE="/var/snap/docker/common/osint-sweng-f26.tar"
+            
             echo "=== Checking transferred archive ==="
-
-            ls -lah /tmp/
-
-            if [ ! -f "$ARCHIVE" ]; then
-              echo "ERROR: Docker archive missing!"
-              echo "Searching for archive..."
-
-              find /tmp -maxdepth 4 \
-                -type f \
-                -name "osint-sweng-f26.tar"
-
-              exit 1
-            fi
-
-            echo "Archive found:"
+            test -f "$ARCHIVE"
             ls -lh "$ARCHIVE"
-
-            # Copy archive into /var/tmp with root ownership
-            echo "=== Moving archive to /var/tmp ==="
-
+            
+            echo "=== Copying archive into Docker common directory ==="
+            
             sudo install -m 0644 \
               "$ARCHIVE" \
-              "$DEPLOY_ARCHIVE"
-
-            # Verify copied archive
-            echo "=== Verifying deployment archive ==="
-
-            sudo ls -lh "$DEPLOY_ARCHIVE"
-            sudo test -s "$DEPLOY_ARCHIVE"
-
+              "$DOCKER_ARCHIVE"
+            
+            echo "=== Verifying archive ==="
+            sudo ls -lh "$DOCKER_ARCHIVE"
+            sudo test -s "$DOCKER_ARCHIVE"
+            
+            echo "=== Loading Docker image ==="
+            
+            sudo docker load -i "$DOCKER_ARCHIVE"
+            
+            echo "=== Image loaded ==="
+            sudo docker image ls
+            
             # Load Docker image
             echo "=== Loading Docker image ==="
 
