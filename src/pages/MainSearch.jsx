@@ -62,7 +62,7 @@ function MainSearch() {
       if (
         reportData.dns_results &&
         Object.values(reportData.dns_results).every(
-          (result) => Array.isArray(result.data) && result.data.length === 0,
+          (result) => Array.isArray(result.records) && result.records.length === 0,
         )
       ) {
         setError("Domain does not exist.");
