@@ -50,7 +50,10 @@ function MainSearch() {
             [],
           ),
         ]);
-        console.log("[DELETE WHEN DEBUGGING IS COMPLETED] DNS Lookup data:", dnsLookup.data);
+      console.log(
+        "[DELETE WHEN DEBUGGING IS COMPLETED] DNS Lookup data:",
+        dnsLookup.data,
+      );
       const reportData = {
         domain,
         dns_results: dnsLookup.data,
@@ -58,13 +61,8 @@ function MainSearch() {
         subdomain_results: subdomainLookup.data,
         certificate_results: certificateLookup.data,
       };
-      //DoH (DNS over HTTPS) check: if all DNS record types returned empty arrays, the domain does not exist.
-      if (
-        reportData.dns_results &&
-        Object.values(reportData.dns_results).every(
-          (result) => Array.isArray(result.records) && result.records.length === 0,
-        )
-      ) {
+      // Check if DNS lookup failed with "domain does not exist" error
+      if (dnsLookup.error && dnsLookup.error.includes("Domain does not exist")) {
         setError("Domain does not exist.");
         return;
       }

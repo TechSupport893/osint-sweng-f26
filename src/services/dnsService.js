@@ -25,7 +25,7 @@ const fetchDnsRecords = async (domain, type) => {
     });
     // Status code of 3 means domain does not exist
     if (response.data.Status === 3) {
-      return [];
+      throw new Error("Domain does not exist");
     }
     // If response was not successful, throw an error with the status code
     if (response.data.Status !== 0) {
