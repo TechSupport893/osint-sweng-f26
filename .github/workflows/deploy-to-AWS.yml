@@ -289,6 +289,7 @@ jobs:
           overwrite: true
           debug: true
 
+      
       # --------------------------------------------------
       # Deploy container on EC2
       # --------------------------------------------------
@@ -304,45 +305,31 @@ jobs:
 
             ARCHIVE="/tmp/osint-sweng-f26.tar"
             DOCKER_ARCHIVE="/var/snap/docker/common/osint-sweng-f26.tar"
-            
+
             echo "=== Checking transferred archive ==="
+
             test -f "$ARCHIVE"
             ls -lh "$ARCHIVE"
-            
+
             echo "=== Copying archive into Docker common directory ==="
-            
+
             sudo install -m 0644 \
               "$ARCHIVE" \
               "$DOCKER_ARCHIVE"
-            
-            echo "=== Verifying archive ==="
-            sudo ls -lh "$DOCKER_ARCHIVE"
-            sudo test -s "$DOCKER_ARCHIVE"
-            
+
             echo "=== Loading Docker image ==="
-            
+
             sudo docker load -i "$DOCKER_ARCHIVE"
-            
-            echo "=== Image loaded ==="
-            sudo docker image ls
-            
-            # Load Docker image
-            echo "=== Loading Docker image ==="
 
-            sudo docker load -i "$DEPLOY_ARCHIVE"
-
-            # Verify image exists
             echo "=== Verifying Docker image ==="
 
             sudo docker image inspect osint-sweng-f26:latest
 
-            # Stop and remove previous container
             echo "=== Stopping old container ==="
 
             sudo docker stop osint-sweng-test || true
             sudo docker rm osint-sweng-test || true
 
-            # Start new container
             echo "=== Starting new container ==="
 
             sudo docker run -d \
@@ -352,7 +339,6 @@ jobs:
               -p 8090:80 \
               osint-sweng-f26:latest
 
-            # Test deployment
             echo "=== Testing deployment ==="
 
             sleep 5
@@ -361,22 +347,20 @@ jobs:
               http://127.0.0.1:8090/; then
 
               echo "ERROR: Deployment health check failed."
-
               sudo docker logs --tail 100 osint-sweng-test
-
               exit 1
             fi
 
-            # Clean up transferred archives
             echo "=== Cleaning up ==="
 
             rm -f "$ARCHIVE"
-            sudo rm -f "$DEPLOY_ARCHIVE"
+            sudo rm -f "$DOCKER_ARCHIVE"
 
-            # Display running container
             echo "=== Running containers ==="
 
             sudo docker ps
+
+            echo "=== Deployment successful ==="
 
             echo ""
             echo "=== Deployment successful ==="
