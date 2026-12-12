@@ -280,10 +280,12 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           source: "osint-sweng-f26.tar"
           target: "/tmp/"
+          strip_components: 0
+          overwrite: true
+          debug: true
 
       # --------------------------------------------------
       # Deploy container on EC2
-      # No server-side scripts
       # --------------------------------------------------
       - name: Deploy Docker container
         uses: appleboy/ssh-action@v1.2.2
@@ -291,13 +293,29 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 10m
           script: |
             set -e
 
+            ARCHIVE="/tmp/osint-sweng-f26.tar"
+
+            echo "=== Checking transferred archive ==="
+
+            ls -lah /tmp/
+
+            if [ ! -f "$ARCHIVE" ]; then
+              echo "ERROR: Docker archive missing!"
+              echo "Searching for archive..."
+              find /tmp -maxdepth 4 -type f -name "osint-sweng-f26.tar"
+              exit 1
+            fi
+
+            echo "Archive found:"
+            ls -lh "$ARCHIVE"
+
             echo "=== Loading Docker image ==="
 
-            sudo docker load \
-              -i /tmp/osint-sweng-f26.tar
+            sudo docker load -i "$ARCHIVE"
 
             echo "=== Stopping old container ==="
 
@@ -312,15 +330,17 @@ jobs:
               -p 8090:80 \
               osint-sweng-f26:latest
 
-            echo "=== Cleaning up ==="
-
-            rm -f /tmp/osint-sweng-f26.tar
-
             echo "=== Testing deployment ==="
 
-            sleep 3
+            sleep 5
 
             curl --fail http://127.0.0.1:8090/
+
+            echo "=== Cleaning up ==="
+
+            rm -f "$ARCHIVE"
+
+            echo "=== Deployment successful ==="
 
             echo ""
             echo "=== Deployment successful ==="
