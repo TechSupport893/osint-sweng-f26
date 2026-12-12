@@ -203,6 +203,46 @@ jobs:
           find "$SITE" -type f -name index.html | sort
 
       # --------------------------------------------------
+      # Create the Dockerfile if it does not already exist
+      # --------------------------------------------------
+      - name: Ensure Dockerfile exists
+        shell: bash
+        run: |
+          if [ ! -f "$GITHUB_WORKSPACE/Dockerfile" ]; then
+            echo "Dockerfile not found. Creating one..."
+
+            cat > "$GITHUB_WORKSPACE/Dockerfile" <<'EOF'
+          FROM php:8.4-apache
+
+          RUN a2enmod rewrite
+
+          RUN docker-php-ext-install pdo_mysql
+
+          RUN apt-get update && apt-get install -y iputils-ping unzip \
+              && rm -rf /var/lib/apt/lists/*
+
+          COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+          WORKDIR /var/www/html
+
+          COPY composer.json composer.lock ./
+
+          RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+          COPY site/ /var/www/html/
+
+          RUN chown -R www-data:www-data /var/www/html \
+              && find /var/www/html -type d -exec chmod 755 {} \; \
+              && find /var/www/html -type f -exec chmod 644 {} \;
+
+          EXPOSE 80
+          EOF
+
+          else
+            echo "Dockerfile already exists. Keeping existing file."
+          fi
+          
+      # --------------------------------------------------
       # Build Docker image on GitHub
       # --------------------------------------------------
       - name: Build Docker image
