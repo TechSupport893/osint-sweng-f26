@@ -112,12 +112,8 @@ jobs:
               cd "$SRC"
 
               echo "Installing dependencies..."
-
-              if [[ -f package-lock.json ]]; then
-                npm ci
-              else
-                npm install
-              fi
+              
+              npm install --no-audit --no-fund
 
               # Detect Vite
               if node -e '
