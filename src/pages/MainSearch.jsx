@@ -50,7 +50,7 @@ function MainSearch() {
             [],
           ),
         ]);
-
+        console.log("[DELETE WHEN DEBUGGING IS COMPLETED] DNS Lookup data:", dnsLookup.data);
       const reportData = {
         domain,
         dns_results: dnsLookup.data,
