@@ -112,7 +112,7 @@ jobs:
               cd "$SRC"
 
               echo "Installing dependencies..."
-              
+
               npm install --no-audit --no-fund
 
               # Detect Vite
@@ -210,40 +210,43 @@ jobs:
         run: |
           if [ ! -f "$GITHUB_WORKSPACE/Dockerfile" ]; then
             echo "Creating Dockerfile..."
-      
+
             cat > "$GITHUB_WORKSPACE/Dockerfile" <<'EOF'
           FROM php:8.4-apache
 
           RUN a2enmod rewrite
-          
+
           RUN docker-php-ext-install pdo_mysql
-          
+
           RUN apt-get update && apt-get install -y iputils-ping unzip \
               && rm -rf /var/lib/apt/lists/*
-          
+
           COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-          
+
           WORKDIR /var/www/html
-          
+
           COPY site/ /var/www/html/
-          
+
           RUN if [ -f composer.json ]; then \
                   composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader; \
               else \
                   echo "No composer.json found. Skipping Composer installation."; \
               fi
-          
+
           RUN chown -R www-data:www-data /var/www/html \
               && find /var/www/html -type d -exec chmod 755 {} \; \
               && find /var/www/html -type f -exec chmod 644 {} \;
-          
+
           EXPOSE 80
           EOF
-          
+
           else
             echo "Dockerfile already exists."
           fi
-          
+
+          echo "=== Dockerfile ==="
+          cat "$GITHUB_WORKSPACE/Dockerfile"
+
       # --------------------------------------------------
       # Build Docker image on GitHub
       # --------------------------------------------------
@@ -268,7 +271,9 @@ jobs:
           echo "Docker image exported:"
           ls -lh "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
           stat "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
-          
+
+          test -s "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+
       # --------------------------------------------------
       # Transfer Docker image to EC2
       # --------------------------------------------------
@@ -295,9 +300,10 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           command_timeout: 10m
           script: |
-            set -e
+            set -Eeuo pipefail
 
             ARCHIVE="/tmp/osint-sweng-f26.tar"
+            DEPLOY_ARCHIVE="/var/tmp/osint-sweng-f26.tar"
 
             echo "=== Checking transferred archive ==="
 
@@ -306,41 +312,81 @@ jobs:
             if [ ! -f "$ARCHIVE" ]; then
               echo "ERROR: Docker archive missing!"
               echo "Searching for archive..."
-              find /tmp -maxdepth 4 -type f -name "osint-sweng-f26.tar"
+
+              find /tmp -maxdepth 4 \
+                -type f \
+                -name "osint-sweng-f26.tar"
+
               exit 1
             fi
 
             echo "Archive found:"
             ls -lh "$ARCHIVE"
 
+            # Copy archive into /var/tmp with root ownership
+            echo "=== Moving archive to /var/tmp ==="
+
+            sudo install -m 0644 \
+              "$ARCHIVE" \
+              "$DEPLOY_ARCHIVE"
+
+            # Verify copied archive
+            echo "=== Verifying deployment archive ==="
+
+            sudo ls -lh "$DEPLOY_ARCHIVE"
+            sudo test -s "$DEPLOY_ARCHIVE"
+
+            # Load Docker image
             echo "=== Loading Docker image ==="
 
-            sudo docker load -i "$ARCHIVE"
+            sudo docker load -i "$DEPLOY_ARCHIVE"
 
+            # Verify image exists
+            echo "=== Verifying Docker image ==="
+
+            sudo docker image inspect osint-sweng-f26:latest
+
+            # Stop and remove previous container
             echo "=== Stopping old container ==="
 
             sudo docker stop osint-sweng-test || true
             sudo docker rm osint-sweng-test || true
 
+            # Start new container
             echo "=== Starting new container ==="
 
             sudo docker run -d \
               --name osint-sweng-test \
+              --restart unless-stopped \
               --env-file /var/snap/docker/common/mail.env \
               -p 8090:80 \
               osint-sweng-f26:latest
 
+            # Test deployment
             echo "=== Testing deployment ==="
 
             sleep 5
 
-            curl --fail http://127.0.0.1:8090/
+            if ! curl --fail --show-error \
+              http://127.0.0.1:8090/; then
 
+              echo "ERROR: Deployment health check failed."
+
+              sudo docker logs --tail 100 osint-sweng-test
+
+              exit 1
+            fi
+
+            # Clean up transferred archives
             echo "=== Cleaning up ==="
 
             rm -f "$ARCHIVE"
+            sudo rm -f "$DEPLOY_ARCHIVE"
 
-            echo "=== Deployment successful ==="
+            # Display running container
+            echo "=== Running containers ==="
+
+            sudo docker ps
 
             echo ""
             echo "=== Deployment successful ==="
