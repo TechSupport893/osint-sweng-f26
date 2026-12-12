@@ -238,6 +238,8 @@ jobs:
               && find /var/www/html -type f -exec chmod 644 {} \;
           
           EXPOSE 80
+          EOF
+          
           else
             echo "Dockerfile already exists."
           fi
