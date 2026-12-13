@@ -63,7 +63,9 @@ function MainSearch() {
       };
       // Check if DNS lookup failed with "domain does not exist" error
       if (
-        dnsLookup.data.every(record => record.error === "Domain does not exist")
+        Object.entries(dnsLookup.data).every(
+          ([, record]) => record.error === "Domain does not exist",
+        )
       ) {
         throw Error("Domain does not exist.");
       }
