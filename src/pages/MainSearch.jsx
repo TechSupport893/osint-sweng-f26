@@ -39,9 +39,20 @@ function MainSearch() {
     setError("");
 
     try {
-      const [dnsLookup, rdapLookup, subdomainLookup, certificateLookup] =
+      const dnsLookup = await lookupWithFallback(
+        "DNS",
+        () => fetchAllDnsRecords(domain),
+        {},
+      );
+
+      console.log(
+        "[DELETE WHEN DEBUGGING IS COMPLETED] DNS Lookup data:",
+        dnsLookup,
+      );
+      console.log(typeof dnsLookup);
+
+      const [rdapLookup, subdomainLookup, certificateLookup] =
         await Promise.all([
-          lookupWithFallback("DNS", () => fetchAllDnsRecords(domain), {}),
           lookupWithFallback("RDAP", () => fetchRdapData(domain), {}),
           lookupWithFallback("Subdomains", () => fetchSubdomains(domain), []),
           lookupWithFallback(
@@ -50,10 +61,7 @@ function MainSearch() {
             [],
           ),
         ]);
-      console.log(
-        "[DELETE WHEN DEBUGGING IS COMPLETED] DNS Lookup data:",
-        dnsLookup,
-      );
+
       const reportData = {
         domain,
         dns_results: dnsLookup.data,
@@ -62,11 +70,7 @@ function MainSearch() {
         certificate_results: certificateLookup.data,
       };
       // Check if DNS lookup failed with "domain does not exist" error
-      if (
-        Object.values(dnsLookup.data).every(
-          (record) => record.error === "Domain does not exist"
-        )
-      ) {
+      if (reportData.dns_results.A.error === "Domain does not exist") {
         throw Error("Domain does not exist.");
       }
       const lookupWarnings = Object.fromEntries(
