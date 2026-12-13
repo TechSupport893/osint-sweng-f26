@@ -6,17 +6,361 @@ on:
     branches:
       - '**'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to EC2
+      # --------------------------------------------------
+      # Checkout the default branch and fetch every branch
+      # --------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      # --------------------------------------------------
+      # Install Node.js
+      # --------------------------------------------------
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # --------------------------------------------------
+      # Export and build all branches
+      # --------------------------------------------------
+      - name: Export and build all branches
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          REPO="$GITHUB_WORKSPACE"
+          SITE="$REPO/site"
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+
+          echo "Default branch: $DEFAULT_BRANCH"
+
+          # Fetch every remote branch
+          git fetch --prune origin \
+            '+refs/heads/*:refs/remotes/origin/*'
+
+          # Recreate deployment directory
+          rm -rf "$SITE"
+          mkdir -p "$SITE"
+
+          # Export every remote branch
+          while IFS= read -r BRANCH; do
+
+            [[ -z "$BRANCH" || "$BRANCH" == "HEAD" ]] && continue
+
+            REF="refs/remotes/origin/$BRANCH"
+
+            if ! git show-ref --verify --quiet "$REF"; then
+              echo "Skipping missing branch: $BRANCH"
+              continue
+            fi
+
+            # Determine deployment destination
+            if [[ "$BRANCH" == "$DEFAULT_BRANCH" ]]; then
+              TARGET="$SITE"
+              BASE="/"
+            else
+              TARGET="$SITE/$BRANCH"
+              BASE="/$BRANCH/"
+            fi
+
+            SRC="$TMP/source"
+
+            rm -rf "$SRC"
+            mkdir -p "$SRC" "$TARGET"
+
+            echo ""
+            echo "================================"
+            echo "Building branch: $BRANCH"
+            echo "Deployment path: $BASE"
+            echo "================================"
+
+            # Export branch source
+            git archive "$REF" | tar -x -C "$SRC"
+
+            NEEDS_BUILD=0
+
+            # Check for npm build script
+            if [[ -f "$SRC/package.json" ]]; then
+              if node -e '
+                const p = require(process.argv[1]);
+                process.exit(p.scripts?.build ? 0 : 1);
+              ' "$SRC/package.json"; then
+                NEEDS_BUILD=1
+              fi
+            fi
+
+            if [[ "$NEEDS_BUILD" -eq 1 ]]; then
+
+              cd "$SRC"
+
+              echo "Installing dependencies..."
+
+              npm install --no-audit --no-fund
+
+              # Detect Vite
+              if node -e '
+                const p = require("./package.json");
+                const d = {...p.dependencies, ...p.devDependencies};
+                process.exit(d.vite ? 0 : 1);
+              '; then
+
+                echo "Building Vite project..."
+
+                npm run build -- --base="$BASE"
+
+                BUILD_DIR="dist"
+
+              # Detect Create React App
+              elif node -e '
+                const p = require("./package.json");
+                const d = {...p.dependencies, ...p.devDependencies};
+                process.exit(d["react-scripts"] ? 0 : 1);
+              '; then
+
+                echo "Building Create React App project..."
+
+                PUBLIC_URL="$BASE" npm run build
+
+                BUILD_DIR="build"
+
+              else
+                echo "ERROR: Unknown frontend build system."
+                exit 1
+              fi
+
+              # Validate build output
+              if [[ ! -f "$SRC/$BUILD_DIR/index.html" ]]; then
+                echo "ERROR: Missing index.html in $BUILD_DIR"
+                exit 1
+              fi
+
+              # Copy backend and project files
+              rsync -a \
+                --exclude='node_modules/' \
+                --exclude='dist/' \
+                --exclude='build/' \
+                --exclude='.git/' \
+                --exclude='site/' \
+                "$SRC/" "$TARGET/"
+
+              # Copy compiled frontend
+              rsync -a \
+                "$SRC/$BUILD_DIR/" "$TARGET/"
+
+            else
+
+              echo "No npm build required."
+
+              # Export static/backend-only projects
+              rsync -a \
+                --exclude='node_modules/' \
+                --exclude='dist/' \
+                --exclude='build/' \
+                --exclude='.git/' \
+                --exclude='site/' \
+                "$SRC/" "$TARGET/"
+
+            fi
+
+            # Validate deployment
+            if [[ ! -f "$TARGET/index.html" ]] && \
+               [[ "$NEEDS_BUILD" -eq 1 ]]; then
+              echo "ERROR: Missing deployed index.html"
+              exit 1
+            fi
+
+            cd "$REPO"
+
+            echo "Finished: $BRANCH"
+
+          done < <(
+            git for-each-ref \
+              --format='%(refname:strip=3)' \
+              refs/remotes/origin/
+          )
+
+          echo ""
+          echo "All branches exported successfully."
+
+          find "$SITE" -type f -name index.html | sort
+
+      # --------------------------------------------------
+      # Create the Dockerfile if it does not already exist
+      # --------------------------------------------------
+      - name: Ensure Dockerfile exists
+        shell: bash
+        run: |
+          if [ ! -f "$GITHUB_WORKSPACE/Dockerfile" ]; then
+            echo "Creating Dockerfile..."
+
+            cat > "$GITHUB_WORKSPACE/Dockerfile" <<'EOF'
+          FROM php:8.4-apache
+
+          RUN a2enmod rewrite
+
+          RUN docker-php-ext-install pdo_mysql
+
+          RUN apt-get update && apt-get install -y iputils-ping unzip \
+              && rm -rf /var/lib/apt/lists/*
+
+          COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+          WORKDIR /var/www/html
+
+          COPY site/ /var/www/html/
+
+          RUN if [ -f composer.json ]; then \
+                  composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader; \
+              else \
+                  echo "No composer.json found. Skipping Composer installation."; \
+              fi
+
+          RUN chown -R www-data:www-data /var/www/html \
+              && find /var/www/html -type d -exec chmod 755 {} \; \
+              && find /var/www/html -type f -exec chmod 644 {} \;
+
+          EXPOSE 80
+          EOF
+
+          else
+            echo "Dockerfile already exists."
+          fi
+
+          echo "=== Dockerfile ==="
+          cat "$GITHUB_WORKSPACE/Dockerfile"
+
+      # --------------------------------------------------
+      # Build Docker image on GitHub
+      # --------------------------------------------------
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t osint-sweng-f26:latest \
+            .
+
+      # --------------------------------------------------
+      # Export Docker image
+      # --------------------------------------------------
+      - name: Export Docker image
+        shell: bash
+        run: |
+          docker save \
+            -o "$GITHUB_WORKSPACE/osint-sweng-f26.tar" \
+            osint-sweng-f26:latest
+
+          chmod 644 "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+
+          echo "Docker image exported:"
+          ls -lh "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+          stat "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+
+          test -s "$GITHUB_WORKSPACE/osint-sweng-f26.tar"
+
+      # --------------------------------------------------
+      # Transfer Docker image to EC2
+      # --------------------------------------------------
+      - name: Transfer Docker image
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "osint-sweng-f26.tar"
+          target: "/tmp/"
+          strip_components: 0
+          overwrite: true
+          debug: true
+
+      
+      # --------------------------------------------------
+      # Deploy container on EC2
+      # --------------------------------------------------
+      - name: Deploy Docker container
         uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 10m
           script: |
-            cd ~/osint-sweng-f26
-            ./scripts/deploy.sh
+            set -Eeuo pipefail
+
+            ARCHIVE="/tmp/osint-sweng-f26.tar"
+            DOCKER_ARCHIVE="/var/snap/docker/common/osint-sweng-f26.tar"
+
+            echo "=== Checking transferred archive ==="
+
+            test -f "$ARCHIVE"
+            ls -lh "$ARCHIVE"
+
+            echo "=== Copying archive into Docker common directory ==="
+
+            sudo install -m 0644 \
+              "$ARCHIVE" \
+              "$DOCKER_ARCHIVE"
+
+            echo "=== Loading Docker image ==="
+
+            sudo docker load -i "$DOCKER_ARCHIVE"
+
+            echo "=== Verifying Docker image ==="
+
+            sudo docker image inspect osint-sweng-f26:latest
+
+            echo "=== Stopping old container ==="
+
+            sudo docker stop osint-sweng-test || true
+            sudo docker rm osint-sweng-test || true
+
+            echo "=== Starting new container ==="
+
+            sudo docker run -d \
+              --name osint-sweng-test \
+              --restart unless-stopped \
+              --env-file /var/snap/docker/common/mail.env \
+              -p 8090:80 \
+              osint-sweng-f26:latest
+
+            echo "=== Testing deployment ==="
+
+            sleep 5
+
+            if ! curl --fail --show-error \
+              http://127.0.0.1:8090/; then
+
+              echo "ERROR: Deployment health check failed."
+              sudo docker logs --tail 100 osint-sweng-test
+              exit 1
+            fi
+
+            echo "=== Cleaning up ==="
+
+            rm -f "$ARCHIVE"
+            sudo rm -f "$DOCKER_ARCHIVE"
+
+            echo "=== Running containers ==="
+
+            sudo docker ps
+
+            echo "=== Deployment successful ==="
+
+            echo ""
+            echo "=== Deployment successful ==="
