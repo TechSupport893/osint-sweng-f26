@@ -52,7 +52,7 @@ function MainSearch() {
         ]);
       console.log(
         "[DELETE WHEN DEBUGGING IS COMPLETED] DNS Lookup data:",
-        dnsLookup.data,
+        dnsLookup,
       );
       const reportData = {
         domain,
@@ -66,8 +66,7 @@ function MainSearch() {
         dnsLookup.error &&
         dnsLookup.error.includes("Domain does not exist")
       ) {
-        setError("Domain does not exist.");
-        return;
+        throw Error("Domain does not exist.");
       }
       const lookupWarnings = Object.fromEntries(
         Object.entries(reportData.dns_results)
