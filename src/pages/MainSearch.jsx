@@ -82,7 +82,8 @@ function MainSearch() {
         }
       }
       // Send report data to PHP
-      const response = await fetch(`${BASE_URL}/private/save_report.php`, {
+      if(!error) {
+const response = await fetch(`${BASE_URL}/private/save_report.php`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -116,6 +117,8 @@ function MainSearch() {
       navigate("/results", {
         state: { reportId: result.report_id, lookupWarnings },
       });
+      }
+      
     } catch (searchError) {
       console.error("Search or report saving failed:", searchError);
       setError(searchError.message || "The search failed. Please try again.");
