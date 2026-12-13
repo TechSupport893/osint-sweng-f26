@@ -62,7 +62,10 @@ function MainSearch() {
         certificate_results: certificateLookup.data,
       };
       // Check if DNS lookup failed with "domain does not exist" error
-      if (dnsLookup.error && dnsLookup.error.includes("Domain does not exist")) {
+      if (
+        dnsLookup.error &&
+        dnsLookup.error.includes("Domain does not exist")
+      ) {
         setError("Domain does not exist.");
         return;
       }
@@ -82,43 +85,42 @@ function MainSearch() {
         }
       }
       // Send report data to PHP
-      if(!error) {
-const response = await fetch(`${BASE_URL}/private/save_report.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify(reportData),
-      });
+      if (!error) {
+        const response = await fetch(`${BASE_URL}/private/save_report.php`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(reportData),
+        });
 
-      const responseText = await response.text();
+        const responseText = await response.text();
 
-      console.log("Save report URL:", `${BASE_URL}/private/save_report.php`);
-      console.log("HTTP status:", response.status);
-      console.log("Raw PHP response:", responseText);
+        console.log("Save report URL:", `${BASE_URL}/private/save_report.php`);
+        console.log("HTTP status:", response.status);
+        console.log("Raw PHP response:", responseText);
 
-      let result;
+        let result;
 
-      try {
-        result = JSON.parse(responseText);
-      } catch (error) {
-        throw new Error(
-          `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`,
-          { cause: error },
-        );
+        try {
+          result = JSON.parse(responseText);
+        } catch (error) {
+          throw new Error(
+            `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`,
+            { cause: error },
+          );
+        }
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to save the report.");
+        }
+
+        console.log("Report saved successfully:", result);
+        navigate("/results", {
+          state: { reportId: result.report_id, lookupWarnings },
+        });
       }
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to save the report.");
-      }
-
-      console.log("Report saved successfully:", result);
-      navigate("/results", {
-        state: { reportId: result.report_id, lookupWarnings },
-      });
-      }
-      
     } catch (searchError) {
       console.error("Search or report saving failed:", searchError);
       setError(searchError.message || "The search failed. Please try again.");
