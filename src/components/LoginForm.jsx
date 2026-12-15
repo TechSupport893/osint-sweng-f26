@@ -89,7 +89,7 @@ export function LoginForm() {
         event.preventDefault();
         handleSubmit();
       }}
-      className="flex flex-col p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-auto mx-auto items-start" /*container for login form*/
+      className="flex flex-col p-4 gap-4 border border-background-2 rounded-2xl border-2 w-80 md:w-100 h-auto mx-auto items-start" /*container for login form*/
     >
       <label htmlFor="email" className="text-secondary font-bold">
         Email

@@ -216,8 +216,13 @@ describe("Results Integration Tests", () => {
       height: "100%",
     });
     expect(screen.getByTestId("pdf-viewer").parentElement).toHaveClass(
-      "max-w-[75vw]",
-      "portrait:max-w-[100vw]",
+      "w-full",
+      "lg:[@media(hover:hover)_and_(pointer:fine)]:max-w-[75vw]",
+      "lg:portrait:max-w-[100vw]",
+    );
+    expect(screen.getByTestId("pdf-viewer").parentElement.parentElement).toHaveClass(
+      "w-screen",
+      "md:w-full",
     );
     expect(screen.getByText("example.com")).toBeInTheDocument();
     const expectedLocalDate = new Intl.DateTimeFormat(undefined, {
