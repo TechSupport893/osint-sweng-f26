@@ -33,7 +33,7 @@ export default function BurgerBar() {
         aria-expanded={open}
         className="text-2xl p-2 rounded hover:bg-gray-200 cursor-pointer"
       >
-        ☰
+        {open ? 'X' : '☰'}
       </button>
 
       {/*Dropdown that only renders while open is true */}
