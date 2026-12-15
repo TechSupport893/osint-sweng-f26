@@ -60,7 +60,7 @@ describe("ForgotPassword Integration Tests", () => {
     await user.click(screen.getByRole("button", { name: "Enter" }));
 
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/src/pages/private/forgot_password.php"),
+      expect.stringContaining("/private/forgot_password.php"),
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ email: "person@example.com" }),

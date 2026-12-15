@@ -73,7 +73,7 @@ describe("VerifyEmail Integration Tests", () => {
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      expect.stringContaining("/src/pages/private/resend_verification.php"),
+      expect.stringContaining("/private/resend_verification.php"),
       expect.objectContaining({ method: "POST" })
     );
     expect(

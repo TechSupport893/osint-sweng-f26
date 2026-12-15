@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth";
 import { useNavigate } from "react-router";
 import { Pressable } from "./Pressable.jsx";
 

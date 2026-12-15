@@ -39,22 +39,26 @@ function MainSearch() {
     setError("");
 
     try {
+      const dnsLookup = await lookupWithFallback(
+        "DNS",
+        () => fetchAllDnsRecords(domain),
+        {},
+      );
 
-      const [dnsLookup, rdapLookup, subdomainLookup, certificateLookup] =
+      // Check if DNS lookup failed with "domain does not exist" error
+      if (dnsLookup.data.A?.error === "Domain does not exist") {
+        throw Error("Domain does not exist.");
+      }
+      const [rdapLookup, subdomainLookup, certificateLookup] =
         await Promise.all([
-          lookupWithFallback("DNS", () => fetchAllDnsRecords(domain), {}),
           lookupWithFallback("RDAP", () => fetchRdapData(domain), {}),
-          lookupWithFallback(
-            "Subdomains",
-            () => fetchSubdomains(domain),
-            [],
-          ),
+          lookupWithFallback("Subdomains", () => fetchSubdomains(domain), []),
           lookupWithFallback(
             "Certificates",
             () => fetchCertificates(domain),
             [],
           ),
-      ]);
+        ]);
 
       const reportData = {
         domain,
@@ -63,6 +67,7 @@ function MainSearch() {
         subdomain_results: subdomainLookup.data,
         certificate_results: certificateLookup.data,
       };
+
       const lookupWarnings = Object.fromEntries(
         Object.entries(reportData.dns_results)
           .filter(([, result]) => result.error)
@@ -78,26 +83,19 @@ function MainSearch() {
           lookupWarnings[name] = lookup.error;
         }
       }
-
       // Send report data to PHP
-      const response = await fetch(
-        `${BASE_URL}/src/pages/private/save_report.php`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "same-origin",
-          body: JSON.stringify(reportData),
+      const response = await fetch(`${BASE_URL}/private/save_report.php`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        credentials: "same-origin",
+        body: JSON.stringify(reportData),
+      });
 
       const responseText = await response.text();
 
-      console.log(
-        "Save report URL:",
-        `${BASE_URL}/src/pages/private/save_report.php`,
-      );
+      console.log("Save report URL:", `${BASE_URL}/private/save_report.php`);
       console.log("HTTP status:", response.status);
       console.log("Raw PHP response:", responseText);
 
@@ -108,6 +106,7 @@ function MainSearch() {
       } catch (error) {
         throw new Error(
           `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`,
+          { cause: error },
         );
       }
 
@@ -121,10 +120,7 @@ function MainSearch() {
       });
     } catch (searchError) {
       console.error("Search or report saving failed:", searchError);
-      setError(
-        searchError.message ||
-          "The search failed. Please try again.",
-      );
+      setError(searchError.message || "The search failed. Please try again.");
     }
   };
 

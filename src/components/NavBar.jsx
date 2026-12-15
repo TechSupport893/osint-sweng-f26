@@ -1,7 +1,7 @@
 import e3itLogo from "../assets/e3it.svg";
 import BurgerBar from "./BurgerBar";
 import { NavLink } from "react-router";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth";
 export function NavBar() {
   const { isLoggedIn } = useAuth();
   return (

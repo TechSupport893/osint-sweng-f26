@@ -15,6 +15,8 @@ export const fetchSubdomains = async (domain) => {
     );
     return response.data.subdomains || []; //return retrieved subdomains or an empty array if none are found
   } catch (error) {
-    throw new Error(`Failed to fetch subdomains: ${error.message}`);
+    throw new Error(`Failed to fetch subdomains: ${error.message}`, {
+      cause: error,
+    });
   }
 };

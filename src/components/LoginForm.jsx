@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
 import { useNavigate } from "react-router";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth";
 import { Link } from "react-router";
 import { PasswordInput } from "./PasswordInput.jsx";
 
@@ -36,7 +36,7 @@ export function LoginForm() {
 
     try {
       const response = await fetch(
-        `${BASE_URL}/src/pages/private/login.php`,
+        `${BASE_URL}/private/login.php`,
         {
           method: "POST",
           headers: {

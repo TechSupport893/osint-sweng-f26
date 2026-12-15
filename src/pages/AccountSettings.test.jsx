@@ -15,7 +15,7 @@ const authMocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../context/AuthContext.jsx", () => ({
+vi.mock("../context/useAuth", () => ({
   useAuth: () => authMocks,
 }));
 
@@ -72,7 +72,7 @@ describe("AccountSettings", () => {
     expect(await screen.findByTestId("email-change-code")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining("/src/pages/private/update_account.php"),
+      expect.stringContaining("/private/update_account.php"),
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({

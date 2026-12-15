@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
-import { MemoryRouter, useNavigate } from "react-router";
+import { describe, it, expect } from "vitest";
+import { MemoryRouter } from "react-router";
 import CreateAccount from "./CreateAccount";
 
 describe("CreateAccount Integration Tests", () => {

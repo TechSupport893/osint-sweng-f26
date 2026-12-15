@@ -35,7 +35,7 @@ export function CreateAccountForm() {
 
   async function createAccount() {
     const response = await fetch(
-      `${BASE_URL}/src/pages/private/create_account.php`,
+      `${BASE_URL}/private/create_account.php`,
       {
         method: "POST",
         headers: {
