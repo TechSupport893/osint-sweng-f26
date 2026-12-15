@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
+import { PasswordInput } from "./PasswordInput.jsx";
 import { useNavigate } from "react-router";
+import { Pressable } from "./Pressable.jsx";
 
 export function CreateAccountForm() {
   const [showAlert, setShowAlert] = useState(false);
@@ -32,9 +34,8 @@ export function CreateAccountForm() {
   const passwordValid = passwordCriteria.every((criterion) => criterion.valid);
 
   async function createAccount() {
-
     const response = await fetch(
-      `/sprint-3-leo/src/pages/private/create_account.php`,
+      `${BASE_URL}/private/create_account.php`,
       {
         method: "POST",
         headers: {
@@ -46,18 +47,18 @@ export function CreateAccountForm() {
           email,
           password,
         }),
-      }
+      },
     );
 
     const result = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok && !result.accountCreated) {
       console.error(result.message);
-      return false;
+      return null;
     }
 
     console.log(result.message);
-    return result.success;
+    return result;
   }
 
   return (
@@ -125,13 +126,13 @@ export function CreateAccountForm() {
       >
         Password
       </label>
-      <input //input field for password
+      <PasswordInput
         data-testid="password"
         id="password"
-        type="password"
         placeholder="Enter your password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
+        visibilityLabel="password"
         className="border border-background-2 rounded-lg px-2 h-[4vh] w-full"
       />
 
@@ -151,34 +152,37 @@ export function CreateAccountForm() {
       </div>
 
       {/*Disable button until all password requirements are met*/}
-      <button
-        type="button"
+      <Pressable
         disabled={!passwordValid}
         onClick={async () => {
           setShowAlert(false);
-          console.log("Account creation initiated.")
+          console.log("Account creation initiated.");
           try {
-            const success = await createAccount();
-            if (success) {
-              navigate("/verify-email");
+            const result = await createAccount();
+            if (result?.success || result?.accountCreated) {
+              navigate("/verify-email", {
+                state: {
+                  message: result.message,
+                  alertType: result.success ? "success" : "error",
+                },
+              });
             }
 
-            if (!success) {
+            if (!result?.success && !result?.accountCreated) {
               setShowAlert(true);
             }
-          } catch (error) {
+          } catch {
             setShowAlert(true);
-          } finally {
           }
         }}
-        className={`border rounded-2xl px-4 py-2 ${
+        styles={`border rounded-2xl px-4 py-2 ${
           passwordValid
             ? "bg-[#0099cb] text-white cursor-pointer"
             : "bg-gray-400 disabled:cursor-not-allowed"
         }`}
       >
         Create Account
-      </button>
+      </Pressable>
       {/* Alert if account creation fails */}
       {showAlert && (
         <Alert

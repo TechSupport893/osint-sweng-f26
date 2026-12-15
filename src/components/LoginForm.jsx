@@ -1,8 +1,9 @@
 import { useState } from "react";
 import Alert from "./Alert.jsx";
 import { useNavigate } from "react-router";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth";
 import { Link } from "react-router";
+import { PasswordInput } from "./PasswordInput.jsx";
 
 export function LoginForm() {
   const [credentials, setCredentials] = useState({
@@ -35,15 +36,18 @@ export function LoginForm() {
 
     try {
       const response = await fetch(
-        `/sprint-3-leo/src/pages/private/login.php`,
+        `${BASE_URL}/private/login.php`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Accept": "application/json",
+            Accept: "application/json",
           },
           credentials: "same-origin",
-          body: JSON.stringify(credentials),
+          body: JSON.stringify({
+            ...credentials,
+            rememberMe: rememberMe,
+          }),
         }
       );
 
@@ -56,11 +60,20 @@ export function LoginForm() {
         return;
       }
 
-      // Update authentication context.
-      login(result.user);
+      if (result.user.is_verified === 0) {
+        console.log(
+          "User is not verified. Redirecting to Email Verification. ",
+        );
+        navigate("/verify-email");
+      } else {
+        // Update authentication context.
+        login(result.user);
 
-      // Navigate to the home page.
-      navigate("/");
+        // Navigate to the home page.
+        navigate("/");
+      }
+
+      
     } catch (error) {
       console.error("Login error:", error);
 
@@ -71,8 +84,12 @@ export function LoginForm() {
   };
 
   return (
-    <div
-      className="flex flex-col shrink-0 p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-100 mx-auto items-start" /*container for login form*/
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSubmit();
+      }}
+      className="flex flex-col p-4 gap-4 border border-background-2 rounded-2xl border-2 w-80 md:w-100 h-auto mx-auto items-start" /*container for login form*/
     >
       <label htmlFor="email" className="text-secondary font-bold">
         Email
@@ -90,16 +107,16 @@ export function LoginForm() {
       <label htmlFor="password" className="text-secondary font-bold">
         Password
       </label>
-      <input //input field for password
+      <PasswordInput
         id="password"
-        type="password"
         placeholder="Enter your password"
         className="border border-background-2 rounded-lg px-2 h-[6vh] w-full"
         value={credentials.password}
         onChange={(e) =>
           setCredentials({ ...credentials, password: e.target.value })
         }
-      ></input>
+        visibilityLabel="password"
+      />
 
       <div
         className="flex flex-row items-center gap-4 " /*a flex row containing two flex columns, one for forgot password/create account and one for submit/remember me*/
@@ -120,8 +137,8 @@ export function LoginForm() {
         </div>
         <div className="flex flex-col gap-4">
           <button //button to submit login form
+            type="submit"
             disabled={credentials.email === "" || credentials.password === ""}
-            onClick={handleSubmit}
             className={`ml-16 bg-background-2 rounded-lg w-30 h-10 text-background-1 text-lg font-semibold ${credentials.email === "" || credentials.password === "" ? "cursor-not-allowed" : "cursor-pointer"}`}
           >
             Enter
@@ -132,6 +149,7 @@ export function LoginForm() {
               Remember me?
             </label>
             <button //button to toggle remember me option
+              type="button"
               id="remember-me"
               onClick={() => setRememberMe(!rememberMe)}
               className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
@@ -150,6 +168,6 @@ export function LoginForm() {
           description={alertMessage}
         />
       )}
-    </div>
+    </form>
   );
 }

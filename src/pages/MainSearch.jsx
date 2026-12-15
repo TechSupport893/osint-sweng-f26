@@ -5,63 +5,141 @@ import { fetchRdapData } from "../services/rdapService.js";
 import { fetchSubdomains } from "../services/subdomainService.js";
 import { fetchCertificates } from "../services/certificateService.js";
 import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
+import Alert from "../components/Alert.jsx";
+import { useNavigate } from "react-router";
+
+const lookupWithFallback = async (name, lookup, fallback) => {
+  try {
+    return { data: await lookup(), error: null };
+  } catch (lookupError) {
+    console.error(`${name} lookup failed:`, lookupError);
+    const message =
+      lookupError instanceof Error && lookupError.message
+        ? lookupError.message
+        : typeof lookupError === "string" && lookupError
+          ? lookupError
+          : `${name} lookup failed.`;
+    return {
+      data: fallback,
+      error: message,
+    };
+  }
+};
 
 function MainSearch() {
-  //state for storing DNS, RDAP, subdomain, and certificate results
-  const [dnsResults, setDnsResults] = useState({});
-  const [rdapResults, setRdapResults] = useState(null);
-  const [subdomainResults, setSubdomainResults] = useState([]);
-  const [certificateResults, setCertificateResults] = useState([]);
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const host = window.location.host;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const branch = pathParts[0] ?? "";
+
+  const BASE_URL = `http://${host}${branch ? "/" + branch : ""}`;
 
   const handleSearch = async (domain) => {
-    //handle the search form submission
-
-    //reset state before performing a new search
-    setDnsResults({});
-    setRdapResults({});
-    setSubdomainResults([]);
-    setCertificateResults([]);
-    console.clear();
+    setError("");
 
     try {
-      const totalResults = await Promise.all([
-        //synchronously fetch all results for DNS, RDAP, subdomains, and certificates
-        fetchAllDnsRecords(domain),
-        fetchRdapData(domain),
-        fetchSubdomains(domain),
-        fetchCertificates(domain),
-      ]);
-      //store the results in the respective state variables
-      setDnsResults(totalResults[0]);
-      setRdapResults(totalResults[1]);
-      setSubdomainResults(totalResults[2]);
-      setCertificateResults(totalResults[3]);
+      const dnsLookup = await lookupWithFallback(
+        "DNS",
+        () => fetchAllDnsRecords(domain),
+        {},
+      );
 
-      //log the results to the console for debugging purposes
-      console.log(`DNS results:`, totalResults[0]);
-      console.log(`RDAP results:`, totalResults[1]);
-      console.log(`Passive Subdomain Enumeration results:`, totalResults[2]);
-      console.log(`Certificates results:`, totalResults[3]);
-    } catch (err) {
-      console.error(err.message);
+      // Check if DNS lookup failed with "domain does not exist" error
+      if (dnsLookup.data.A?.error === "Domain does not exist") {
+        throw Error("Domain does not exist.");
+      }
+      const [rdapLookup, subdomainLookup, certificateLookup] =
+        await Promise.all([
+          lookupWithFallback("RDAP", () => fetchRdapData(domain), {}),
+          lookupWithFallback("Subdomains", () => fetchSubdomains(domain), []),
+          lookupWithFallback(
+            "Certificates",
+            () => fetchCertificates(domain),
+            [],
+          ),
+        ]);
+
+      const reportData = {
+        domain,
+        dns_results: dnsLookup.data,
+        rdap_results: rdapLookup.data,
+        subdomain_results: subdomainLookup.data,
+        certificate_results: certificateLookup.data,
+      };
+
+      const lookupWarnings = Object.fromEntries(
+        Object.entries(reportData.dns_results)
+          .filter(([, result]) => result.error)
+          .map(([type, result]) => [type, result.error]),
+      );
+      for (const [name, lookup] of [
+        ["DNS", dnsLookup],
+        ["RDAP", rdapLookup],
+        ["Subdomains", subdomainLookup],
+        ["Certificates", certificateLookup],
+      ]) {
+        if (lookup.error) {
+          lookupWarnings[name] = lookup.error;
+        }
+      }
+      // Send report data to PHP
+      const response = await fetch(`${BASE_URL}/private/save_report.php`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify(reportData),
+      });
+
+      const responseText = await response.text();
+
+      console.log("Save report URL:", `${BASE_URL}/private/save_report.php`);
+      console.log("HTTP status:", response.status);
+      console.log("Raw PHP response:", responseText);
+
+      let result;
+
+      try {
+        result = JSON.parse(responseText);
+      } catch (error) {
+        throw new Error(
+          `PHP returned invalid JSON. HTTP ${response.status}. Check the Raw PHP response in the console.`,
+          { cause: error },
+        );
+      }
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to save the report.");
+      }
+
+      console.log("Report saved successfully:", result);
+      navigate("/results", {
+        state: { reportId: result.report_id, lookupWarnings },
+      });
+    } catch (searchError) {
+      console.error("Search or report saving failed:", searchError);
+      setError(searchError.message || "The search failed. Please try again.");
     }
   };
 
   return (
-    <>
-      <div className="body items-center">
-        <Title>Kognosint</Title>
-        
-        <div className="w-[50%]">
-          <p className="text-left">
+    <div className="body items-center">
+      <Title>Kognosint</Title>
+
+      <div className="w-[50%]">
+        <p className="text-left text-sm md:text-base">
           {
             "> A tool that takes a domain and produces an attack-surface report built entirely from public data"
           }
         </p>
-          <DomainSearchBar handleSearch={(input) => handleSearch(input)} />
-        </div>
+        <DomainSearchBar handleSearch={handleSearch} />
+        {error && (
+          <Alert type="error" name="Search failed" description={error} />
+        )}
       </div>
-    </>
+    </div>
   );
 }
 

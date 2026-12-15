@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth";
 import { useNavigate } from "react-router";
+import { Pressable } from "./Pressable.jsx";
+import { NavLink } from "react-router";
 
 /**
  * Menu button that opens a dropdown of links
@@ -10,12 +12,16 @@ export default function BurgerBar() {
   const { isLoggedIn, logout } = useAuth();
   const navigate = useNavigate();
 
-
   //Log the user out and close the menu
-  const handleLogout = () => {
-    logout();
-    setOpen(false);
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      setOpen(false);
+      navigate("/login");
+    }
   };
 
   return (
@@ -27,7 +33,7 @@ export default function BurgerBar() {
         aria-expanded={open}
         className="text-2xl p-2 rounded hover:bg-gray-200 cursor-pointer"
       >
-        ☰
+        {open ? 'X' : '☰'}
       </button>
 
       {/*Dropdown that only renders while open is true */}
@@ -35,15 +41,33 @@ export default function BurgerBar() {
         <div className="absolute right-0 mt-2 w-48 bg-background-1 text-gray-900 shadow-lg rounded p-3 border border-gray-200 flex flex-col gap-2 text-left">
           {isLoggedIn ? (
             <>
-              <button
+              <Pressable
+                onClick={() => {
+                  setOpen(false);
+                  navigate("/");
+                }}
+                styles="text-left hover:underline md:hidden"
+              >
+                Home
+              </Pressable>
+              <Pressable
+                onClick={() => {
+                  setOpen(false);
+                  navigate("/history");
+                }}
+                styles="text-left hover:underline md:hidden"
+              >
+                History
+              </Pressable>
+              <Pressable
                 onClick={() => {
                   setOpen(false);
                   navigate("/account-settings");
                 }}
-                className="text-left hover:underline"
+                styles="text-left hover:underline"
               >
                 Account settings
-              </button>
+              </Pressable>
               <button
                 onClick={handleLogout}
                 className="text-left hover:underline"
