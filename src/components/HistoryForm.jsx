@@ -29,7 +29,7 @@ export function HistoryForm({ reports = [] }) {
     <div
       data-testid="history-form"
       id="history"
-      className="flex flex-col gap-4 w-80"
+      className="flex flex-col items-center justify-center gap-4 w-80"
     >
       {/* Report history container */}
       <div
