@@ -217,8 +217,8 @@ describe("Results Integration Tests", () => {
     });
     expect(screen.getByTestId("pdf-viewer").parentElement).toHaveClass(
       "w-full",
-      "md:max-w-[75vw]",
-      "md:portrait:max-w-[100vw]",
+      "lg:[@media(hover:hover)_and_(pointer:fine)]:max-w-[75vw]",
+      "lg:portrait:max-w-[100vw]",
     );
     expect(screen.getByTestId("pdf-viewer").parentElement.parentElement).toHaveClass(
       "w-screen",
