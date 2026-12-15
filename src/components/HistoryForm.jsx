@@ -50,7 +50,7 @@ export function HistoryForm({ reports = [] }) {
         </div>
 
         {/* Previous reports */}
-        <div className="overflow-y-auto h-[calc(100%-52px)]">
+        <div className="flex flex-col items-center justify-center mx-auto overflow-y-auto h-[calc(100%-52px)]">
           {displayedReports.length > 0 ? (
             displayedReports.map((report) => (
               <Link
