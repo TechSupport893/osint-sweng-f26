@@ -23,7 +23,7 @@ export default function AccountSettings() {
 
     try {
       const response = await fetch(
-        `${baseUrl}/src/pages/private/update_account.php`,
+        `${baseUrl}/private/update_account.php`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -72,7 +72,7 @@ export default function AccountSettings() {
 
     try {
       const response = await fetch(
-        `${baseUrl}/src/pages/private/confirm_email_change.php`,
+        `${baseUrl}/private/confirm_email_change.php`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

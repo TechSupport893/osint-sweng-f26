@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
     const checkSession = async () => {
       try {
         const response = await fetch(
-          `${BASE_URL}/src/pages/private/check_session.php`,
+          `${BASE_URL}/private/check_session.php`,
           {
             method: "GET",
             credentials: "same-origin",
@@ -72,7 +72,7 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     try {
       const response = await fetch(
-        `${BASE_URL}/src/pages/private/logout.php`,
+        `${BASE_URL}/private/logout.php`,
         {
           method: "POST",
           credentials: "same-origin",

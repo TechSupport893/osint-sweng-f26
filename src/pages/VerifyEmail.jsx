@@ -26,7 +26,7 @@ export default function VerifyEmail() {
 
     try {
       const response = await fetch(
-        `${BASE_URL}/src/pages/private/resend_verification.php`,
+        `${BASE_URL}/private/resend_verification.php`,
         {
           method: "POST",
           headers: {
@@ -56,7 +56,7 @@ export default function VerifyEmail() {
 
   const handleSubmit = async (code) => {
     try {
-      const response = await fetch(`${BASE_URL}/src/pages/private/verify.php`, {
+      const response = await fetch(`${BASE_URL}/private/verify.php`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

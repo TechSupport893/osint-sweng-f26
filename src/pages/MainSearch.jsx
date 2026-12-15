@@ -81,7 +81,7 @@ function MainSearch() {
 
       // Send report data to PHP
       const response = await fetch(
-        `${BASE_URL}/src/pages/private/save_report.php`,
+        `${BASE_URL}/private/save_report.php`,
         {
           method: "POST",
           headers: {
@@ -96,7 +96,7 @@ function MainSearch() {
 
       console.log(
         "Save report URL:",
-        `${BASE_URL}/src/pages/private/save_report.php`,
+        `${BASE_URL}/private/save_report.php`,
       );
       console.log("HTTP status:", response.status);
       console.log("Raw PHP response:", responseText);
