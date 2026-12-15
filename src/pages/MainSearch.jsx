@@ -129,7 +129,7 @@ function MainSearch() {
       <Title>Kognosint</Title>
 
       <div className="w-[50%]">
-        <p className="text-left">
+        <p className="text-left text-sm md:text-base">
           {
             "> A tool that takes a domain and produces an attack-surface report built entirely from public data"
           }
