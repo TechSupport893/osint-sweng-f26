@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router";
 
@@ -7,28 +6,23 @@ export function HistoryForm({ reports = [] }) {
 
   // Sort reports by generation date (newest first).
   const sortedReports = [...reports].sort(
-    (a, b) =>
-      new Date(b.generatedAt) - new Date(a.generatedAt)
+    (a, b) => new Date(b.generatedAt) - new Date(a.generatedAt),
   );
 
   // Display a maximum of 20 reports per page.
   const reportsPerPage = 20;
-  const totalPages = Math.ceil(
-    sortedReports.length / reportsPerPage
-  );
+  const totalPages = Math.ceil(sortedReports.length / reportsPerPage);
 
   const startIndex = (currentPage - 1) * reportsPerPage;
 
   const displayedReports = sortedReports.slice(
     startIndex,
-    startIndex + reportsPerPage
+    startIndex + reportsPerPage,
   );
 
   // Format report generation date.
   function formatDate(date) {
-    return new Date(date)
-      .toLocaleDateString("en-GB")
-      .replaceAll("/", ".");
+    return new Date(date).toLocaleDateString("en-GB").replaceAll("/", ".");
   }
 
   return (
@@ -40,7 +34,7 @@ export function HistoryForm({ reports = [] }) {
       {/* Report history container */}
       <div
         data-testid="history-report-list"
-        className="border-2 border-[#0099cb] rounded-md w-full h-[360px] overflow-hidden"
+        className="flex-col items-center border-2 border-[#0099cb] rounded-md w-full h-[360px] mx-auto overflow-hidden"
       >
         {/* Column headings */}
         <div className="grid grid-cols-3 border-b border-[#0099cb] py-3 text-secondary font-bold text-lg text-center">
@@ -50,7 +44,7 @@ export function HistoryForm({ reports = [] }) {
         </div>
 
         {/* Previous reports */}
-        <div className="flex flex-col items-center justify-center mx-auto overflow-y-auto h-[calc(100%-52px)]">
+        <div className="overflow-y-auto h-[calc(100%-52px)]">
           {displayedReports.length > 0 ? (
             displayedReports.map((report) => (
               <Link
