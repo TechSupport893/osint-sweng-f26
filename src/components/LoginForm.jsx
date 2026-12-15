@@ -84,7 +84,11 @@ export function LoginForm() {
   };
 
   return (
-    <div
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSubmit();
+      }}
       className="flex flex-col p-4 gap-4 border border-background-2 rounded-2xl border-2 w-100 h-auto mx-auto items-start" /*container for login form*/
     >
       <label htmlFor="email" className="text-secondary font-bold">
@@ -133,8 +137,8 @@ export function LoginForm() {
         </div>
         <div className="flex flex-col gap-4">
           <button //button to submit login form
+            type="submit"
             disabled={credentials.email === "" || credentials.password === ""}
-            onClick={handleSubmit}
             className={`ml-16 bg-background-2 rounded-lg w-30 h-10 text-background-1 text-lg font-semibold ${credentials.email === "" || credentials.password === "" ? "cursor-not-allowed" : "cursor-pointer"}`}
           >
             Enter
@@ -145,6 +149,7 @@ export function LoginForm() {
               Remember me?
             </label>
             <button //button to toggle remember me option
+              type="button"
               id="remember-me"
               onClick={() => setRememberMe(!rememberMe)}
               className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
@@ -163,6 +168,6 @@ export function LoginForm() {
           description={alertMessage}
         />
       )}
-    </div>
+    </form>
   );
 }

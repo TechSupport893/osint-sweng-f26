@@ -29,30 +29,35 @@ export function DomainSearchBar({ handleSearch }) {
     loading || input === "" || input.includes(" ") || !input.includes(".");
 
   return (
-    <form
-      onSubmit={(e) => handleSubmit(e)}
-      id="searchForm"
-      className="flex justify-center p-4 gap-4"
-    >
-      <input
-        data-testid="domain-input"
-        disabled={loading}
-        type="text"
-        placeholder="Search domain..."
-        className="border rounded-2xl px-2  h-[8vh] w-[50vw]"
-        onChange={(e) => setInput(e.target.value)}
-        value={input}
-        onKeyDown={handleKeyDown}
-      ></input>
-      <Pressable
-        styles={`border bg-background-2 rounded-2xl px-4  text-lg text-bold ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-        onClick={() => {
-          handleSubmit();
-        }}
-        disabled={disabled}
+    <>
+      <form
+        onSubmit={(e) => handleSubmit(e)}
+        id="searchForm"
+        className="flex justify-center p-4 gap-4"
       >
-        {loading ? "Searching..." : "Search"}
-      </Pressable>
-    </form>
+        <input
+          data-testid="domain-input"
+          disabled={loading}
+          type="text"
+          placeholder="Search domain..."
+          className="border rounded-2xl px-2  h-[8vh] w-[50vw]"
+          onChange={(e) => setInput(e.target.value)}
+          value={input}
+          onKeyDown={handleKeyDown}
+        ></input>
+        <Pressable
+          styles={`border bg-background-2 rounded-2xl px-4  text-lg text-bold ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+          onClick={() => {
+            handleSubmit();
+          }}
+          disabled={disabled}
+        >
+          {loading ? "Searching..." : "Search"}
+        </Pressable>
+      </form>
+      {loading && (
+        <p role="status">Generating report, this may take a few seconds...</p>
+      )}
+    </>
   );
 }

@@ -5,6 +5,7 @@ import { fetchAllDnsRecords } from "../services/dnsService.js";
 import { fetchRdapData } from "../services/rdapService.js";
 import { fetchSubdomains } from "../services/subdomainService.js";
 import { fetchCertificates } from "../services/certificateService.js";
+import { DomainSearchBar } from "../components/DomainSearchBar.jsx";
 import MainSearch from "./MainSearch";
 
 vi.mock("../services/dnsService.js", () => ({
@@ -62,6 +63,32 @@ describe("MainSearch Integration Tests", () => {
 
     expect(
       screen.getByPlaceholderText("Search domain...")
+    ).toBeInTheDocument();
+  });
+
+  it("shows a report generation message while the search is in progress", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ inactive: false }),
+      }),
+    );
+    render(
+      <MemoryRouter>
+        <DomainSearchBar handleSearch={() => new Promise(() => {})} />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByTestId("domain-input"), {
+      target: { value: "example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(
+      await screen.findByText(
+        "Generating report, this may take a few seconds...",
+      ),
     ).toBeInTheDocument();
   });
 

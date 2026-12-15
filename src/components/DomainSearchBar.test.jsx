@@ -1,22 +1,30 @@
 import { DomainSearchBar } from "./DomainSearchBar.jsx";
 import { render, screen, fireEvent, act } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { vi, describe, it, expect } from "vitest";
+
+const renderDomainSearchBar = (handleSearch) =>
+    render(
+        <MemoryRouter>
+            <DomainSearchBar handleSearch={handleSearch} />
+        </MemoryRouter>
+    );
 
 describe("DomainSearchBar component", () => {
     it("renders the domain input field", () => {
-        render(<DomainSearchBar handleSearch={() => {}} />);
+        renderDomainSearchBar(() => {});
 
         const input = screen.getByTestId("domain-input");
         expect(input).toBeInTheDocument();
     });
     it("renders the search button", () => {
-        render(<DomainSearchBar handleSearch={() => {}} />);
+        renderDomainSearchBar(() => {});
 
         const button = screen.getByTestId("pressable-button");
         expect(button).toBeInTheDocument();
     });
     it("disables the search button when input is invalid", () => {
-        render(<DomainSearchBar handleSearch={() => {}} />);
+        renderDomainSearchBar(() => {});
 
         const button = screen.getByTestId("pressable-button");
         const input = screen.getByTestId("domain-input");
@@ -32,7 +40,7 @@ describe("DomainSearchBar component", () => {
     });
     it("calls handleSearch with the input value when Enter is pressed", async () => {
         const mockSearch = vi.fn();
-        render(<DomainSearchBar handleSearch={mockSearch} />);
+        renderDomainSearchBar(mockSearch);
 
         const input = screen.getByTestId("domain-input");
         await act(async () => {
