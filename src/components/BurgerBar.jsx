@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { useNavigate } from "react-router";
 import { Pressable } from "./Pressable.jsx";
+import { NavLink } from "react-router";
 
 /**
  * Menu button that opens a dropdown of links
@@ -10,7 +11,6 @@ export default function BurgerBar() {
   const [open, setOpen] = useState(false);
   const { isLoggedIn, logout } = useAuth();
   const navigate = useNavigate();
-
 
   //Log the user out and close the menu
   const handleLogout = async () => {
@@ -41,6 +41,24 @@ export default function BurgerBar() {
         <div className="absolute right-0 mt-2 w-48 bg-background-1 text-gray-900 shadow-lg rounded p-3 border border-gray-200 flex flex-col gap-2 text-left">
           {isLoggedIn ? (
             <>
+              <Pressable
+                onClick={() => {
+                  setOpen(false);
+                  navigate("/");
+                }}
+                styles="text-left hover:underline"
+              >
+                Home
+              </Pressable>
+              <Pressable
+                onClick={() => {
+                  setOpen(false);
+                  navigate("/history");
+                }}
+                styles="text-left hover:underline"
+              >
+                History
+              </Pressable>
               <Pressable
                 onClick={() => {
                   setOpen(false);

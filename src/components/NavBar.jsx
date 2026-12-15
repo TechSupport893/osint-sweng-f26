@@ -15,6 +15,7 @@ export function NavBar() {
         <div className="flex justify-end items-center gap-2 md:gap-10">
           {isLoggedIn && (
             <>
+              <div className="hidden md:block">
               <NavLink //anchor link to home page
                 to="/"
                 className="hover:text-background-2 text-base font-bold"
@@ -27,6 +28,7 @@ export function NavBar() {
               >
                 History
               </NavLink>
+              </div>
             </>
           )}
 
