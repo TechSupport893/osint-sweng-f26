@@ -46,7 +46,7 @@ export default function BurgerBar() {
                   setOpen(false);
                   navigate("/");
                 }}
-                styles="text-left hover:underline"
+                styles="text-left hover:underline md: block"
               >
                 Home
               </Pressable>
@@ -55,7 +55,7 @@ export default function BurgerBar() {
                   setOpen(false);
                   navigate("/history");
                 }}
-                styles="text-left hover:underline"
+                styles="text-left hover:underline md:block"
               >
                 History
               </Pressable>
