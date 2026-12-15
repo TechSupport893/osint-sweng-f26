@@ -20,9 +20,9 @@ describe("DNS record lookups", () => {
     vi.mocked(fetchDkimRecords).mockResolvedValue(null);
   });
 
-  it("treats NXDOMAIN as an empty result rather than a lookup failure", async () => {
+  it("treats NXDOMAIN as an empty result that returns  an error message: \"Domain does not exist\"", async () => {
     const records = await fetchAllDnsRecords("example.com");
 
-    expect(records.DMARC).toEqual({ records: [], error: null });
+    expect(records.DMARC).toEqual({ records: [], error: "Domain does not exist"});
   });
 });

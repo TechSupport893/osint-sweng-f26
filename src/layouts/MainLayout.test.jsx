@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router";
 import MainLayout from "./MainLayout";
-import * as AuthContext from "../context/AuthContext.jsx";
+import * as AuthContext from "../context/useAuth";
 
 describe("MainLayout Integration Tests", () => {
   beforeEach(() => {
