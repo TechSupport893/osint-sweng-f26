@@ -36,6 +36,11 @@ const styles = StyleSheet.create({
     minHeight: 35,
     alignItems: "flex-start",
   },
+  registrationWarning: {
+    color: "#CC1818",
+    fontSize: 10,
+    marginTop: 3,
+  },
   recordRow: {
     minHeight: 0,
   },
@@ -93,7 +98,41 @@ const formatValue = (value) => {
   return String(value);
 };
 
+const formatReportDateTime = (value) => {
+  if (value == null || value === "" || value === "N/A") {
+    return formatValue(value);
+  }
+
+  const timestamp = String(value).trim().replace(" ", "T");
+  const utcTimestamp = /(?:Z|[+-]\d{2}:\d{2})$/i.test(timestamp)
+    ? timestamp
+    : `${timestamp}Z`;
+  const date = new Date(utcTimestamp);
+
+  if (Number.isNaN(date.getTime())) {
+    return formatValue(value);
+  }
+
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+};
+
+const isRegisteredInPastWeek = (registrationDate) => {
+  const registrationTime = Date.parse(registrationDate);
+  const age = Date.now() - registrationTime;
+  const oneWeekInMilliseconds = 7 * 24 * 60 * 60 * 1000;
+
+  return Number.isFinite(registrationTime) && age >= 0 && age <= oneWeekInMilliseconds;
+};
+
 const recordsFrom = (data) => (Array.isArray(data) ? data : []);
+const MAX_DISPLAYED_RECORDS = 30;
 
 const recordValues = (records, getValue) => {
   const values = records
@@ -104,14 +143,18 @@ const recordValues = (records, getValue) => {
         : formatValue(value);
     })
     .filter(Boolean);
+  const hasHiddenRecords = values.length > MAX_DISPLAYED_RECORDS;
+  const visibleValues = values.slice(0, MAX_DISPLAYED_RECORDS);
+  const formattedValues =
+    visibleValues.length > 1
+      ? visibleValues.map((value, index) => `Record ${index + 1}: ${value}`)
+      : visibleValues;
 
-  if (values.length > 1) {
-    return {
-      records: values.map((value, index) => `Record ${index + 1}: ${value}`),
-    };
+  if (hasHiddenRecords) {
+    formattedValues.push("(more records hidden for readability)");
   }
 
-  return { records: values.length ? values : ["N/A"] };
+  return { records: formattedValues.length ? formattedValues : ["N/A"] };
 };
 
 const parseTags = (record) =>
@@ -157,10 +200,18 @@ const spfSenders = (record) =>
     )
     .join(" ") || null;
 
-const TableRow = ({ item, value }) => {
+const TableRow = ({ item, value, notice }) => {
+  const displayValue =
+    Array.isArray(value) && value.length > MAX_DISPLAYED_RECORDS
+      ? recordValues(value, (record) => record)
+      : value;
   const isRecordList =
-    value && typeof value === "object" && Array.isArray(value.records);
-  const values = isRecordList ? value.records : [formatValue(value)];
+    displayValue &&
+    typeof displayValue === "object" &&
+    Array.isArray(displayValue.records);
+  const values = isRecordList
+    ? displayValue.records
+    : [formatValue(displayValue)];
   const isMultiRecordList = isRecordList && values.length > 1;
 
   return values.map((recordValue, index) => (
@@ -185,6 +236,9 @@ const TableRow = ({ item, value }) => {
       </View>
       <View style={styles.valueColumn}>
         <Text style={styles.cell}>{recordValue}</Text>
+        {!isRecordList && notice && (
+          <Text style={styles.registrationWarning}>{notice}</Text>
+        )}
       </View>
     </View>
   ));
@@ -219,10 +273,46 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
       rows: [
         { item: "Website Name", value: domainInformation.website_name },
         { item: "Expiration Date", value: domainInformation.expiration_date },
-        { item: "Registration Date", value: domainInformation.registration_date },
+        {
+          item: "Registration Date",
+          value: domainInformation.registration_date,
+          notice: isRegisteredInPastWeek(domainInformation.registration_date)
+            ? "Domain registered in the past week"
+            : null,
+        },
         { item: "Status Code", value: domainInformation.statuses },
         //{ item: "Domain Information ID", value: domainInformation.domain_information_id },
         { item: "Server", value: domainInformation.name_servers },
+      ],
+    },
+    {
+      title: "NS Record",
+      rows: [
+        { item: "Server", value: recordValues(nsRecords, (record) => record.server) },
+        { item: "TTL", value: recordValues(nsRecords, (record) => record.tts) },
+      ],
+    },
+    {
+      title: "A Record",
+      rows: [
+        { item: "IPv4 Address", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ipv4_address) },
+        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ttl) },
+      ],
+    },
+    {
+      title: "AAAA Record",
+      rows: [
+        { item: "IPv6 Address", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ipv6_address) },
+        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ttl) },
+      ],
+    },
+    {
+      title: "Registrar Information",
+      rows: [
+        { item: "Name", value: report.registrar_information?.name },
+        { item: "IANA ID", value: report.registrar_information?.iana_id },
+        { item: "Abuse Email", value: report.registrar_information?.abuse_email },
+        { item: "Abuse Phone", value: report.registrar_information?.abuse_phone },
       ],
     },
     {
@@ -239,22 +329,6 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
         { item: "Not Before", value: recordValues(sslCertificates, (record) => record.not_before) },
         { item: "Key Algorithm", value: recordValues(sslCertificates, (record) => record.key_algorithm) },
         { item: "Issuer", value: recordValues(sslCertificates, (record) => record.issuer) },
-      ],
-    },
-    {
-      title: "NS Record",
-      rows: [
-        { item: "Server", value: recordValues(nsRecords, (record) => record.server) },
-        { item: "TTL", value: recordValues(nsRecords, (record) => record.tts) },
-      ],
-    },
-    {
-      title: "Registrar Information",
-      rows: [
-        { item: "Name", value: report.registrar_information?.name },
-        { item: "IANA ID", value: report.registrar_information?.iana_id },
-        { item: "Abuse Email", value: report.registrar_information?.abuse_email },
-        { item: "Abuse Phone", value: report.registrar_information?.abuse_phone },
       ],
     },
     {
@@ -285,20 +359,6 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
         { item: "Version", value: recordValues(dkimRecords, (record) => parseTags(record.record).v) },
         { item: "Algorithm", value: recordValues(dkimRecords, (record) => parseTags(record.record).k) },
         { item: "Signature", value: recordValues(dkimRecords, (record) => parseTags(record.record).p) },
-      ],
-    },
-    {
-      title: "AAAA Record",
-      rows: [
-        { item: "IPv6 Address", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ipv6_address) },
-        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.AAAA), (record) => record.ttl) },
-      ],
-    },
-    {
-      title: "A Record",
-      rows: [
-        { item: "IPv4 Address", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ipv4_address) },
-        { item: "TTL", value: recordValues(recordsFrom(dnsRecords.A), (record) => record.ttl) },
       ],
     },
     {
@@ -338,7 +398,7 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
           <Text style={styles.text}>
             Domain: {formatValue(domainInformation.website_name)}
             {"\n\n"}
-            Date generated: {formatValue(report.date_time_created)}
+            Date generated: {formatReportDateTime(report.date_time_created)}
           </Text>
           {lookupWarningText && (
             <Text style={styles.text}>
@@ -349,11 +409,12 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
           {sections.map(({ title, rows }) => (
             <Fragment key={title}>
               <TableHeader header={title} />
-              {rows.map(({ item, value }, index) => (
+              {rows.map(({ item, value, notice }, index) => (
                 <TableRow
                   key={`${title}-${item}-${index}`}
                   item={item}
                   value={value}
+                  notice={notice}
                 />
               ))}
             </Fragment>
@@ -367,12 +428,10 @@ export function ReportDocument({ report, lookupWarnings = {} }) {
 export default function PDFGenerator({ report, lookupWarnings }) {
   return (
     <div className="w-full flex justify-center py-8">
-      <div className="w-full max-w-[800px] h-[1170px]">
+      <div className="w-full max-w-[75vw] portrait:max-w-[100vw] h-[2000px]">
         <ReactPDFViewer
           title={getReportFileName(report)}
-          width="100%"
-          height="100%"
-          style={{ border: "none" }}
+          style={{ border: "none", width: "100%", height: "100%" }}
         >
           <ReportDocument
             report={report}
